@@ -29,6 +29,13 @@ The server is the merge authority.
 Triggers: startup, every 15s, the `online` event, and 800ms after a local edit.
 Only the tab that owns the store runs it.
 
+## Local writes
+
+A task write and its `_outbox` entry commit in one transaction, so a failure or
+crash leaves both or neither. `adoptServer` and `applyServerRows` are also
+transactional. `DbApi` queues statements on its single connection so another
+call cannot land inside an open transaction.
+
 ## Server-side writes
 
 The Tier 1 agent writes to the server's database while the user looks at the
@@ -53,8 +60,13 @@ the server stamps the same `"local"` `userId` the client does until auth exists.
 Per row, by `updatedAt` (ISO-8601). Client (`upsertFromServer`) and server
 (`applyPush`) keep the stored row only if it is **strictly newer**; ties go to
 the incoming write. A delete is an `updatedAt` bump plus `deletedAt`, so
-delete-vs-edit races follow the same rule. Clock skew can change which edit wins
-a close race but never drops one, because the cursor is `rev`, not time.
+delete-vs-edit races follow the same rule.
+
+Edits and deletes stamp `nextUpdatedAt(previous)`: the later of the current time
+and 1ms past the row being changed. A change therefore always outranks the
+version it was made from, even on a slow clock. Between truly concurrent edits,
+clock skew can decide the winner, and the losing edit is discarded. Every device
+still converges on the winner because the pull cursor is `rev`, not time.
 
 ## Epochs
 

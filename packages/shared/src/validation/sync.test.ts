@@ -1,6 +1,32 @@
 import { describe, expect, it } from "vitest";
-import { syncTask } from "./sync";
+import { nextUpdatedAt, syncTask } from "./sync";
 import { createTaskInput, updateTaskInput } from "./task";
+
+describe("nextUpdatedAt", () => {
+  const now = Date.parse("2026-01-01T00:00:00.000Z");
+
+  it("uses the clock when it is ahead of the row", () => {
+    expect(nextUpdatedAt("2025-12-31T00:00:00.000Z", now)).toBe(
+      "2026-01-01T00:00:00.000Z",
+    );
+  });
+
+  it("moves just past a row stamped ahead of the clock", () => {
+    expect(nextUpdatedAt("2026-01-01T00:00:10.000Z", now)).toBe(
+      "2026-01-01T00:00:10.001Z",
+    );
+  });
+
+  it("moves past a row stamped at the same instant", () => {
+    expect(nextUpdatedAt("2026-01-01T00:00:00.000Z", now)).toBe(
+      "2026-01-01T00:00:00.001Z",
+    );
+  });
+
+  it("falls back to the clock for an unreadable stamp", () => {
+    expect(nextUpdatedAt("not a date", now)).toBe("2026-01-01T00:00:00.000Z");
+  });
+});
 
 describe("syncTask wire schema", () => {
   const fullRow = {

@@ -27,6 +27,18 @@ export const pullTasksResult = z.object({
   serverId: z.string(),
 });
 
+/**
+ * An edit must outrank the version it was made from, even on a slow clock, or
+ * last-write-wins discards it (docs/SYNC.md → Conflict resolution).
+ */
+export function nextUpdatedAt(previous: string, nowMs = Date.now()): string {
+  const previousMs = Date.parse(previous);
+  const nextMs = Number.isNaN(previousMs)
+    ? nowMs
+    : Math.max(nowMs, previousMs + 1);
+  return new Date(nextMs).toISOString();
+}
+
 export type SyncTask = z.infer<typeof syncTask>;
 export type PushTasksInput = z.infer<typeof pushTasksInput>;
 export type PushTasksResult = z.infer<typeof pushTasksResult>;

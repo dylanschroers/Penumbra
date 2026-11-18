@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import {
   createTaskInput,
   LOCAL_USER_ID,
+  nextUpdatedAt,
   type SyncTask,
   type UpdateTaskInput,
   updateTaskInput,
@@ -69,19 +70,18 @@ export function createServerTaskStore(
       const current = selectById.get(id) as SyncTask | undefined;
       if (!current) return undefined;
       const data = updateTaskInput.parse(patch);
-      // A fresh updatedAt is what wins the LWW merge in push().
       return commit({
         ...current,
         ...data,
-        updatedAt: new Date().toISOString(),
+        updatedAt: nextUpdatedAt(current.updatedAt),
       });
     },
 
     deleteTask(id) {
       const current = selectById.get(id) as SyncTask | undefined;
       if (!current) return false;
-      const now = new Date().toISOString();
-      commit({ ...current, deletedAt: now, updatedAt: now });
+      const stamp = nextUpdatedAt(current.updatedAt);
+      commit({ ...current, deletedAt: stamp, updatedAt: stamp });
       return true;
     },
   };

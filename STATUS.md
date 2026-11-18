@@ -4,7 +4,23 @@ Current state of the work. Update the relevant entry before you finish a task:
 what landed, what's left, and what you could not verify. Delete entries once
 merged and cleaned up.
 
-Last updated: 2026-11-12
+Last updated: 2026-11-18
+
+## In review
+
+`fix/sync-integrity` (in `../Penumbra-worktrees/sync-integrity`, not merged):
+
+- Task writes and their outbox entries are atomic.
+- Edits and deletes always outrank the version they were made from, on clients
+  and in the server's agent task store, so a slow clock can't leave devices
+  disagreeing.
+
+Checked in headless Chromium with two devices, one clock an hour behind: the
+slow device's edit reaches the other device and the server. The same run on
+`main` leaves the devices disagreeing.
+
+Not verified: the transaction path in the desktop app (no Rust changed; it uses
+the same `BEGIN`/`COMMIT` route as migrations).
 
 ## main
 

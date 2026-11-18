@@ -13,6 +13,7 @@ beforeEach(() => {
 });
 
 const pullAll = () => sync.pull(0).rows;
+const FUTURE = "2999-01-01T00:00:00.000Z";
 
 describe("createTask", () => {
   // A row without a rev is never pulled, silently.
@@ -106,9 +107,28 @@ describe("updateTask", () => {
     expect(after >= t.updatedAt).toBe(true);
     expect(updated?.title).toBe("y");
   });
+
+  it("wins over a stored row stamped ahead of the server clock", () => {
+    const t = store.createTask({ title: "x" });
+    sync.push([{ ...t, updatedAt: FUTURE }]);
+
+    const updated = store.updateTask(t.id, { title: "y" });
+
+    expect(updated?.title).toBe("y");
+    expect((updated?.updatedAt ?? "") > FUTURE).toBe(true);
+  });
 });
 
 describe("deleteTask", () => {
+  it("wins over a stored row stamped ahead of the server clock", () => {
+    const t = store.createTask({ title: "x" });
+    sync.push([{ ...t, updatedAt: FUTURE }]);
+
+    expect(store.deleteTask(t.id)).toBe(true);
+
+    expect(store.listTasks()).toEqual([]);
+  });
+
   it("tombstones the row so the deletion syncs", () => {
     const t = store.createTask({ title: "x" });
     expect(store.deleteTask(t.id)).toBe(true);

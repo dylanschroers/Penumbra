@@ -174,6 +174,113 @@ describe("last-write-wins across devices", () => {
   });
 });
 
+describe("clock skew", () => {
+  it("keeps an edit made after pulling a row stamped later", async () => {
+    const server = makeServer();
+    const { api: A } = createTestDb();
+    const { api: B } = createTestDb();
+
+    const t = await A.createTask({ title: "report" });
+    await sync(A, server);
+    await sync(B, server);
+
+    tick(60);
+    await A.updateTask(t.id, { status: "done" });
+    await sync(A, server);
+    await sync(B, server);
+
+    tick(-30); // B's clock runs behind A's
+    await B.updateTask(t.id, { title: "renamed" });
+    await sync(B, server);
+    await sync(A, server);
+    await sync(B, server);
+
+    expect(await snapshot(A)).toEqual(["renamed:done:medium"]);
+    expect(await snapshot(B)).toEqual(["renamed:done:medium"]);
+  });
+
+  it("keeps a delete made after pulling a row stamped later", async () => {
+    const server = makeServer();
+    const { api: A } = createTestDb();
+    const { api: B } = createTestDb();
+
+    const t = await A.createTask({ title: "report" });
+    await sync(A, server);
+    await sync(B, server);
+
+    tick(60);
+    await A.updateTask(t.id, { status: "done" });
+    await sync(A, server);
+    await sync(B, server);
+
+    tick(-30);
+    await B.deleteTask(t.id);
+    await sync(B, server);
+    await sync(A, server);
+    await sync(B, server);
+
+    expect(await snapshot(A)).toEqual([]);
+    expect(await snapshot(B)).toEqual([]);
+  });
+
+  it.each(
+    Array.from({ length: 40 }, (_, seed) => seed),
+  )("converges under random edits and skewed clocks (seed %i)", async (seed) => {
+    const random = seededRandom(seed);
+    const pick = (limit: number) => Math.floor(random() * limit);
+    const server = makeServer();
+    const devices = [0, 1, 2].map(() => ({
+      api: createTestDb().api,
+      skewMs: pick(600_000) - 300_000,
+    }));
+    let trueTime = Date.parse("2026-01-01T00:00:00.000Z");
+    const setDeviceClock = (skewMs: number) =>
+      vi.setSystemTime(new Date(trueTime + skewMs));
+
+    for (let step = 0; step < 60; step++) {
+      trueTime += pick(5_000);
+      const device = devices[pick(devices.length)]!;
+      setDeviceClock(device.skewMs);
+      const live = await device.api.listTasks();
+      const target = live[pick(Math.max(live.length, 1))];
+      const action = pick(10);
+
+      if (action < 3 || !target) {
+        await device.api.createTask({ title: `t${step}` });
+      } else if (action < 6) {
+        await device.api.updateTask(target.id, { title: `e${step}` });
+      } else if (action < 7) {
+        await device.api.deleteTask(target.id);
+      } else {
+        await sync(device.api, server);
+      }
+    }
+
+    for (let round = 0; round < 2; round++) {
+      for (const device of devices) await sync(device.api, server);
+    }
+
+    const expected = server
+      .pull(0)
+      .rows.filter((row) => !row.deletedAt)
+      .map((row) => `${row.title}:${row.status}:${row.priority}`)
+      .sort();
+    for (const device of devices) {
+      expect(await snapshot(device.api)).toEqual(expected);
+    }
+  });
+});
+
+function seededRandom(seed: number): () => number {
+  let state = seed + 1;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed);
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4_294_967_296;
+  };
+}
+
 describe("epochs", () => {
   it("re-seeds every device when the server database is replaced", async () => {
     const server1 = makeServer();
