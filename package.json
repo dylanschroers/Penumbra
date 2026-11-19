@@ -11,6 +11,8 @@
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "conformance": "pnpm --filter @penumbra/server build && pnpm --filter @penumbra/conformance test",
+    "contracts": "pnpm --filter @penumbra/conformance contracts",
     "lint": "biome check .",
     "format": "biome check --write .",
     "desktop": "pnpm --filter @penumbra/desktop dev:desktop",

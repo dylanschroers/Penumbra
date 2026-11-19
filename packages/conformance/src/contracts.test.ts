@@ -1,0 +1,15 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { CONTRACTS_PATH, renderContracts } from "./contracts";
+
+describe("generated server contracts", () => {
+  it("match the shared TypeScript source (run pnpm contracts)", () => {
+    expect(readFileSync(CONTRACTS_PATH, "utf8")).toBe(renderContracts());
+  });
+
+  it("exclude Model Lab tools", () => {
+    expect(renderContracts()).not.toMatch(
+      /start_finetune|run_benchmark|lab_history/,
+    );
+  });
+});

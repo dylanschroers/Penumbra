@@ -43,6 +43,8 @@ pnpm desktop          # Tauri app; needs Rust and `pnpm fetch-assets` once
 pnpm lint             # biome; `pnpm format` fixes
 pnpm typecheck
 pnpm test
+pnpm conformance      # black-box server tests; PENUMBRA_SERVER_CMD picks the server
+pnpm contracts        # regenerate contracts/server.json from packages/shared
 pnpm tool-eval        # tool-calling eval against a local model
 cargo check --locked  # in apps/desktop/src-tauri, for any Rust change
 ```

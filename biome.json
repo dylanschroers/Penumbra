@@ -7,7 +7,11 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "includes": ["**", "!apps/web/src/db/migrations/meta"]
+    "includes": [
+      "**",
+      "!apps/web/src/db/migrations/meta",
+      "!contracts/server.json"
+    ]
   },
   "formatter": {
     "enabled": true,

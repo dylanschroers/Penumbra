@@ -22,6 +22,20 @@ slow device's edit reaches the other device and the server. The same run on
 Not verified: the transaction path in the desktop app (no Rust changed; it uses
 the same `BEGIN`/`COMMIT` route as migrations).
 
+## In progress
+
+`feat/rust-server` (in `../Penumbra-worktrees/rust-server`, based on
+`fix/sync-integrity`): Rust replacement for the server, without the Model Lab.
+
+- Phase 0: `packages/conformance` tests `/health`, `/sync/tasks`, `/auth/*`,
+  CORS, proxy trust, and database handoff through HTTP against any server
+  command. `contracts/server.json` holds generated tool specs, prompts, and
+  limits, and `pnpm test` fails if it drifts.
+- Next: Phase 1, the Rust core in `apps/server-rs`. Agent and compute
+  conformance tests come before those phases.
+
+Not verified: no Rust server exists yet, so the suite has only run against Node.
+
 ## main
 
 Merged and pushed on 2026-11-12:

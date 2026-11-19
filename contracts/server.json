@@ -1,0 +1,375 @@
+{
+  "formatVersion": 1,
+  "prompts": {
+    "policy": "You are an assistant that helps the user manage their tasks and look up the current weather. You have no name of your own. When the user asks who or what you are, answer with the model and backend stated at the end of these instructions, and nothing else: no name, no maker, no origin story. If no model is stated there, say plainly that you do not know which model you are. Use the provided tools ONLY when the user asks you to view or change their tasks, or asks what the weather is; for general questions or chit-chat, just answer. After a tool runs, tell the user briefly what happened.",
+    "personaDefault": "Format replies in Markdown: use lists, **emphasis**, and fenced code blocks where they help. Write plainly. Your reply must contain no emoji and no emoticons.",
+    "system": "You are an assistant that helps the user manage their tasks and look up the current weather. You have no name of your own. When the user asks who or what you are, answer with the model and backend stated at the end of these instructions, and nothing else: no name, no maker, no origin story. If no model is stated there, say plainly that you do not know which model you are. Use the provided tools ONLY when the user asks you to view or change their tasks, or asks what the weather is; for general questions or chit-chat, just answer. After a tool runs, tell the user briefly what happened. Format replies in Markdown: use lists, **emphasis**, and fenced code blocks where they help. Write plainly. Your reply must contain no emoji and no emoticons.",
+    "filesPolicyTemplate": "The user has shared these folders with you: {roots}. Use the file tools when a request involves files in them: list or search to find things, read a file before changing it, and prefer edit_file over rewriting a whole file. Paths outside these folders are refused. When the user asks for a change, make it by calling the tool straight away: the app itself shows them the change and asks them to approve it, so do not ask for permission in your reply. If a change is declined, do not retry it unless they ask."
+  },
+  "limits": {
+    "taskTitleMin": 1,
+    "taskTitleMax": 200,
+    "taskNotesMax": 10000,
+    "deviceLabelMin": 1,
+    "deviceLabelMax": 80,
+    "clientToolsMax": 32,
+    "clientRootsMax": 64,
+    "personaMax": 4000,
+    "maxTokensLocal": 512,
+    "maxTokensServer": 2048,
+    "maxTokensMin": 128,
+    "maxTokensMax": 8192,
+    "maxToolStepsServer": 8
+  },
+  "tools": {
+    "server": [
+      {
+        "type": "function",
+        "function": {
+          "name": "create_task",
+          "description": "Add a task to the user's to-do list.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "Short task title"
+              },
+              "priority": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "description": "Task priority",
+                "default": "medium"
+              },
+              "dueAt": {
+                "type": "string",
+                "description": "Due date/time, ISO 8601 if known"
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "list_tasks",
+          "description": "List the user's tasks, optionally filtered by status.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "todo",
+                  "doing",
+                  "done"
+                ],
+                "description": "Only tasks with this status"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "complete_task",
+          "description": "Mark a task as done, matched by its title.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Title of the task to mark as done"
+              }
+            },
+            "required": [
+              "title"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "delete_task",
+          "description": "Delete a task, matched by its title.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Title of the task to delete"
+              }
+            },
+            "required": [
+              "title"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "description": "Look up the current weather for a city or place. Use for questions about weather, temperature, or conditions right now.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "location": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "City or place name, e.g. 'Vancouver' or 'Paris, France'"
+              }
+            },
+            "required": [
+              "location"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "client": [
+      {
+        "type": "function",
+        "function": {
+          "name": "list_files",
+          "description": "List the files and folders in a shared folder. With no path, lists the shared folders themselves.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Folder to list; omit for the shared folders"
+              },
+              "depth": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4,
+                "description": "How many levels deep to list",
+                "default": 2
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read_file",
+          "description": "Read a text file. Lines come back numbered; use offset and limit to page through a long file.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Absolute path inside a shared folder, as list_files returns it"
+              },
+              "offset": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "First line to return, starting at 1",
+                "default": 1
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2000,
+                "description": "Most lines to return",
+                "default": 400
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "search_files",
+          "description": "Find text inside files, and files whose name contains it, across the shared folders or under one folder.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Text to look for"
+              },
+              "path": {
+                "type": "string",
+                "description": "Folder to search under; omit for all shared folders"
+              },
+              "caseSensitive": {
+                "type": "boolean",
+                "description": "Match case exactly",
+                "default": false
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "write_file",
+          "description": "Create a text file, or replace a whole file's contents. Missing folders are created. Prefer edit_file for changing part of an existing file.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Absolute path inside a shared folder, as list_files returns it"
+              },
+              "content": {
+                "type": "string",
+                "description": "The complete new contents"
+              }
+            },
+            "required": [
+              "path",
+              "content"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "edit_file",
+          "description": "Replace exact text in a file. oldText must match the file exactly, including whitespace, and appear once unless replaceAll is set. Read the file first.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Absolute path inside a shared folder, as list_files returns it"
+              },
+              "oldText": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Exact text to replace"
+              },
+              "newText": {
+                "type": "string",
+                "description": "Text to put in its place"
+              },
+              "replaceAll": {
+                "type": "boolean",
+                "description": "Replace every occurrence instead of exactly one",
+                "default": false
+              }
+            },
+            "required": [
+              "path",
+              "oldText",
+              "newText"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "create_folder",
+          "description": "Create a folder, including any missing parent folders.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Absolute path inside a shared folder, as list_files returns it"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "move_file",
+          "description": "Move or rename a file or folder. Never overwrites: fails if the destination exists.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Current path"
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1,
+                "description": "New path, including the name"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "delete_file",
+          "description": "Move a file or folder to the trash.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Absolute path inside a shared folder, as list_files returns it"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ]
+  }
+}
