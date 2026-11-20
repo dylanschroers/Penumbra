@@ -34,6 +34,7 @@ packages/shared/src/   seam between server and clients
   eval/ lab/           eval cases + scoring, Model Lab wire types + suites
   compute/ devices/ identity/ net/
 packages/conformance/  black-box server tests, generated server contracts
+apps/server-rs/src/    Rust replacement in progress: sync, devices (docs/RUST_SERVER.md)
 apps/server/src/       Fastify: sync/, store/, agent/, lab/, compute/, devices/, http/
 apps/web/src/
   shell/               launcher, desk windowing, dock, file sidebar, status pill

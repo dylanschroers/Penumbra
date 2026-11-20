@@ -31,10 +31,18 @@ the same `BEGIN`/`COMMIT` route as migrations).
   CORS, proxy trust, and database handoff through HTTP against any server
   command. `contracts/server.json` holds generated tool specs, prompts, and
   limits, and `pnpm test` fails if it drifts.
-- Next: Phase 1, the Rust core in `apps/server-rs`. Agent and compute
-  conformance tests come before those phases.
+- Phase 1: `apps/server-rs` serves `/health`, `/sync/tasks`, and `/auth/*`.
+  It passes all 176 conformance tests and the reference fixtures; Node still
+  passes too. 20 deliberate breaks were each caught by a test. Benchmark
+  (median of 3, M1): idle memory 201 MB to 4 MB, startup 520 ms to 33 ms,
+  full pull 16.5 ms to 13.2 ms (docs/RUST_SERVER.md).
+- Checked in headless Chromium against the Rust server: a task is created,
+  survives a reload, reaches a second device, and an edit syncs back.
+- Next: Phase 2, agent routes, starting with conformance tests against a
+  scripted OpenAI-compatible upstream.
 
-Not verified: no Rust server exists yet, so the suite has only run against Node.
+Not verified: the `server-rs` CI workflow (never pushed); the desktop app
+against the Rust server; anything on Linux or the target hardware.
 
 ## main
 

@@ -46,10 +46,13 @@ pnpm test
 pnpm conformance      # black-box server tests; PENUMBRA_SERVER_CMD picks the server
 pnpm contracts        # regenerate contracts/server.json from packages/shared
 pnpm tool-eval        # tool-calling eval against a local model
-cargo check --locked  # in apps/desktop/src-tauri, for any Rust change
+cargo check --locked  # in apps/desktop/src-tauri, for any desktop Rust change
+cargo clippy --locked --all-targets -- -D warnings && cargo test --locked  # in apps/server-rs
 ```
 
-CI runs lint, typecheck, test, build, and `cargo check`.
+CI runs lint, typecheck, test, build, `cargo check`, and for `apps/server-rs`
+fmt, clippy, tests, and conformance against the release binary
+([docs/RUST_SERVER.md](docs/RUST_SERVER.md)).
 
 ## Definition of done
 
