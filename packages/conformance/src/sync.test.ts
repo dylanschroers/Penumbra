@@ -306,10 +306,13 @@ describe("validation", () => {
       400,
     ],
     [
-      "a body over 16 MiB",
+      "a declared length over 16 MiB",
       {
-        body: `{"rows":[],"padding":"${"x".repeat(16 * 1024 * 1024)}"}`,
-        headers: { "content-type": "application/json" },
+        body: '{"rows":[]}',
+        headers: {
+          "content-length": String(16 * 1024 * 1024 + 1),
+          "content-type": "application/json",
+        },
       },
       413,
     ],
