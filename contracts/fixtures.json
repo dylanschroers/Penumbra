@@ -1,0 +1,4553 @@
+{
+  "formatVersion": 1,
+  "datetimes": [
+    {
+      "text": "2026-01-01T00:00:00.000Z",
+      "valid": true
+    },
+    {
+      "text": "2026-01-01T00:00:00Z",
+      "valid": true
+    },
+    {
+      "text": "2026-01-01T00:00Z",
+      "valid": true
+    },
+    {
+      "text": "2026-01-01T23:59:59.999999999Z",
+      "valid": true
+    },
+    {
+      "text": "2026-01-01T00:00:00.Z",
+      "valid": false
+    },
+    {
+      "text": "2026-01-01T24:00:00Z",
+      "valid": false
+    },
+    {
+      "text": "2026-01-01T23:60:00Z",
+      "valid": false
+    },
+    {
+      "text": "2026-01-01T23:59:60Z",
+      "valid": false
+    },
+    {
+      "text": "2026-01-01T00:00:00+00:00",
+      "valid": false
+    },
+    {
+      "text": "2026-01-01T00:00:00",
+      "valid": false
+    },
+    {
+      "text": "2026-01-01t00:00:00z",
+      "valid": false
+    },
+    {
+      "text": "2026-01-01",
+      "valid": false
+    },
+    {
+      "text": "2024-02-29T00:00:00Z",
+      "valid": true
+    },
+    {
+      "text": "2026-02-29T00:00:00Z",
+      "valid": false
+    },
+    {
+      "text": "2000-02-29T00:00:00Z",
+      "valid": true
+    },
+    {
+      "text": "1900-02-29T00:00:00Z",
+      "valid": false
+    },
+    {
+      "text": "2100-02-29T00:00:00Z",
+      "valid": false
+    },
+    {
+      "text": "0000-02-29T00:00:00Z",
+      "valid": true
+    },
+    {
+      "text": "0000-01-01T00:00:00Z",
+      "valid": true
+    },
+    {
+      "text": "9999-12-31T23:59:59Z",
+      "valid": true
+    },
+    {
+      "text": "2026-04-30T00:00:00Z",
+      "valid": true
+    },
+    {
+      "text": "2026-04-31T00:00:00Z",
+      "valid": false
+    },
+    {
+      "text": "2026-12-31T00:00:00Z",
+      "valid": true
+    },
+    {
+      "text": "2026-13-01T00:00:00Z",
+      "valid": false
+    },
+    {
+      "text": "2026-00-01T00:00:00Z",
+      "valid": false
+    },
+    {
+      "text": "2026-01-00T00:00:00Z",
+      "valid": false
+    },
+    {
+      "text": "2026-1-01T00:00:00Z",
+      "valid": false
+    },
+    {
+      "text": "+002026-01-01T00:00:00Z",
+      "valid": false
+    },
+    {
+      "text": " 2026-01-01T00:00:00Z",
+      "valid": false
+    },
+    {
+      "text": "2026-01-01T00:00:00Z ",
+      "valid": false
+    },
+    {
+      "text": "2026-01-01T00:00:00.1e3Z",
+      "valid": false
+    },
+    {
+      "text": "２０２６-01-01T00:00:00Z",
+      "valid": false
+    },
+    {
+      "text": "",
+      "valid": false
+    }
+  ],
+  "strings": [
+    {
+      "text": "",
+      "utf16Length": 0,
+      "trimmed": "",
+      "validLabel": false
+    },
+    {
+      "text": "a",
+      "utf16Length": 1,
+      "trimmed": "a",
+      "validLabel": true
+    },
+    {
+      "text": "  padded  ",
+      "utf16Length": 10,
+      "trimmed": "padded",
+      "validLabel": true
+    },
+    {
+      "text": "\t\n\u000b\f\r x \r\n",
+      "utf16Length": 10,
+      "trimmed": "x",
+      "validLabel": true
+    },
+    {
+      "text": " x ",
+      "utf16Length": 3,
+      "trimmed": "x",
+      "validLabel": true
+    },
+    {
+      "text": "﻿x﻿",
+      "utf16Length": 3,
+      "trimmed": "x",
+      "validLabel": true
+    },
+    {
+      "text": " x      　",
+      "utf16Length": 9,
+      "trimmed": "x",
+      "validLabel": true
+    },
+    {
+      "text": "᠎x᠎",
+      "utf16Length": 3,
+      "trimmed": "᠎x᠎",
+      "validLabel": true
+    },
+    {
+      "text": "x",
+      "utf16Length": 3,
+      "trimmed": "x",
+      "validLabel": true
+    },
+    {
+      "text": "​x​",
+      "utf16Length": 3,
+      "trimmed": "​x​",
+      "validLabel": true
+    },
+    {
+      "text": "😀",
+      "utf16Length": 2,
+      "trimmed": "😀",
+      "validLabel": true
+    },
+    {
+      "text": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+      "utf16Length": 80,
+      "trimmed": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+      "validLabel": true
+    },
+    {
+      "text": "é",
+      "utf16Length": 2,
+      "trimmed": "é",
+      "validLabel": true
+    },
+    {
+      "text": "汉字",
+      "utf16Length": 2,
+      "trimmed": "汉字",
+      "validLabel": true
+    }
+  ],
+  "numbers": [
+    {
+      "text": "",
+      "value": 0
+    },
+    {
+      "text": " ",
+      "value": 0
+    },
+    {
+      "text": "0",
+      "value": 0
+    },
+    {
+      "text": "-0",
+      "value": "-0"
+    },
+    {
+      "text": "+0",
+      "value": 0
+    },
+    {
+      "text": "1",
+      "value": 1
+    },
+    {
+      "text": " 42 ",
+      "value": 42
+    },
+    {
+      "text": "  7 ﻿",
+      "value": 7
+    },
+    {
+      "text": "1.5",
+      "value": 1.5
+    },
+    {
+      "text": ".5",
+      "value": 0.5
+    },
+    {
+      "text": "5.",
+      "value": 5
+    },
+    {
+      "text": "-.5",
+      "value": -0.5
+    },
+    {
+      "text": "1e3",
+      "value": 1000
+    },
+    {
+      "text": "1E-3",
+      "value": 0.001
+    },
+    {
+      "text": "1e+21",
+      "value": 1e+21
+    },
+    {
+      "text": "1e21",
+      "value": 1e+21
+    },
+    {
+      "text": "1e400",
+      "value": "Infinity"
+    },
+    {
+      "text": "-1e400",
+      "value": "-Infinity"
+    },
+    {
+      "text": "0x10",
+      "value": 16
+    },
+    {
+      "text": "0X1f",
+      "value": 31
+    },
+    {
+      "text": "-0x10",
+      "value": "NaN"
+    },
+    {
+      "text": "0o17",
+      "value": 15
+    },
+    {
+      "text": "0b101",
+      "value": 5
+    },
+    {
+      "text": "0b102",
+      "value": "NaN"
+    },
+    {
+      "text": "0x",
+      "value": "NaN"
+    },
+    {
+      "text": "010",
+      "value": 10
+    },
+    {
+      "text": "1_000",
+      "value": "NaN"
+    },
+    {
+      "text": "Infinity",
+      "value": "Infinity"
+    },
+    {
+      "text": "+Infinity",
+      "value": "Infinity"
+    },
+    {
+      "text": "-Infinity",
+      "value": "-Infinity"
+    },
+    {
+      "text": "infinity",
+      "value": "NaN"
+    },
+    {
+      "text": "NaN",
+      "value": "NaN"
+    },
+    {
+      "text": "abc",
+      "value": "NaN"
+    },
+    {
+      "text": "1a",
+      "value": "NaN"
+    },
+    {
+      "text": "1 2",
+      "value": "NaN"
+    },
+    {
+      "text": "--1",
+      "value": "NaN"
+    },
+    {
+      "text": "+-1",
+      "value": "NaN"
+    },
+    {
+      "text": ".",
+      "value": "NaN"
+    },
+    {
+      "text": "e5",
+      "value": "NaN"
+    },
+    {
+      "text": "9007199254740993",
+      "value": 9007199254740992
+    }
+  ],
+  "queries": [
+    {
+      "query": "",
+      "since": 0
+    },
+    {
+      "query": "since=",
+      "since": 0
+    },
+    {
+      "query": "since=5",
+      "since": 5
+    },
+    {
+      "query": "since=%20",
+      "since": 0
+    },
+    {
+      "query": "since=1+",
+      "since": 1
+    },
+    {
+      "query": "since=%2B1",
+      "since": 1
+    },
+    {
+      "query": "since=1&since=0",
+      "since": "NaN"
+    },
+    {
+      "query": "since=1&since=1",
+      "since": "NaN"
+    },
+    {
+      "query": "since[]=1",
+      "since": 0
+    },
+    {
+      "query": "SINCE=1",
+      "since": 0
+    },
+    {
+      "query": "since",
+      "since": 0
+    },
+    {
+      "query": "since=1=2",
+      "since": "NaN"
+    },
+    {
+      "query": "since=%E2",
+      "since": "NaN"
+    },
+    {
+      "query": "since=%E2%80%831",
+      "since": 1
+    },
+    {
+      "query": "since=%31",
+      "since": 1
+    },
+    {
+      "query": "a=1&since=2&b=3",
+      "since": 2
+    },
+    {
+      "query": "since=1&",
+      "since": 1
+    },
+    {
+      "query": "&since=3",
+      "since": 3
+    },
+    {
+      "query": "since=0x10",
+      "since": 16
+    },
+    {
+      "query": "since=-1",
+      "since": -1
+    }
+  ],
+  "numberJson": [
+    {
+      "value": 0,
+      "json": "{\"cursor\":0}"
+    },
+    {
+      "value": "-0",
+      "json": "{\"cursor\":0}"
+    },
+    {
+      "value": 1,
+      "json": "{\"cursor\":1}"
+    },
+    {
+      "value": -1,
+      "json": "{\"cursor\":-1}"
+    },
+    {
+      "value": 16,
+      "json": "{\"cursor\":16}"
+    },
+    {
+      "value": 0.5,
+      "json": "{\"cursor\":0.5}"
+    },
+    {
+      "value": 1e+21,
+      "json": "{\"cursor\":1e+21}"
+    },
+    {
+      "value": 100000000000000000000,
+      "json": "{\"cursor\":100000000000000000000}"
+    },
+    {
+      "value": 9007199254740992,
+      "json": "{\"cursor\":9007199254740992}"
+    },
+    {
+      "value": 9500000000000000000,
+      "json": "{\"cursor\":9500000000000000000}"
+    },
+    {
+      "value": "NaN",
+      "json": "{\"cursor\":null}"
+    },
+    {
+      "value": "Infinity",
+      "json": "{\"cursor\":null}"
+    },
+    {
+      "value": "-Infinity",
+      "json": "{\"cursor\":null}"
+    }
+  ],
+  "json": [
+    {
+      "text": "{\"rows\":[]}",
+      "valid": true,
+      "value": "{\"rows\":[]}"
+    },
+    {
+      "text": "﻿{\"rows\":[]}",
+      "valid": true,
+      "value": "{\"rows\":[]}"
+    },
+    {
+      "text": "  {\"rows\":[]}  ",
+      "valid": true,
+      "value": "{\"rows\":[]}"
+    },
+    {
+      "text": "{\"rows\":\"x\",\"rows\":[]}",
+      "valid": true,
+      "value": "{\"rows\":[]}"
+    },
+    {
+      "text": "{\"rows\":[],\"__proto__\":{}}",
+      "valid": false,
+      "value": null
+    },
+    {
+      "text": "{\"rows\":[],\"__proto__\":null}",
+      "valid": false,
+      "value": null
+    },
+    {
+      "text": "{\"rows\":[],\"\\u005f_proto__\":{}}",
+      "valid": false,
+      "value": null
+    },
+    {
+      "text": "{\"rows\":[{\"__proto__\":{\"a\":1}}]}",
+      "valid": false,
+      "value": null
+    },
+    {
+      "text": "[{\"__proto__\":1}]",
+      "valid": false,
+      "value": null
+    },
+    {
+      "text": "{\"rows\":[],\"constructor\":{\"a\":1}}",
+      "valid": true,
+      "value": "{\"rows\":[],\"constructor\":{\"a\":1}}"
+    },
+    {
+      "text": "{\"rows\":[],\"constructor\":{\"prototype\":null}}",
+      "valid": false,
+      "value": null
+    },
+    {
+      "text": "{\"rows\":[],\"constructor\":{\"prototype\":{}}}",
+      "valid": false,
+      "value": null
+    },
+    {
+      "text": "{\"rows\":[],\"constructor\":null}",
+      "valid": true,
+      "value": "{\"rows\":[],\"constructor\":null}"
+    },
+    {
+      "text": "{\"rows\":[],\"constructor\":\"prototype\"}",
+      "valid": true,
+      "value": "{\"rows\":[],\"constructor\":\"prototype\"}"
+    },
+    {
+      "text": "{\"a\":{\"constructor\":{\"prototype\":1}}}",
+      "valid": false,
+      "value": null
+    },
+    {
+      "text": "{\"rows\":[],}",
+      "valid": false,
+      "value": null
+    },
+    {
+      "text": "{\"rows\":NaN}",
+      "valid": false,
+      "value": null
+    },
+    {
+      "text": "",
+      "valid": false,
+      "value": null
+    },
+    {
+      "text": "null",
+      "valid": true,
+      "value": "null"
+    },
+    {
+      "text": "[]",
+      "valid": true,
+      "value": "[]"
+    },
+    {
+      "text": "\"text\"",
+      "valid": true,
+      "value": "\"text\""
+    },
+    {
+      "text": "1e300",
+      "valid": true,
+      "value": "1e+300"
+    }
+  ],
+  "proxy": [
+    {
+      "trust": null,
+      "peer": "127.0.0.1",
+      "forwardedFor": null,
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": null,
+      "peer": "127.0.0.1",
+      "forwardedFor": "",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": null,
+      "peer": "127.0.0.1",
+      "forwardedFor": "203.0.113.9",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": null,
+      "peer": "127.0.0.1",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": null,
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": null,
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": null,
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": null,
+      "peer": "127.0.0.1",
+      "forwardedFor": "a b, c",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": null,
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": null,
+      "peer": "127.0.0.1",
+      "forwardedFor": "::1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": null,
+      "peer": "127.0.0.1",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": null,
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": null,
+      "peer": "127.0.0.1",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": null,
+      "peer": "127.0.0.1",
+      "forwardedFor": "unknown",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": null,
+      "peer": "10.0.0.5",
+      "forwardedFor": null,
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": null,
+      "peer": "10.0.0.5",
+      "forwardedFor": "",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": null,
+      "peer": "10.0.0.5",
+      "forwardedFor": "203.0.113.9",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": null,
+      "peer": "10.0.0.5",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": null,
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": null,
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": null,
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": null,
+      "peer": "10.0.0.5",
+      "forwardedFor": "a b, c",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": null,
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": null,
+      "peer": "10.0.0.5",
+      "forwardedFor": "::1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": null,
+      "peer": "10.0.0.5",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": null,
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": null,
+      "peer": "10.0.0.5",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": null,
+      "peer": "10.0.0.5",
+      "forwardedFor": "unknown",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "",
+      "peer": "127.0.0.1",
+      "forwardedFor": null,
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "",
+      "peer": "127.0.0.1",
+      "forwardedFor": "",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "",
+      "peer": "127.0.0.1",
+      "forwardedFor": "203.0.113.9",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "",
+      "peer": "127.0.0.1",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "",
+      "peer": "127.0.0.1",
+      "forwardedFor": "a b, c",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "",
+      "peer": "127.0.0.1",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "",
+      "peer": "127.0.0.1",
+      "forwardedFor": "unknown",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "",
+      "peer": "10.0.0.5",
+      "forwardedFor": null,
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "",
+      "peer": "10.0.0.5",
+      "forwardedFor": "",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "",
+      "peer": "10.0.0.5",
+      "forwardedFor": "203.0.113.9",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "",
+      "peer": "10.0.0.5",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "",
+      "peer": "10.0.0.5",
+      "forwardedFor": "a b, c",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "",
+      "peer": "10.0.0.5",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "",
+      "peer": "10.0.0.5",
+      "forwardedFor": "unknown",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": " ",
+      "peer": "127.0.0.1",
+      "forwardedFor": null,
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": " ",
+      "peer": "127.0.0.1",
+      "forwardedFor": "",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": " ",
+      "peer": "127.0.0.1",
+      "forwardedFor": "203.0.113.9",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": " ",
+      "peer": "127.0.0.1",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": " ",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": " ",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": " ",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": " ",
+      "peer": "127.0.0.1",
+      "forwardedFor": "a b, c",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": " ",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": " ",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": " ",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": " ",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": " ",
+      "peer": "127.0.0.1",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": " ",
+      "peer": "127.0.0.1",
+      "forwardedFor": "unknown",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": " ",
+      "peer": "10.0.0.5",
+      "forwardedFor": null,
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": " ",
+      "peer": "10.0.0.5",
+      "forwardedFor": "",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": " ",
+      "peer": "10.0.0.5",
+      "forwardedFor": "203.0.113.9",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": " ",
+      "peer": "10.0.0.5",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": " ",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": " ",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": " ",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": " ",
+      "peer": "10.0.0.5",
+      "forwardedFor": "a b, c",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": " ",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": " ",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": " ",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": " ",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": " ",
+      "peer": "10.0.0.5",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": " ",
+      "peer": "10.0.0.5",
+      "forwardedFor": "unknown",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0",
+      "peer": "127.0.0.1",
+      "forwardedFor": null,
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "203.0.113.9",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "0",
+      "peer": "127.0.0.1",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "a b, c",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "unknown",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "0",
+      "peer": "10.0.0.5",
+      "forwardedFor": null,
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "203.0.113.9",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0",
+      "peer": "10.0.0.5",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "a b, c",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "unknown",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "1",
+      "peer": "127.0.0.1",
+      "forwardedFor": null,
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "203.0.113.9",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "1",
+      "peer": "127.0.0.1",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "a b, c",
+      "client": "c"
+    },
+    {
+      "trust": "1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::1",
+      "client": "::1"
+    },
+    {
+      "trust": "1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "::ffff:127.0.0.1"
+    },
+    {
+      "trust": "1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.1",
+      "client": "127.1"
+    },
+    {
+      "trust": "1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "192.168.0.4"
+    },
+    {
+      "trust": "1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "unknown",
+      "client": "unknown"
+    },
+    {
+      "trust": "1",
+      "peer": "10.0.0.5",
+      "forwardedFor": null,
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "203.0.113.9",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "1",
+      "peer": "10.0.0.5",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "a b, c",
+      "client": "c"
+    },
+    {
+      "trust": "1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::1",
+      "client": "::1"
+    },
+    {
+      "trust": "1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "::ffff:127.0.0.1"
+    },
+    {
+      "trust": "1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.1",
+      "client": "127.1"
+    },
+    {
+      "trust": "1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "192.168.0.4"
+    },
+    {
+      "trust": "1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "unknown",
+      "client": "unknown"
+    },
+    {
+      "trust": "2",
+      "peer": "127.0.0.1",
+      "forwardedFor": null,
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "2",
+      "peer": "127.0.0.1",
+      "forwardedFor": "",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "2",
+      "peer": "127.0.0.1",
+      "forwardedFor": "203.0.113.9",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "2",
+      "peer": "127.0.0.1",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "2",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "2",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "2",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "2",
+      "peer": "127.0.0.1",
+      "forwardedFor": "a b, c",
+      "client": "a b"
+    },
+    {
+      "trust": "2",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "2",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::1",
+      "client": "::1"
+    },
+    {
+      "trust": "2",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "::ffff:127.0.0.1"
+    },
+    {
+      "trust": "2",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.1",
+      "client": "127.1"
+    },
+    {
+      "trust": "2",
+      "peer": "127.0.0.1",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "10.1.2.3"
+    },
+    {
+      "trust": "2",
+      "peer": "127.0.0.1",
+      "forwardedFor": "unknown",
+      "client": "unknown"
+    },
+    {
+      "trust": "2",
+      "peer": "10.0.0.5",
+      "forwardedFor": null,
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "2",
+      "peer": "10.0.0.5",
+      "forwardedFor": "",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "2",
+      "peer": "10.0.0.5",
+      "forwardedFor": "203.0.113.9",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "2",
+      "peer": "10.0.0.5",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "2",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "2",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "2",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "2",
+      "peer": "10.0.0.5",
+      "forwardedFor": "a b, c",
+      "client": "a b"
+    },
+    {
+      "trust": "2",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "2",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::1",
+      "client": "::1"
+    },
+    {
+      "trust": "2",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "::ffff:127.0.0.1"
+    },
+    {
+      "trust": "2",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.1",
+      "client": "127.1"
+    },
+    {
+      "trust": "2",
+      "peer": "10.0.0.5",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "10.1.2.3"
+    },
+    {
+      "trust": "2",
+      "peer": "10.0.0.5",
+      "forwardedFor": "unknown",
+      "client": "unknown"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "127.0.0.1",
+      "forwardedFor": null,
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "127.0.0.1",
+      "forwardedFor": "",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "127.0.0.1",
+      "forwardedFor": "203.0.113.9",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "127.0.0.1",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "127.0.0.1",
+      "forwardedFor": "a b, c",
+      "client": "a b"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::1",
+      "client": "::1"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "::ffff:127.0.0.1"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.1",
+      "client": "127.1"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "127.0.0.1",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "10.1.2.3"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "127.0.0.1",
+      "forwardedFor": "unknown",
+      "client": "unknown"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "10.0.0.5",
+      "forwardedFor": null,
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "10.0.0.5",
+      "forwardedFor": "",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "10.0.0.5",
+      "forwardedFor": "203.0.113.9",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "10.0.0.5",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "10.0.0.5",
+      "forwardedFor": "a b, c",
+      "client": "a b"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::1",
+      "client": "::1"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "::ffff:127.0.0.1"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.1",
+      "client": "127.1"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "10.0.0.5",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "10.1.2.3"
+    },
+    {
+      "trust": " 2 ",
+      "peer": "10.0.0.5",
+      "forwardedFor": "unknown",
+      "client": "unknown"
+    },
+    {
+      "trust": "true",
+      "peer": "",
+      "forwardedFor": null,
+      "client": null
+    },
+    {
+      "trust": "FALSE",
+      "peer": "",
+      "forwardedFor": null,
+      "client": null
+    },
+    {
+      "trust": "-1",
+      "peer": "",
+      "forwardedFor": null,
+      "client": null
+    },
+    {
+      "trust": "bogus",
+      "peer": "",
+      "forwardedFor": null,
+      "client": null
+    },
+    {
+      "trust": "loopback",
+      "peer": "127.0.0.1",
+      "forwardedFor": null,
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "loopback",
+      "peer": "127.0.0.1",
+      "forwardedFor": "",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "loopback",
+      "peer": "127.0.0.1",
+      "forwardedFor": "203.0.113.9",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "loopback",
+      "peer": "127.0.0.1",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "loopback",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "loopback",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "loopback",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "loopback",
+      "peer": "127.0.0.1",
+      "forwardedFor": "a b, c",
+      "client": "c"
+    },
+    {
+      "trust": "loopback",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "loopback",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::1",
+      "client": "::1"
+    },
+    {
+      "trust": "loopback",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "::ffff:127.0.0.1"
+    },
+    {
+      "trust": "loopback",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.1",
+      "client": "127.1"
+    },
+    {
+      "trust": "loopback",
+      "peer": "127.0.0.1",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "192.168.0.4"
+    },
+    {
+      "trust": "loopback",
+      "peer": "127.0.0.1",
+      "forwardedFor": "unknown",
+      "client": "unknown"
+    },
+    {
+      "trust": "loopback",
+      "peer": "10.0.0.5",
+      "forwardedFor": null,
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "loopback",
+      "peer": "10.0.0.5",
+      "forwardedFor": "",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "loopback",
+      "peer": "10.0.0.5",
+      "forwardedFor": "203.0.113.9",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "loopback",
+      "peer": "10.0.0.5",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "loopback",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "loopback",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "loopback",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "loopback",
+      "peer": "10.0.0.5",
+      "forwardedFor": "a b, c",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "loopback",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "loopback",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "loopback",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "loopback",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "loopback",
+      "peer": "10.0.0.5",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "loopback",
+      "peer": "10.0.0.5",
+      "forwardedFor": "unknown",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": null,
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": "",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": "203.0.113.9",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": "a b, c",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": "unknown",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": null,
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": "",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": "203.0.113.9",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": "a b, c",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "linklocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": "unknown",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": null,
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": "",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": "203.0.113.9",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": "a b, c",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "127.0.0.1",
+      "forwardedFor": "unknown",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": null,
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": "",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": "203.0.113.9",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": "a b, c",
+      "client": "c"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::1",
+      "client": "::1"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "::ffff:127.0.0.1"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.1",
+      "client": "127.1"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "10.1.2.3"
+    },
+    {
+      "trust": "uniquelocal",
+      "peer": "10.0.0.5",
+      "forwardedFor": "unknown",
+      "client": "unknown"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": null,
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "203.0.113.9",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "a b, c",
+      "client": "c"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::1",
+      "client": "::1"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "::ffff:127.0.0.1"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.1",
+      "client": "127.1"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "192.168.0.4"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "unknown",
+      "client": "unknown"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": null,
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "203.0.113.9",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "a b, c",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "unknown",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "127.0.0.1",
+      "forwardedFor": null,
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "127.0.0.1",
+      "forwardedFor": "",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "127.0.0.1",
+      "forwardedFor": "203.0.113.9",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "127.0.0.1",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "127.0.0.1",
+      "forwardedFor": "a b, c",
+      "client": "c"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::1",
+      "client": "::1"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "::ffff:127.0.0.1"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.1",
+      "client": "127.1"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "127.0.0.1",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "192.168.0.4"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "127.0.0.1",
+      "forwardedFor": "unknown",
+      "client": "unknown"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "10.0.0.5",
+      "forwardedFor": null,
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "10.0.0.5",
+      "forwardedFor": "",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "10.0.0.5",
+      "forwardedFor": "203.0.113.9",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "10.0.0.5",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "10.0.0.5",
+      "forwardedFor": "a b, c",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "10.0.0.5",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/8",
+      "peer": "10.0.0.5",
+      "forwardedFor": "unknown",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "127.0.0.1",
+      "forwardedFor": null,
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "203.0.113.9",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "127.0.0.1",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "a b, c",
+      "client": "c"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::1",
+      "client": "::1"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "::ffff:127.0.0.1"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.1",
+      "client": "127.1"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "192.168.0.4"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "unknown",
+      "client": "unknown"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "10.0.0.5",
+      "forwardedFor": null,
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "203.0.113.9",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "10.0.0.5",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "a b, c",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/255.0.0.0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "unknown",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.0.0.0/255.0.255.0",
+      "peer": "",
+      "forwardedFor": null,
+      "client": null
+    },
+    {
+      "trust": "10.0.0.0/33",
+      "peer": "",
+      "forwardedFor": null,
+      "client": null
+    },
+    {
+      "trust": "10.0.0.0/0",
+      "peer": "",
+      "forwardedFor": null,
+      "client": null
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": null,
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "203.0.113.9",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "a b, c",
+      "client": "c"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::1",
+      "client": "::1"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "::ffff:127.0.0.1"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.1",
+      "client": "127.1"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "192.168.0.4"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "unknown",
+      "client": "unknown"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": null,
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "203.0.113.9",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "a b, c",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1,127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "unknown",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": null,
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "203.0.113.9",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "a b, c",
+      "client": "c"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::1",
+      "client": "::1"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "::ffff:127.0.0.1"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.1",
+      "client": "127.1"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "192.168.0.4"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "unknown",
+      "client": "unknown"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": null,
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "203.0.113.9",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "a b, c",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1 , 127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "unknown",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1,,127.0.0.1",
+      "peer": "",
+      "forwardedFor": null,
+      "client": null
+    },
+    {
+      "trust": "::1",
+      "peer": "127.0.0.1",
+      "forwardedFor": null,
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "::1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "::1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "203.0.113.9",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "::1",
+      "peer": "127.0.0.1",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "::1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "::1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "::1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "::1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "a b, c",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "::1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "::1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "::1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "::1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "::1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "::1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "unknown",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "::1",
+      "peer": "10.0.0.5",
+      "forwardedFor": null,
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "203.0.113.9",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::1",
+      "peer": "10.0.0.5",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "a b, c",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "unknown",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": null,
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "203.0.113.9",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "a b, c",
+      "client": "c"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::1",
+      "client": "::1"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "::ffff:127.0.0.1"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.1",
+      "client": "127.1"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "192.168.0.4"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "unknown",
+      "client": "unknown"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": null,
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "203.0.113.9",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "a b, c",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "unknown",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "127.0.0.1",
+      "forwardedFor": null,
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "127.0.0.1",
+      "forwardedFor": "",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "127.0.0.1",
+      "forwardedFor": "203.0.113.9",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "127.0.0.1",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "127.0.0.1",
+      "forwardedFor": "a b, c",
+      "client": "c"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::1",
+      "client": "::1"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "::ffff:127.0.0.1"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.1",
+      "client": "127.1"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "127.0.0.1",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "192.168.0.4"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "127.0.0.1",
+      "forwardedFor": "unknown",
+      "client": "unknown"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "10.0.0.5",
+      "forwardedFor": null,
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "10.0.0.5",
+      "forwardedFor": "",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "10.0.0.5",
+      "forwardedFor": "203.0.113.9",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "10.0.0.5",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "10.0.0.5",
+      "forwardedFor": "a b, c",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "10.0.0.5",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::ffff:127.0.0.1/128",
+      "peer": "10.0.0.5",
+      "forwardedFor": "unknown",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "::/0",
+      "peer": "",
+      "forwardedFor": null,
+      "client": null
+    },
+    {
+      "trust": "127.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": null,
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "127.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "127.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "203.0.113.9",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "127.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "127.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "127.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "127.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "127.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "a b, c",
+      "client": "c"
+    },
+    {
+      "trust": "127.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "127.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::1",
+      "client": "::1"
+    },
+    {
+      "trust": "127.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "::ffff:127.0.0.1"
+    },
+    {
+      "trust": "127.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.1",
+      "client": "127.1"
+    },
+    {
+      "trust": "127.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "192.168.0.4"
+    },
+    {
+      "trust": "127.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "unknown",
+      "client": "unknown"
+    },
+    {
+      "trust": "127.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": null,
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "203.0.113.9",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "a b, c",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "127.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "unknown",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": null,
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "203.0.113.9",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "a b, c",
+      "client": "c"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::1",
+      "client": "::1"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "::ffff:127.0.0.1"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.1",
+      "client": "127.1"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "192.168.0.4"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "unknown",
+      "client": "unknown"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": null,
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "203.0.113.9",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "a b, c",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "0x7f.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "unknown",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "127.0.0.1",
+      "forwardedFor": null,
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "127.0.0.1",
+      "forwardedFor": "",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "127.0.0.1",
+      "forwardedFor": "203.0.113.9",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "127.0.0.1",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "127.0.0.1",
+      "forwardedFor": "a b, c",
+      "client": "a b"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::1",
+      "client": "::1"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "::ffff:127.0.0.1"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.1",
+      "client": "127.1"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "127.0.0.1",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "10.1.2.3"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "127.0.0.1",
+      "forwardedFor": "unknown",
+      "client": "unknown"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "10.0.0.5",
+      "forwardedFor": null,
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "10.0.0.5",
+      "forwardedFor": "",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "10.0.0.5",
+      "forwardedFor": "203.0.113.9",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "10.0.0.5",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "203.0.113.9"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "198.51.100.1"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "10.0.0.5",
+      "forwardedFor": "a b, c",
+      "client": "a b"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::1",
+      "client": "::1"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "::ffff:127.0.0.1"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.1",
+      "client": "127.1"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "10.0.0.5",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "10.1.2.3"
+    },
+    {
+      "trust": "2130706433",
+      "peer": "10.0.0.5",
+      "forwardedFor": "unknown",
+      "client": "unknown"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "127.0.0.1",
+      "forwardedFor": null,
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "203.0.113.9",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "127.0.0.1",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "a b, c",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "127.0.0.1",
+      "forwardedFor": "unknown",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "10.0.0.5",
+      "forwardedFor": null,
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "203.0.113.9",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "10.0.0.5",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "a b, c",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "fe80::1%eth0",
+      "peer": "10.0.0.5",
+      "forwardedFor": "unknown",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": null,
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "203.0.113.9",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "a b, c",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "127.1",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "127.0.0.1",
+      "forwardedFor": "unknown",
+      "client": "127.0.0.1"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": null,
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "203.0.113.9",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": " 203.0.113.9 ",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1, 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1,127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "198.51.100.1 ,  , 127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "a b, c",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "::ffff:127.0.0.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "127.1",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "10.1.2.3, 192.168.0.4",
+      "client": "10.0.0.5"
+    },
+    {
+      "trust": "10.0.0.1",
+      "peer": "10.0.0.5",
+      "forwardedFor": "unknown",
+      "client": "10.0.0.5"
+    }
+  ]
+}

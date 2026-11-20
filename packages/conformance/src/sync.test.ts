@@ -34,12 +34,38 @@ describe("health and routing", () => {
     expect(response.text).toBe("");
   });
 
+  it("serves JSON with a charset", async () => {
+    const response = await server.request("GET", "/health?ignored=1");
+    expect(response.status).toBe(200);
+    expect(response.headers["content-type"]).toBe(
+      "application/json; charset=utf-8",
+    );
+  });
+
   it.each([
     ["GET", "/nope"],
     ["PUT", "/health"],
+    ["POST", "/health"],
     ["GET", "/health/"],
+    ["GET", "//health"],
+    ["GET", "/Health"],
+    ["GET", "/health%2F"],
+    ["PUT", "/auth/devices"],
+    ["GET", "/nope?x=1&y=%20"],
   ])("returns 404 for %s %s", async (method, path) => {
-    expect((await server.request(method, path)).status).toBe(404);
+    const response = await server.request(method, path);
+    expect(response.status).toBe(404);
+    expect(response.json()).toEqual({
+      message: `Route ${method}:${path} not found`,
+      error: "Not Found",
+      statusCode: 404,
+    });
+  });
+
+  it("returns an empty 404 for HEAD", async () => {
+    const response = await server.request("HEAD", "/nope");
+    expect(response.status).toBe(404);
+    expect(response.text).toBe("");
   });
 });
 
@@ -90,6 +116,19 @@ describe("pull", () => {
       ["?since=abc", 0, null],
       ["?since=Infinity", 0, null],
       ["?since=1&since=0", 0, null],
+      ["?since=0x10", 0, 16],
+      ["?since=%2B1", 0, 1],
+      ["?since=1+", 0, 1],
+      ["?since=-0", 1, 1],
+      ["?since=1.0", 0, 1],
+      ["?since=1e21", 0, 1e21],
+      ["?since=.5", 1, 1],
+      ["?since=0b1", 0, 1],
+      ["?since=1_0", 0, null],
+      ["?since[]=1", 1, 1],
+      ["?since=%E2%80%831", 0, 1],
+      ["?since=-Infinity", 1, 1],
+      ["?since=%E2", 0, null],
     ])("handles %s", async (query, count, expectedCursor) => {
       const response = await fresh.request("GET", `/sync/tasks${query}`);
       expect(response.status).toBe(200);

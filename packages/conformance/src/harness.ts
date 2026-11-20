@@ -33,7 +33,7 @@ export interface HttpResponse {
 }
 
 export interface RequestOptions {
-  headers?: Record<string, string>;
+  headers?: Record<string, string | string[]>;
   json?: unknown;
   body?: string;
 }
@@ -94,10 +94,13 @@ function send(
   { headers = {}, json, body }: RequestOptions = {},
 ): Promise<HttpResponse> {
   const payload = json === undefined ? body : JSON.stringify(json);
-  const requestHeaders =
-    json === undefined
-      ? headers
-      : { "content-type": "application/json", ...headers };
+  const requestHeaders = {
+    ...(json === undefined ? {} : { "content-type": "application/json" }),
+    ...(payload === undefined
+      ? {}
+      : { "content-length": String(Buffer.byteLength(payload)) }),
+    ...headers,
+  };
   return new Promise((done, fail) => {
     const request = http.request(
       {

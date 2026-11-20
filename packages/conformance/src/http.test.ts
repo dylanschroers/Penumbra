@@ -71,6 +71,52 @@ describe("CORS", () => {
     expect(response.headers).not.toHaveProperty("access-control-allow-origin");
   });
 
+  it.each([
+    "null",
+    "HTTP://LOCALHOST:5173",
+    "http://localhost:5173/",
+  ])("does not allow the near-miss origin %s", async (origin) => {
+    const response = await server.request("GET", "/health", {
+      headers: { origin },
+    });
+    expect(response.headers).not.toHaveProperty("access-control-allow-origin");
+  });
+
+  it("varies on Origin even without one", async () => {
+    const response = await server.request("GET", "/health");
+    expect(response.headers.vary).toBe("Origin");
+  });
+
+  it("answers a preflight on any path", async () => {
+    const response = await server.request("OPTIONS", "/nope", {
+      headers: {
+        "access-control-request-method": "GET",
+        origin: APP_ORIGIN,
+      },
+    });
+    expect(response.status).toBe(204);
+    expect(response.headers.vary).toBe(
+      "Origin, Access-Control-Request-Headers",
+    );
+    expect(response.headers).not.toHaveProperty("access-control-allow-headers");
+    expect(response.headers).not.toHaveProperty("access-control-max-age");
+    expect(response.headers).not.toHaveProperty(
+      "access-control-allow-credentials",
+    );
+  });
+
+  it.each([
+    ["no preflight headers", {}],
+    ["only an origin", { origin: APP_ORIGIN }],
+    ["only a method", { "access-control-request-method": "GET" }],
+  ])("rejects an OPTIONS request with %s", async (_name, headers) => {
+    const response = await server.request("OPTIONS", "/health", { headers });
+    expect(response.status).toBe(400);
+    expect(response.headers["content-type"]).toBe("text/plain");
+    expect(response.headers.vary).toBe("Origin");
+    expect(response.text).toBe("Invalid Preflight Request");
+  });
+
   it("keeps CORS headers on auth failures", async () => {
     const response = await server.request("GET", "/auth/devices", {
       headers: { origin: APP_ORIGIN },

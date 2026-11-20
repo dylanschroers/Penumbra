@@ -10,7 +10,8 @@
     "includes": [
       "**",
       "!apps/web/src/db/migrations/meta",
-      "!contracts/server.json"
+      "!contracts/server.json",
+      "!contracts/fixtures.json"
     ]
   },
   "formatter": {

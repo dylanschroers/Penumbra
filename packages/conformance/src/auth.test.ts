@@ -127,6 +127,20 @@ describe("devices on loopback", () => {
     expect(listed?.revokedAt).toEqual(expect.any(String));
   });
 
+  it("routes an empty device id to revoke", async () => {
+    const response = await server.request("DELETE", "/auth/devices/");
+    expect(response.status).toBe(404);
+    expect(response.json()).toEqual({
+      error: "not_found",
+      message: "No device with that id still has access.",
+    });
+  });
+
+  it("decodes the device id", async () => {
+    const response = await server.request("DELETE", "/auth/devices/%20");
+    expect(response.status).toBe(404);
+  });
+
   it("rejects an unknown bearer even on loopback", async () => {
     for (const token of ["pen_unknown", "not-a-device-token"]) {
       const response = await server.request("GET", "/auth/devices", {
@@ -245,6 +259,12 @@ describe("proxy trust", () => {
     ["forwarded mapped loopback", "1", "::ffff:127.0.0.1", true],
     ["rightmost hop", "1", "198.51.100.1, 127.0.0.1", true],
     ["two hops", "2", "198.51.100.1, 127.0.0.1", false],
+    ["no hops", "0", "203.0.113.9", true],
+    ["padded hop count", " 2 ", "198.51.100.1, 127.0.0.1", false],
+    ["named range", "loopback", "203.0.113.9", false],
+    ["unmatched named range", "uniquelocal", "203.0.113.9", true],
+    ["repeated headers", "1", ["203.0.113.9", "127.0.0.1"], true],
+    ["repeated headers reversed", "1", ["127.0.0.1", "203.0.113.9"], false],
   ])("handles %s", async (_name, trust, forwardedFor, loopback) => {
     const server = await startServer({
       env: trust ? { PENUMBRA_TRUST_PROXY: trust } : {},
@@ -254,8 +274,24 @@ describe("proxy trust", () => {
     await server.stop();
   });
 
-  it.each(["true", "FALSE"])("refuses to boot with %s", async (value) => {
+  it.each([
+    "true",
+    "FALSE",
+    "bogus",
+    "-1",
+    "10.0.0.0/33",
+    "10.0.0.1,,127.0.0.1",
+  ])("refuses to boot with proxy trust %s", async (value) => {
     const code = await bootExitCode({ PENUMBRA_TRUST_PROXY: value });
+    expect(code ?? 0).toBeGreaterThan(0);
+  });
+
+  it.each([
+    "abc",
+    "70000",
+    "3212.5",
+  ])("refuses to boot on port %s", async (value) => {
+    const code = await bootExitCode({ PORT: value });
     expect(code ?? 0).toBeGreaterThan(0);
   });
 });
