@@ -1,0 +1,150 @@
+//! One `SQLite` connection, owned by a dedicated thread.
+//!
+//! Jobs run one at a time in arrival order, as on the Node server's single
+//! connection, and a slow disk never blocks the async workers.
+
+use std::{path::Path, thread::JoinHandle, time::Duration};
+
+use rusqlite::Connection;
+use tokio::sync::{mpsc, oneshot};
+
+const QUEUE_DEPTH: usize = 64;
+
+/// Same DDL as the Node server, so either can open the other's file.
+const SCHEMA: &str = "
+CREATE TABLE IF NOT EXISTS tasks (
+  id text PRIMARY KEY NOT NULL,
+  user_id text NOT NULL,
+  title text NOT NULL,
+  notes text,
+  priority text DEFAULT 'medium' NOT NULL,
+  status text DEFAULT 'todo' NOT NULL,
+  due_at text,
+  created_at text NOT NULL,
+  updated_at text NOT NULL,
+  deleted_at text,
+  rev integer
+);
+CREATE INDEX IF NOT EXISTS tasks_rev_idx ON tasks (rev);
+CREATE TABLE IF NOT EXISTS meta (
+  key text PRIMARY KEY NOT NULL,
+  value text NOT NULL
+);
+CREATE TABLE IF NOT EXISTS devices (
+  id text PRIMARY KEY NOT NULL,
+  label text NOT NULL,
+  token_hash text NOT NULL UNIQUE,
+  created_at text NOT NULL,
+  last_seen_at text,
+  revoked_at text
+);
+CREATE INDEX IF NOT EXISTS devices_token_hash ON devices (token_hash);
+";
+
+#[derive(Debug, thiserror::Error)]
+pub enum DbError {
+    #[error(transparent)]
+    Sqlite(#[from] rusqlite::Error),
+    #[error("database thread has stopped")]
+    Closed,
+    #[error("random source failed: {0}")]
+    Random(String),
+}
+
+type Job = Box<dyn FnOnce(&mut Connection) + Send>;
+
+#[derive(Clone, Debug)]
+pub struct Db {
+    jobs: mpsc::Sender<Job>,
+}
+
+pub struct DbThread(JoinHandle<()>);
+
+impl DbThread {
+    /// Waits for queued jobs to finish and the connection to close. Call after
+    /// every `Db` handle has been dropped.
+    pub fn join(self) {
+        let _ = self.0.join();
+    }
+}
+
+impl Db {
+    pub fn open(path: &Path) -> Result<(Self, DbThread), DbError> {
+        let mut connection = Connection::open(path)?;
+        configure(&connection)?;
+        connection.execute_batch(SCHEMA)?;
+        let (jobs, mut queue) = mpsc::channel::<Job>(QUEUE_DEPTH);
+        let thread = std::thread::Builder::new()
+            .name("penumbra-db".to_owned())
+            .spawn(move || {
+                while let Some(job) = queue.blocking_recv() {
+                    job(&mut connection);
+                }
+            })
+            .map_err(|_| DbError::Closed)?;
+        Ok((Self { jobs }, DbThread(thread)))
+    }
+
+    pub async fn call<T, F>(&self, work: F) -> Result<T, DbError>
+    where
+        T: Send + 'static,
+        F: FnOnce(&mut Connection) -> Result<T, rusqlite::Error> + Send + 'static,
+    {
+        let (reply, result) = oneshot::channel();
+        let job: Job = Box::new(move |connection| {
+            let _ = reply.send(work(connection));
+        });
+        self.jobs.send(job).await.map_err(|_| DbError::Closed)?;
+        Ok(result.await.map_err(|_| DbError::Closed)??)
+    }
+}
+
+/// Matches better-sqlite3's effective settings on the Node server.
+fn configure(connection: &Connection) -> rusqlite::Result<()> {
+    connection.query_row("PRAGMA journal_mode = WAL", [], |_| Ok(()))?;
+    connection.pragma_update(None, "synchronous", "FULL")?;
+    connection.pragma_update(None, "foreign_keys", "ON")?;
+    connection.pragma_update(None, "cache_size", -16_000)?;
+    connection.busy_timeout(Duration::from_secs(5))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn matches_node_pragmas() {
+        let dir = tempfile::tempdir().unwrap();
+        let (db, thread) = Db::open(&dir.path().join("server.db")).unwrap();
+        let pragmas = db
+            .call(|connection| {
+                let read = |name: &str| -> rusqlite::Result<String> {
+                    connection.query_row(&format!("PRAGMA {name}"), [], |row| {
+                        row.get::<_, rusqlite::types::Value>(0)
+                            .map(|value| format!("{value:?}"))
+                    })
+                };
+                Ok([
+                    read("journal_mode")?,
+                    read("synchronous")?,
+                    read("foreign_keys")?,
+                    read("busy_timeout")?,
+                    read("cache_size")?,
+                ])
+            })
+            .await
+            .unwrap();
+        assert_eq!(
+            pragmas,
+            [
+                "Text(\"wal\")",
+                "Integer(2)",
+                "Integer(1)",
+                "Integer(5000)",
+                "Integer(-16000)",
+            ]
+        );
+        drop(db);
+        thread.join();
+    }
+}

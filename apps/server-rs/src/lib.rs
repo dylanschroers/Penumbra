@@ -1,0 +1,70 @@
+//! Penumbra's server: task sync and device auth over `SQLite`.
+
+pub mod clock;
+pub mod config;
+pub mod db;
+pub mod devices;
+pub mod error;
+pub mod http;
+pub mod js;
+pub mod routes;
+pub mod state;
+pub mod sync;
+
+use std::{
+    net::{Ipv4Addr, SocketAddr},
+    sync::Arc,
+};
+
+use crate::{clock::SystemClock, config::Config, db::Db, state::AppState};
+
+#[derive(Debug, thiserror::Error)]
+pub enum RunError {
+    #[error(transparent)]
+    Db(#[from] db::DbError),
+    #[error(transparent)]
+    Io(#[from] std::io::Error),
+}
+
+/// Serves until SIGINT or SIGTERM, then drains requests and closes the database.
+pub async fn run(config: Config) -> Result<(), RunError> {
+    let (db, db_thread) = Db::open(&config.db_path)?;
+    let server_id = sync::store::instance_id(&db).await?;
+    let listener = tokio::net::TcpListener::bind((Ipv4Addr::UNSPECIFIED, config.port)).await?;
+    tracing::info!(address = %listener.local_addr()?, "listening");
+
+    let app = routes::router(AppState::new(config, db, server_id, Arc::new(SystemClock)));
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .with_graceful_shutdown(shutdown_signal())
+    .await?;
+
+    tokio::task::spawn_blocking(move || db_thread.join())
+        .await
+        .map_err(std::io::Error::other)?;
+    Ok(())
+}
+
+async fn shutdown_signal() {
+    let interrupt = async {
+        let _ = tokio::signal::ctrl_c().await;
+    };
+    #[cfg(unix)]
+    let terminate = async {
+        match tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()) {
+            Ok(mut signal) => {
+                signal.recv().await;
+            }
+            Err(_) => std::future::pending::<()>().await,
+        }
+    };
+    #[cfg(not(unix))]
+    let terminate = std::future::pending::<()>();
+    tokio::select! {
+        () = interrupt => {},
+        () = terminate => {},
+    }
+    tracing::info!("shutting down");
+}

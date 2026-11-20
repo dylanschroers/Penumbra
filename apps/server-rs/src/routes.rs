@@ -1,0 +1,64 @@
+use std::sync::Arc;
+
+use axum::{
+    Router,
+    http::{Method, StatusCode, Uri},
+    middleware::{from_fn, from_fn_with_state},
+    response::Response,
+    routing::{delete, get},
+};
+
+use crate::{
+    devices,
+    error::{AppError, json_response},
+    http::{body, cors},
+    state::AppState,
+    sync,
+};
+
+pub fn router(state: AppState) -> Router {
+    let origins = Arc::new(state.config.origins.clone());
+    Router::new()
+        .route("/health", get(health))
+        .route("/sync/tasks", get(sync::pull).post(sync::push))
+        .route("/auth/context", get(devices::context))
+        .route("/auth/devices", get(devices::list).post(devices::issue))
+        .route("/auth/devices/", delete(devices::revoke_empty))
+        .route("/auth/devices/{id}", delete(devices::revoke))
+        .fallback(fallback)
+        .method_not_allowed_fallback(fallback)
+        .layer(from_fn(body::parse_body))
+        .layer(from_fn_with_state(origins, cors::cors))
+        .with_state(state)
+}
+
+/// Whether a body-carrying request reaches a route, which decides between 415
+/// and 404 when no parser matches its content type.
+#[must_use]
+pub fn is_known(method: &Method, path: &str) -> bool {
+    match *method {
+        Method::POST => matches!(path, "/sync/tasks" | "/auth/devices"),
+        Method::DELETE => path
+            .strip_prefix("/auth/devices/")
+            .is_some_and(|id| !id.contains('/')),
+        _ => false,
+    }
+}
+
+#[must_use]
+pub fn not_found(method: &Method, uri: &Uri) -> AppError {
+    AppError::RouteNotFound {
+        method: method.to_string(),
+        url: uri
+            .path_and_query()
+            .map_or_else(|| uri.path().to_owned(), ToString::to_string),
+    }
+}
+
+async fn fallback(method: Method, uri: Uri) -> AppError {
+    not_found(&method, &uri)
+}
+
+async fn health() -> Response {
+    json_response(StatusCode::OK, r#"{"status":"ok"}"#.to_owned())
+}
