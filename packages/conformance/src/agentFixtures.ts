@@ -31,6 +31,7 @@ const SEED: Partial<SyncTask>[] = [
     createdAt: "2026-01-02T00:00:00.000Z",
   },
   { id: "c", title: "École forms", createdAt: "2026-01-03T00:00:00.000Z" },
+  { id: "e", title: "Call", createdAt: "2026-01-01T12:00:00.000Z" },
   { id: "d", title: "İstanbul trip", createdAt: "2026-01-04T00:00:00.000Z" },
 ];
 
@@ -84,6 +85,8 @@ const TOOL_CALLS: [string, unknown][] = [
   ["complete_task", { title: "WATER" }],
   ["complete_task", { title: "water plants" }],
   ["complete_task", { title: "  call  " }],
+  ["complete_task", { title: "CALL" }],
+  ["complete_task", { title: "all s" }],
   ["complete_task", { title: "école" }],
   ["complete_task", { title: "i̇stanbul" }],
   ["complete_task", { title: "istanbul" }],
