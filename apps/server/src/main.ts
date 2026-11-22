@@ -80,11 +80,16 @@ registerComputeRoutes(app, { targets, devices });
 // gate as the agent routes. Registered before the agent because the agent binds
 // what it returns: one lab, driven either from the Lab's own UI or from a
 // conversation, so a job started one way is visible and cancellable the other.
-const lab = registerLabRoutes(app, {
-  store: createLabStore(sqlite),
-  targets,
-  devices,
-});
+// PENUMBRA_LAB=off drops the Lab routes, its agent tools, and LAB_POLICY, for a
+// deployment with no training host.
+const lab =
+  process.env.PENUMBRA_LAB === "off"
+    ? undefined
+    : registerLabRoutes(app, {
+        store: createLabStore(sqlite),
+        targets,
+        devices,
+      });
 
 // Tier 1: the model runs here and executes tools in-process against the store,
 // with no client in the turn loop (docs/SYNC.md → Server-side writes).
@@ -122,7 +127,10 @@ function chatEngine(): Engine {
     // LAB_POLICY is restated here because this line replaces the system
     // prompt createServerTools composed: dropping it would leave the lab
     // tools advertised with nothing in the prompt saying when to use them.
-    system: composeSystem(prompts.current().persona, LAB_POLICY),
+    system: composeSystem(
+      prompts.current().persona,
+      lab ? LAB_POLICY : undefined,
+    ),
   };
   // Read here for the same reason the persona is: an edit must reach the next
   // turn without a restart. Undefined leaves Tier 1's own default in force.

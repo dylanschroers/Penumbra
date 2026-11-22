@@ -106,6 +106,7 @@ to run locally.
 | `PENUMBRA_AGENT_TOKEN` | none | Shared-secret bearer for the gated routes. |
 | `PENUMBRA_ALLOWED_ORIGINS` | app origins only | Extra browser origins allowed to call the server. |
 | `PENUMBRA_TRUST_PROXY` | off | The reverse proxy in front, if any. Required behind one: see below. |
+| `PENUMBRA_LAB` | on | `off` removes the Model Lab routes, its agent tools, and its prompt policy. |
 | `PENUMBRA_UPLOAD_DIR` | `~/.penumbra/uploads` | Where uploaded models and datasets land. |
 
 ## Access control
