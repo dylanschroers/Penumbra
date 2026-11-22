@@ -1,4 +1,6 @@
+import Database from "better-sqlite3";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createTargetStore, type TargetStore } from "../compute/targets";
 import { UnslothEngine } from "./UnslothEngine";
 
 // The protocol loop is tested in OpenAiEngine's tests; this covers Tier 1
@@ -114,5 +116,41 @@ describe("UnslothEngine", () => {
     });
     for await (const _ of engine.runAgent([{ role: "user", content: "x" }]));
     expect(runTool).toHaveBeenCalledTimes(8);
+  });
+});
+
+describe("UnslothEngine with a resolved compute target", () => {
+  const env = {
+    UNSLOTH_BASE_URL: "http://local-studio:8888",
+    UNSLOTH_API_KEY: "sk-local-env",
+  };
+
+  function chatEngine(configure: (targets: TargetStore) => void) {
+    const targets = createTargetStore(new Database(":memory:"), env);
+    configure(targets);
+    return new UnslothEngine({ bindings, env, ...targets.resolve("chat") });
+  }
+
+  it("never sends the local key to a Colab target that has none", async () => {
+    const engine = chatEngine((targets) => {
+      targets.set("colab", { baseURL: "https://tunnel.example.test" });
+      targets.assign("chat", "colab");
+    });
+    const { url, headers } = await probe(engine);
+    expect(url).toBe("https://tunnel.example.test/v1/models");
+    expect(headers.Authorization).toBeUndefined();
+  });
+
+  it("sends no key once the local key is cleared in settings", async () => {
+    const engine = chatEngine((targets) => {
+      targets.set("local", { apiKey: "" });
+    });
+    const { headers } = await probe(engine);
+    expect(headers.Authorization).toBeUndefined();
+  });
+
+  it("still uses the local environment key by default", async () => {
+    const { headers } = await probe(chatEngine(() => {}));
+    expect(headers.Authorization).toBe("Bearer sk-local-env");
   });
 });

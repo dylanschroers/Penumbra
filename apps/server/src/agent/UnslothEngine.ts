@@ -71,7 +71,9 @@ export class UnslothEngine extends OpenAiEngine {
     // Studio issues a key (`unsloth run` console output, or Settings → API),
     // but a LAN instance may run without one — so the header is conditional
     // rather than sent empty, which Studio would reject as malformed.
-    const apiKey = config.apiKey ?? env.UNSLOTH_API_KEY;
+    // A resolved target's missing key means "no bearer". Falling back to the
+    // env key here sent the local Studio's key to a key-less Colab tunnel.
+    const apiKey = "apiKey" in config ? config.apiKey : env.UNSLOTH_API_KEY;
     super({
       bindings: config.bindings,
       baseURL: config.baseURL ?? env.UNSLOTH_BASE_URL ?? DEFAULT_BASE_URL,
