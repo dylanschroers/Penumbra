@@ -1,0 +1,3346 @@
+{
+  "formatVersion": 1,
+  "timeZone": "America/Vancouver",
+  "seed": [
+    {
+      "id": "a",
+      "title": "Water plants",
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "b",
+      "title": "Call Sam",
+      "status": "doing",
+      "priority": "low",
+      "createdAt": "2026-01-02T00:00:00.000Z"
+    },
+    {
+      "id": "c",
+      "title": "École forms",
+      "createdAt": "2026-01-03T00:00:00.000Z"
+    },
+    {
+      "id": "d",
+      "title": "İstanbul trip",
+      "createdAt": "2026-01-04T00:00:00.000Z"
+    }
+  ],
+  "tools": [
+    {
+      "name": "create_task",
+      "args": {
+        "title": "Buy milk"
+      },
+      "result": "Created task \"Buy milk\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "Buy milk",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "Buy milk",
+        "priority": "high",
+        "notes": "2%"
+      },
+      "result": "Created task \"Buy milk\" (high priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "Buy milk",
+          "notes": "2%",
+          "priority": "high",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "result": "Created task \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "result": "Invalid arguments for create_task — title: String must contain at most 200 character(s)",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": ""
+      },
+      "result": "Invalid arguments for create_task — title: String must contain at least 1 character(s)",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": 5
+      },
+      "result": "Invalid arguments for create_task — title: Expected string, received number",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": null
+      },
+      "result": "Invalid arguments for create_task — title: Expected string, received null",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {},
+      "result": "Invalid arguments for create_task — title: Required",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "priority": "urgent"
+      },
+      "result": "Invalid arguments for create_task — priority: Invalid enum value. Expected 'low' | 'medium' | 'high', received 'urgent'",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "priority": null
+      },
+      "result": "Invalid arguments for create_task — priority: Expected 'low' | 'medium' | 'high', received null",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "notes": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+      },
+      "result": "Invalid arguments for create_task — notes: String must contain at most 10000 character(s)",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "notes": 5,
+        "priority": 1
+      },
+      "result": "Invalid arguments for create_task — priority: Expected 'low' | 'medium' | 'high', received number; notes: Expected string, received number",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "unknown": true
+      },
+      "result": "Created task \"t\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "t",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": [],
+      "result": "Invalid arguments for create_task — (args): Expected object, received array",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": "text",
+      "result": "Invalid arguments for create_task — (args): Expected object, received string",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": null,
+      "result": "Invalid arguments for create_task — (args): Expected object, received null",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "dueAt": "2026-03-01"
+      },
+      "result": "Created task \"t\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "t",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": "2026-03-01T00:00:00.000Z",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "dueAt": "2026-03-01T09:30"
+      },
+      "result": "Created task \"t\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "t",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": "2026-03-01T17:30:00.000Z",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "dueAt": "2026-03-01T09:30:15"
+      },
+      "result": "Created task \"t\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "t",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": "2026-03-01T17:30:15.000Z",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "dueAt": "2026-03-01T09:30:15.5"
+      },
+      "result": "Created task \"t\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "t",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": "2026-03-01T17:30:15.500Z",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "dueAt": "2026-03-01T09:30Z"
+      },
+      "result": "Created task \"t\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "t",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": "2026-03-01T09:30:00.000Z",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "dueAt": "2026-03-01T09:30:00+02:00"
+      },
+      "result": "Created task \"t\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "t",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": "2026-03-01T07:30:00.000Z",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "dueAt": "2026-03-01T09:30:00.123-0700"
+      },
+      "result": "Created task \"t\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "t",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": "2026-03-01T16:30:00.123Z",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "dueAt": "2026-03-01 09:30"
+      },
+      "result": "Created task \"t\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "t",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": "2026-03-01T17:30:00.000Z",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "dueAt": "2026-03"
+      },
+      "result": "Created task \"t\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "t",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": "2026-03-01T00:00:00.000Z",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "dueAt": "2026"
+      },
+      "result": "Created task \"t\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "t",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": "2026-01-01T00:00:00.000Z",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "dueAt": "+002026-03-01"
+      },
+      "result": "Created task \"t\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "t",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": "2026-03-01T00:00:00.000Z",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "dueAt": "2026-02-30"
+      },
+      "result": "Created task \"t\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "t",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": "2026-03-02T00:00:00.000Z",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "dueAt": "2026-13-01"
+      },
+      "result": "Created task \"t\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "t",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "dueAt": "2026-03-01T24:00"
+      },
+      "result": "Created task \"t\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "t",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": "2026-03-02T08:00:00.000Z",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "dueAt": "March 1, 2026"
+      },
+      "result": "Created task \"t\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "t",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": "2026-03-01T08:00:00.000Z",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "dueAt": "1 March 2026"
+      },
+      "result": "Created task \"t\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "t",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": "2026-03-01T08:00:00.000Z",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "dueAt": "Mar 1 2026 9:30 AM"
+      },
+      "result": "Created task \"t\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "t",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": "2026-03-01T17:30:00.000Z",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "dueAt": "2026/03/01"
+      },
+      "result": "Created task \"t\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "t",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": "2026-03-01T08:00:00.000Z",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "dueAt": "03/01/2026"
+      },
+      "result": "Created task \"t\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "t",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": "2026-03-01T08:00:00.000Z",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "dueAt": "Sun, 01 Mar 2026 09:30:00 GMT"
+      },
+      "result": "Created task \"t\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "t",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": "2026-03-01T09:30:00.000Z",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "dueAt": "tomorrow"
+      },
+      "result": "Created task \"t\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "t",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "dueAt": ""
+      },
+      "result": "Created task \"t\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "t",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "dueAt": "275760-09-13"
+      },
+      "result": "Created task \"t\" (medium priority).",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "new",
+          "title": "t",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "create_task",
+      "args": {
+        "title": "t",
+        "dueAt": 5
+      },
+      "result": "Invalid arguments for create_task — dueAt: Expected string, received number",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "list_tasks",
+      "args": {},
+      "result": "- İstanbul trip [todo, medium]\n- École forms [todo, medium]\n- Call Sam [doing, low]\n- Water plants [todo, medium]",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "list_tasks",
+      "args": {
+        "status": "doing"
+      },
+      "result": "- Call Sam [doing, low]",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "list_tasks",
+      "args": {
+        "status": "done"
+      },
+      "result": "No matching tasks.",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "list_tasks",
+      "args": {
+        "status": "blocked"
+      },
+      "result": "Invalid arguments for list_tasks — status: Invalid enum value. Expected 'todo' | 'doing' | 'done', received 'blocked'",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "complete_task",
+      "args": {
+        "title": "WATER"
+      },
+      "result": "Marked \"Water plants\" as done.",
+      "tasks": [
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "done",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "complete_task",
+      "args": {
+        "title": "water plants"
+      },
+      "result": "Marked \"Water plants\" as done.",
+      "tasks": [
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "done",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "complete_task",
+      "args": {
+        "title": "  call  "
+      },
+      "result": "Marked \"Call Sam\" as done.",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "done",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "complete_task",
+      "args": {
+        "title": "école"
+      },
+      "result": "Marked \"École forms\" as done.",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "done",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "complete_task",
+      "args": {
+        "title": "i̇stanbul"
+      },
+      "result": "Marked \"İstanbul trip\" as done.",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "done",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "complete_task",
+      "args": {
+        "title": "istanbul"
+      },
+      "result": "No task matching \"istanbul\".",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "complete_task",
+      "args": {
+        "title": "nothing"
+      },
+      "result": "No task matching \"nothing\".",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "complete_task",
+      "args": {
+        "title": ""
+      },
+      "result": "Invalid arguments for complete_task — title: String must contain at least 1 character(s)",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "delete_task",
+      "args": {
+        "title": "Call"
+      },
+      "result": "Deleted \"Call Sam\".",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": true
+        }
+      ]
+    },
+    {
+      "name": "delete_task",
+      "args": {
+        "title": "nothing"
+      },
+      "result": "No task matching \"nothing\".",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "get_weather",
+      "args": {
+        "location": ""
+      },
+      "result": "Invalid arguments for get_weather — location: String must contain at least 1 character(s)",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "get_weather",
+      "args": {
+        "location": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "result": "Invalid arguments for get_weather — location: String must contain at most 200 character(s)",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "name": "unknown_tool",
+      "args": {},
+      "result": "Unknown tool: unknown_tool",
+      "tasks": [
+        {
+          "id": "a",
+          "title": "Water plants",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "Call Sam",
+          "notes": null,
+          "priority": "low",
+          "status": "doing",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "École forms",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "İstanbul trip",
+          "notes": null,
+          "priority": "medium",
+          "status": "todo",
+          "dueAt": null,
+          "deleted": false
+        }
+      ]
+    }
+  ],
+  "answers": [
+    {
+      "content": "plain",
+      "text": "plain"
+    },
+    {
+      "content": "  padded  ",
+      "text": "padded"
+    },
+    {
+      "content": "Hi <think>secret</think>  there",
+      "text": "Hi there"
+    },
+    {
+      "content": "<think>\nmulti\nline\n</think>\n\nAnswer",
+      "text": "Answer"
+    },
+    {
+      "content": "<think>a</think>b<think>c</think>d",
+      "text": "bd"
+    },
+    {
+      "content": "<think>unclosed answer",
+      "text": "<think>unclosed answer"
+    },
+    {
+      "content": "Done 👍🏽 now",
+      "text": "Done now"
+    },
+    {
+      "content": "Family 👨‍👩‍👧 trip",
+      "text": "Family trip"
+    },
+    {
+      "content": "Flags 🇨🇦 and keycap 1️⃣",
+      "text": "Flags 🇨🇦 and keycap 1⃣"
+    },
+    {
+      "content": "Marks © ® ™ ‼ ⌛ ☀️",
+      "text": "Marks"
+    },
+    {
+      "content": "Tabs\t\tand  spaces  \nline two   \t\nthree",
+      "text": "Tabs and spaces\nline two\nthree"
+    },
+    {
+      "content": "Smile 😀😀😀",
+      "text": "Smile"
+    },
+    {
+      "content": "Hearts ❤️‍🔥 ♥",
+      "text": "Hearts"
+    },
+    {
+      "content": "",
+      "text": ""
+    }
+  ],
+  "weather": [
+    {
+      "name": "full report",
+      "location": "  Paris & Co/ö+ ",
+      "geocode": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "name": "Paris",
+              "latitude": 48.85341,
+              "longitude": 2.3488,
+              "country": "France",
+              "admin1": "Île-de-France"
+            }
+          ]
+        }
+      },
+      "forecast": {
+        "status": 200,
+        "body": {
+          "current": {
+            "temperature_2m": 12.5,
+            "apparent_temperature": 10.2,
+            "weather_code": 61,
+            "wind_speed_10m": 14.5
+          }
+        }
+      },
+      "urls": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=Paris+%26+Co%2F%C3%B6%2B&count=1&language=en&format=json",
+        "https://api.open-meteo.com/v1/forecast?latitude=48.85341&longitude=2.3488&current=temperature_2m%2Capparent_temperature%2Cweather_code%2Cwind_speed_10m"
+      ],
+      "result": "Paris, Île-de-France, France: 13°C (55°F), light rain, feels like 10°C (50°F), wind 15 km/h."
+    },
+    {
+      "name": "negative halves",
+      "location": "Oslo",
+      "geocode": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "name": "Oslo",
+              "latitude": 59.9,
+              "longitude": 10.75
+            }
+          ]
+        }
+      },
+      "forecast": {
+        "status": 200,
+        "body": {
+          "current": {
+            "temperature_2m": -2.5,
+            "apparent_temperature": -2.4,
+            "weather_code": 99
+          }
+        }
+      },
+      "urls": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=Oslo&count=1&language=en&format=json",
+        "https://api.open-meteo.com/v1/forecast?latitude=59.9&longitude=10.75&current=temperature_2m%2Capparent_temperature%2Cweather_code%2Cwind_speed_10m"
+      ],
+      "result": "Oslo: -2°C (28°F), thunderstorms with heavy hail."
+    },
+    {
+      "name": "unknown code and empty labels",
+      "location": "Somewhere",
+      "geocode": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "latitude": 0,
+              "longitude": -0.5,
+              "admin1": "",
+              "country": ""
+            }
+          ]
+        }
+      },
+      "forecast": {
+        "status": 200,
+        "body": {
+          "current": {
+            "temperature_2m": 0,
+            "weather_code": 42
+          }
+        }
+      },
+      "urls": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=Somewhere&count=1&language=en&format=json",
+        "https://api.open-meteo.com/v1/forecast?latitude=0&longitude=-0.5&current=temperature_2m%2Capparent_temperature%2Cweather_code%2Cwind_speed_10m"
+      ],
+      "result": "Somewhere: 0°C (32°F)."
+    },
+    {
+      "name": "no place",
+      "location": "Nowhere",
+      "geocode": {
+        "status": 200,
+        "body": {
+          "results": []
+        }
+      },
+      "forecast": null,
+      "urls": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=Nowhere&count=1&language=en&format=json"
+      ],
+      "result": "No place called \"Nowhere\" was found."
+    },
+    {
+      "name": "no results key",
+      "location": "Nowhere",
+      "geocode": {
+        "status": 200,
+        "body": {}
+      },
+      "forecast": null,
+      "urls": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=Nowhere&count=1&language=en&format=json"
+      ],
+      "result": "No place called \"Nowhere\" was found."
+    },
+    {
+      "name": "missing longitude",
+      "location": "Half",
+      "geocode": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "latitude": 1
+            }
+          ]
+        }
+      },
+      "forecast": null,
+      "urls": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=Half&count=1&language=en&format=json"
+      ],
+      "result": "No place called \"Half\" was found."
+    },
+    {
+      "name": "no conditions",
+      "location": "Paris",
+      "geocode": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "name": "Paris",
+              "latitude": 48.85341,
+              "longitude": 2.3488,
+              "country": "France",
+              "admin1": "Île-de-France"
+            }
+          ]
+        }
+      },
+      "forecast": {
+        "status": 200,
+        "body": {
+          "current": {}
+        }
+      },
+      "urls": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=Paris&count=1&language=en&format=json",
+        "https://api.open-meteo.com/v1/forecast?latitude=48.85341&longitude=2.3488&current=temperature_2m%2Capparent_temperature%2Cweather_code%2Cwind_speed_10m"
+      ],
+      "result": "The weather service returned no conditions for \"Paris\"."
+    },
+    {
+      "name": "geocoder refused",
+      "location": "Paris",
+      "geocode": {
+        "status": 503,
+        "body": {}
+      },
+      "forecast": null,
+      "urls": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=Paris&count=1&language=en&format=json"
+      ],
+      "result": "Could not reach the weather service — it answered 503."
+    },
+    {
+      "name": "forecast refused",
+      "location": "Paris",
+      "geocode": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "name": "Paris",
+              "latitude": 48.85341,
+              "longitude": 2.3488,
+              "country": "France",
+              "admin1": "Île-de-France"
+            }
+          ]
+        }
+      },
+      "forecast": {
+        "status": 429,
+        "body": {}
+      },
+      "urls": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=Paris&count=1&language=en&format=json",
+        "https://api.open-meteo.com/v1/forecast?latitude=48.85341&longitude=2.3488&current=temperature_2m%2Capparent_temperature%2Cweather_code%2Cwind_speed_10m"
+      ],
+      "result": "Could not reach the weather service — it answered 429."
+    },
+    {
+      "name": "timeout",
+      "location": "Paris",
+      "geocode": {
+        "throws": "timeout"
+      },
+      "forecast": null,
+      "urls": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=Paris&count=1&language=en&format=json"
+      ],
+      "result": "Could not reach the weather service — it did not respond in time."
+    },
+    {
+      "name": "no network",
+      "location": "Paris",
+      "geocode": {
+        "throws": "network"
+      },
+      "forecast": null,
+      "urls": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=Paris&count=1&language=en&format=json"
+      ],
+      "result": "Could not reach the weather service — there may be no network connection."
+    },
+    {
+      "name": "malformed JSON",
+      "location": "Paris",
+      "geocode": {
+        "status": 200,
+        "raw": "not json"
+      },
+      "forecast": null,
+      "urls": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=Paris&count=1&language=en&format=json"
+      ],
+      "result": "Could not reach the weather service — there may be no network connection."
+    }
+  ],
+  "clampMaxTokens": [
+    {
+      "value": 0,
+      "clamped": 128
+    },
+    {
+      "value": 127,
+      "clamped": 128
+    },
+    {
+      "value": 128,
+      "clamped": 128
+    },
+    {
+      "value": 300.4,
+      "clamped": 300
+    },
+    {
+      "value": 300.5,
+      "clamped": 301
+    },
+    {
+      "value": 8192,
+      "clamped": 8192
+    },
+    {
+      "value": 8193,
+      "clamped": 8192
+    },
+    {
+      "value": -5,
+      "clamped": 128
+    },
+    {
+      "value": "NaN",
+      "clamped": 512
+    },
+    {
+      "value": "Infinity",
+      "clamped": 512
+    }
+  ],
+  "baseUrls": [
+    {
+      "url": "127.0.0.1:8888",
+      "normalized": "http://127.0.0.1:8888"
+    },
+    {
+      "url": " http://host:1/ ",
+      "normalized": "http://host:1"
+    },
+    {
+      "url": "https://a.test///",
+      "normalized": "https://a.test"
+    },
+    {
+      "url": "HTTP://Upper.test",
+      "normalized": "HTTP://Upper.test"
+    },
+    {
+      "url": "ftp://x",
+      "normalized": "ftp://x"
+    },
+    {
+      "url": "localhost",
+      "normalized": "http://localhost"
+    },
+    {
+      "url": "",
+      "normalized": "http://"
+    },
+    {
+      "url": "a+b.c-d://x",
+      "normalized": "a+b.c-d://x"
+    },
+    {
+      "url": "1http://x",
+      "normalized": "http://1http://x"
+    }
+  ],
+  "catalogs": [
+    {
+      "entries": [],
+      "model": null,
+      "backend": null
+    },
+    {
+      "entries": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        }
+      ],
+      "model": "a",
+      "backend": null
+    },
+    {
+      "entries": [
+        {
+          "id": "a",
+          "loaded": false
+        },
+        {
+          "id": "b",
+          "loaded": true
+        }
+      ],
+      "model": "b",
+      "backend": null
+    },
+    {
+      "entries": [
+        {
+          "id": "a",
+          "loaded": false
+        }
+      ],
+      "model": null,
+      "backend": null
+    },
+    {
+      "entries": [
+        {
+          "loaded": true
+        },
+        {
+          "id": "b",
+          "loaded": true
+        }
+      ],
+      "model": null,
+      "backend": null
+    },
+    {
+      "entries": [
+        {
+          "id": "a",
+          "loaded": "yes"
+        },
+        {
+          "id": "b"
+        }
+      ],
+      "model": "a",
+      "backend": null
+    },
+    {
+      "entries": [
+        {
+          "id": "a",
+          "owned_by": "llamacpp"
+        }
+      ],
+      "model": "a",
+      "backend": "llama.cpp"
+    },
+    {
+      "entries": [
+        {
+          "id": "a",
+          "owned_by": "  "
+        }
+      ],
+      "model": "a",
+      "backend": null
+    },
+    {
+      "entries": [
+        {
+          "id": "a",
+          "owned_by": " custom "
+        }
+      ],
+      "model": "a",
+      "backend": "custom"
+    }
+  ]
+}

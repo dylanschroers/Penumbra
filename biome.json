@@ -11,7 +11,8 @@
       "**",
       "!apps/web/src/db/migrations/meta",
       "!contracts/server.json",
-      "!contracts/fixtures.json"
+      "!contracts/fixtures.json",
+      "!contracts/agent-fixtures.json"
     ]
   },
   "formatter": {
