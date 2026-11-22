@@ -38,11 +38,21 @@ the same `BEGIN`/`COMMIT` route as migrations).
   full pull 16.5 ms to 13.2 ms (docs/RUST_SERVER.md).
 - Checked in headless Chromium against the Rust server: a task is created,
   survives a reload, reaches a second device, and an edit syncs back.
-- Next: Phase 2, agent routes, starting with conformance tests against a
-  scripted OpenAI-compatible upstream.
+- Node fixes on this branch: the local Studio key no longer reaches a key-less
+  Colab target or survives being cleared, and `PENUMBRA_LAB=off` runs Node
+  without the Model Lab.
+- Phase 2: `/agent/*` in Rust (status, prompt, usage, chat over SSE, client
+  file tools, task and weather tools), without the Model Lab. 226 conformance
+  tests pass on both servers (agent tests run Node with `PENUMBRA_LAB=off`),
+  `contracts/agent-fixtures.json` matches byte for byte, and 20 deliberate
+  breaks were each caught. Chat turns: 7 MB idle against Node's 198 MB.
+- Checked in headless Chromium: a Server-tier chat against the Rust server and
+  a scripted model creates a task that appears in Tasks.
+- Next: Phase 3, `/compute/*`; then cutover.
 
-Not verified: the `server-rs` CI workflow (never pushed); the desktop app
-against the Rust server; anything on Linux or the target hardware.
+Not verified: a real model or Studio (none on this machine), so no eval
+baseline for the Lab-free server tier; the `server-rs` CI workflow (never
+pushed); the desktop app against the Rust server; Linux or target hardware.
 
 ## main
 
