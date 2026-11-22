@@ -1,23 +1,53 @@
 use std::sync::Arc;
 
-use crate::{clock::Clock, config::Config, db::Db, devices::store::Devices};
+use crate::{
+    agent::PendingCalls, clock::Clock, config::Config, db::Db, devices::store::Devices,
+    sync::agent_tasks::AgentTasks,
+};
 
 #[derive(Clone, Debug)]
 pub struct AppState {
     pub config: Arc<Config>,
     pub db: Db,
     pub devices: Devices,
+    pub agent_tasks: AgentTasks,
     pub server_id: Arc<str>,
+    pub http: reqwest::Client,
+    pub pending_calls: PendingCalls,
+    /// Where due dates without an offset are read, as Node reads local time.
+    pub time_zone: jiff::tz::TimeZone,
+    /// `Intl.DateTimeFormat().resolvedOptions().timeZone`.
+    pub time_zone_name: String,
 }
 
 impl AppState {
     #[must_use]
     pub fn new(config: Config, db: Db, server_id: String, clock: Arc<dyn Clock>) -> Self {
+        let time_zone = jiff::tz::TimeZone::system();
+        let time_zone_name = time_zone.iana_name().unwrap_or("UTC").to_owned();
         Self {
             config: Arc::new(config),
-            devices: Devices::new(db.clone(), clock),
+            devices: Devices::new(db.clone(), clock.clone()),
+            agent_tasks: AgentTasks::new(db.clone(), clock),
             db,
             server_id: server_id.into(),
+            http: http_client(),
+            pending_calls: PendingCalls::default(),
+            time_zone,
+            time_zone_name,
         }
     }
+}
+
+/// One pooled client for every outbound call, with TLS on `ring`.
+///
+/// # Panics
+///
+/// When the platform offers no TLS root store.
+#[must_use]
+pub fn http_client() -> reqwest::Client {
+    let _ = rustls::crypto::ring::default_provider().install_default();
+    reqwest::Client::builder()
+        .build()
+        .unwrap_or_else(|error| panic!("HTTP client could not start: {error}"))
 }

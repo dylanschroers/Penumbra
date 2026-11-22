@@ -1,3 +1,4 @@
+pub mod agent_tasks;
 pub mod model;
 pub mod query;
 pub mod store;

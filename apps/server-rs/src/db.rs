@@ -39,6 +39,10 @@ CREATE TABLE IF NOT EXISTS devices (
   revoked_at text
 );
 CREATE INDEX IF NOT EXISTS devices_token_hash ON devices (token_hash);
+CREATE TABLE IF NOT EXISTS lab_settings (
+  key text PRIMARY KEY NOT NULL,
+  value text NOT NULL
+);
 ";
 
 #[derive(Debug, thiserror::Error)]

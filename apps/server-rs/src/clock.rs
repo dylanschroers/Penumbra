@@ -42,6 +42,14 @@ pub fn iso_from_ms(ms: i64) -> String {
         .unwrap_or_default()
 }
 
+/// `nextUpdatedAt`: an edit must outrank the version it was made from, even
+/// on a slow clock, or last-write-wins discards it.
+#[must_use]
+pub fn next_updated_at(previous: &str, now_ms: i64) -> String {
+    let next = ms_from_iso(previous).map_or(now_ms, |previous| now_ms.max(previous + 1));
+    iso_from_ms(next)
+}
+
 /// `Date.parse` for the ISO-8601 strings this server stores; `None` is `NaN`.
 #[must_use]
 pub fn ms_from_iso(text: &str) -> Option<i64> {

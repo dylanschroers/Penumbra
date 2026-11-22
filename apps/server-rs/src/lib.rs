@@ -1,7 +1,9 @@
 //! Penumbra's server: task sync and device auth over `SQLite`.
 
+pub mod agent;
 pub mod clock;
 pub mod config;
+pub mod contracts;
 pub mod db;
 pub mod devices;
 pub mod error;

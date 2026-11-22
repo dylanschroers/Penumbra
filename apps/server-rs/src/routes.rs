@@ -5,11 +5,11 @@ use axum::{
     http::{Method, StatusCode, Uri},
     middleware::{from_fn, from_fn_with_state},
     response::Response,
-    routing::{delete, get},
+    routing::{delete, get, post},
 };
 
 use crate::{
-    devices,
+    agent, devices,
     error::{AppError, json_response},
     http::{body, cors},
     state::AppState,
@@ -25,6 +25,16 @@ pub fn router(state: AppState) -> Router {
         .route("/auth/devices", get(devices::list).post(devices::issue))
         .route("/auth/devices/", delete(devices::revoke_empty))
         .route("/auth/devices/{id}", delete(devices::revoke))
+        .route("/agent/status", get(agent::status))
+        .route("/agent/usage", get(agent::usage))
+        .route(
+            "/agent/prompt",
+            get(agent::get_prompt)
+                .put(agent::put_prompt)
+                .delete(agent::delete_prompt),
+        )
+        .route("/agent/chat", post(agent::chat))
+        .route("/agent/tool-result", post(agent::tool_result))
         .fallback(fallback)
         .method_not_allowed_fallback(fallback)
         .layer(from_fn(body::parse_body))
@@ -37,10 +47,17 @@ pub fn router(state: AppState) -> Router {
 #[must_use]
 pub fn is_known(method: &Method, path: &str) -> bool {
     match *method {
-        Method::POST => matches!(path, "/sync/tasks" | "/auth/devices"),
-        Method::DELETE => path
-            .strip_prefix("/auth/devices/")
-            .is_some_and(|id| !id.contains('/')),
+        Method::POST => matches!(
+            path,
+            "/sync/tasks" | "/auth/devices" | "/agent/chat" | "/agent/tool-result"
+        ),
+        Method::PUT => path == "/agent/prompt",
+        Method::DELETE => {
+            path == "/agent/prompt"
+                || path
+                    .strip_prefix("/auth/devices/")
+                    .is_some_and(|id| !id.contains('/'))
+        }
         _ => false,
     }
 }

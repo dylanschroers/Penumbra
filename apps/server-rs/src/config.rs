@@ -1,6 +1,7 @@
 use std::path::PathBuf;
 
 use crate::{
+    agent::{GatewayConfig, targets::StudioEnv},
     http::client_ip::{ProxyTrust, TrustError},
     js,
 };
@@ -29,6 +30,10 @@ pub struct Config {
     pub trust: ProxyTrust,
     pub secret: Option<String>,
     pub origins: Vec<String>,
+    pub studio: StudioEnv,
+    /// `UNSLOTH_MODEL`, the model id sent in Studio chat requests.
+    pub studio_model: Option<String>,
+    pub gateway: Option<GatewayConfig>,
 }
 
 impl Config {
@@ -55,8 +60,30 @@ impl Config {
             trust: ProxyTrust::from_env(get("PENUMBRA_TRUST_PROXY").as_deref())?,
             secret: get("PENUMBRA_AGENT_TOKEN").filter(|secret| !secret.is_empty()),
             origins,
+            studio: StudioEnv {
+                base_url: get("UNSLOTH_BASE_URL"),
+                api_key: get("UNSLOTH_API_KEY"),
+            },
+            studio_model: get("UNSLOTH_MODEL"),
+            gateway: gateway(&get),
         })
     }
+}
+
+/// Both the address and the route are required: without a route, turns would
+/// go to whatever model id a request happened to carry.
+fn gateway(get: &impl Fn(&str) -> Option<String>) -> Option<GatewayConfig> {
+    let trimmed = |key: &str| {
+        get(key)
+            .map(|value| js::trim(&value).to_owned())
+            .filter(|value| !value.is_empty())
+    };
+    Some(GatewayConfig {
+        base_url: trimmed("PENUMBRA_GATEWAY_URL")?,
+        model: trimmed("PENUMBRA_GATEWAY_MODEL")?,
+        api_key: trimmed("PENUMBRA_GATEWAY_KEY"),
+        label: trimmed("PENUMBRA_GATEWAY_LABEL").unwrap_or_else(|| "Gateway".to_owned()),
+    })
 }
 
 /// `Number(process.env.PORT)` as Node's `listen` accepts it.
