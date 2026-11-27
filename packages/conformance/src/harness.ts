@@ -73,7 +73,7 @@ export function temporaryDbPath(): string {
   return join(temporaryDirectory(), "server.db");
 }
 
-function freePort(): Promise<number> {
+export function freePort(): Promise<number> {
   return new Promise((done, fail) => {
     const probe = createServer();
     probe.once("error", fail);
