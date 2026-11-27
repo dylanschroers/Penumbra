@@ -12,6 +12,7 @@ use crate::{
     agent, devices,
     error::{AppError, json_response},
     http::{body, cors},
+    runtime,
     state::AppState,
     sync,
 };
@@ -35,6 +36,27 @@ pub fn router(state: AppState) -> Router {
         )
         .route("/agent/chat", post(agent::chat))
         .route("/agent/tool-result", post(agent::tool_result))
+        .route("/compute/runtime", get(runtime::routes::runtime))
+        .route("/compute/endpoints", post(runtime::routes::add_endpoint))
+        .route(
+            "/compute/endpoints/{id}",
+            post(runtime::routes::update_endpoint).delete(runtime::routes::remove_endpoint),
+        )
+        .route(
+            "/compute/endpoints/{id}/models",
+            get(runtime::routes::models),
+        )
+        .route(
+            "/compute/endpoints/{id}/models/load",
+            post(runtime::routes::load),
+        )
+        .route(
+            "/compute/endpoints/{id}/models/unload",
+            post(runtime::routes::unload),
+        )
+        .route("/compute/managed/start", post(runtime::routes::start))
+        .route("/compute/managed/stop", post(runtime::routes::stop))
+        .route("/compute/chat", post(runtime::routes::assign_chat))
         .fallback(fallback)
         .method_not_allowed_fallback(fallback)
         .layer(from_fn(body::parse_body))
@@ -47,18 +69,40 @@ pub fn router(state: AppState) -> Router {
 #[must_use]
 pub fn is_known(method: &Method, path: &str) -> bool {
     match *method {
-        Method::POST => matches!(
-            path,
-            "/sync/tasks" | "/auth/devices" | "/agent/chat" | "/agent/tool-result"
-        ),
+        Method::POST => {
+            matches!(
+                path,
+                "/sync/tasks"
+                    | "/auth/devices"
+                    | "/agent/chat"
+                    | "/agent/tool-result"
+                    | "/compute/endpoints"
+                    | "/compute/managed/start"
+                    | "/compute/managed/stop"
+                    | "/compute/chat"
+            ) || compute_endpoint_post(path)
+        }
         Method::PUT => path == "/agent/prompt",
         Method::DELETE => {
             path == "/agent/prompt"
+                || path
+                    .strip_prefix("/compute/endpoints/")
+                    .is_some_and(|id| !id.is_empty() && !id.contains('/'))
                 || path
                     .strip_prefix("/auth/devices/")
                     .is_some_and(|id| !id.contains('/'))
         }
         _ => false,
+    }
+}
+
+fn compute_endpoint_post(path: &str) -> bool {
+    let Some(rest) = path.strip_prefix("/compute/endpoints/") else {
+        return false;
+    };
+    match rest.split_once('/') {
+        None => !rest.is_empty(),
+        Some((id, action)) => !id.is_empty() && matches!(action, "models/load" | "models/unload"),
     }
 }
 

@@ -34,11 +34,12 @@ use crate::{
     error::{AppResult, json_response},
     http::{ClientIp, auth, body::ParsedBody},
     js,
+    runtime::{self, Endpoint, Kind},
     state::AppState,
 };
 
 use self::{
-    engine::{AgentEvent, Bindings, Engine, Status, ToolRunner, TurnError},
+    engine::{AgentEvent, Bindings, Engine, EngineKind, Status, ToolRunner, TurnError},
     targets::Target,
     tools::ServerTools,
 };
@@ -74,6 +75,64 @@ impl Candidate {
     }
 }
 
+#[allow(clippy::cast_precision_loss)]
+fn candidate(
+    state: &AppState,
+    endpoint: &Endpoint,
+    model: Option<String>,
+    cap: Option<f64>,
+    named: bool,
+) -> Candidate {
+    let limits = &CONTRACTS.limits;
+    let server_tokens = cap.unwrap_or(limits.max_tokens_server as f64);
+    let base = Engine {
+        base_url: engine::normalize_base_url(&endpoint.base_url),
+        model: model.unwrap_or_default(),
+        kind: EngineKind::Remote,
+        api_key: endpoint.api_key.clone(),
+        label: endpoint.label.clone(),
+        max_tool_steps: limits.max_tool_steps_server,
+        max_tokens: server_tokens,
+        status_timeout: Duration::from_secs(5),
+        request_timeout: Duration::from_mins(2),
+    };
+    let engine = match endpoint.kind {
+        Kind::Gateway => Engine {
+            model: endpoint.route.clone().unwrap_or_default(),
+            kind: EngineKind::Gateway,
+            max_tool_steps: 16,
+            max_tokens: cap.unwrap_or(limits.max_tokens_max as f64),
+            status_timeout: Duration::from_millis(1500),
+            request_timeout: Duration::from_mins(10),
+            ..base
+        },
+        // A cold model loads inside the first request.
+        Kind::Managed => Engine {
+            kind: EngineKind::Router,
+            request_timeout: Duration::from_mins(10),
+            ..base
+        },
+        Kind::Remote => base,
+        Kind::Studio => Engine {
+            model: state
+                .config
+                .studio_model
+                .clone()
+                .unwrap_or_else(|| "unsloth".to_owned()),
+            kind: EngineKind::Studio,
+            label: "unsloth studio".to_owned(),
+            ..base
+        },
+    };
+    Candidate {
+        engine,
+        target: named.then(|| Target {
+            id: endpoint.id.clone(),
+            label: endpoint.label.clone(),
+        }),
+    }
+}
+
 /// The engines chat may use, built per call so an edited key, prompt, or
 /// assignment reaches the next turn.
 struct Chat {
@@ -84,51 +143,43 @@ struct Chat {
 impl Chat {
     async fn build(state: &AppState) -> AppResult<Self> {
         let prompt = prompt::current(&state.db).await?;
-        let target = targets::effective_chat(&state.db).await?;
-        let credentials = targets::credentials(&state.db, &state.config.studio, target).await?;
         let cap = prompt.max_tokens();
-        let limits = &CONTRACTS.limits;
-        #[allow(clippy::cast_precision_loss)]
-        let studio = Engine {
-            base_url: engine::normalize_base_url(&credentials.base_url),
-            model: state
-                .config
-                .studio_model
-                .clone()
-                .unwrap_or_else(|| "unsloth".to_owned()),
-            routed: false,
-            api_key: credentials.api_key,
-            label: "unsloth studio".to_owned(),
-            max_tool_steps: limits.max_tool_steps_server,
-            max_tokens: cap.unwrap_or(limits.max_tokens_server as f64),
-            status_timeout: Duration::from_secs(5),
-            request_timeout: Duration::from_mins(2),
-        };
+        let list = runtime::endpoints(state).await?;
+        let chosen = runtime::store::chat(&state.db).await?;
+        let assigned = chosen
+            .endpoint
+            .as_ref()
+            .and_then(|id| list.iter().find(|endpoint| &endpoint.id == id));
         let mut candidates = Vec::new();
-        if let Some(gateway) = &state.config.gateway {
-            #[allow(clippy::cast_precision_loss)]
-            candidates.push(Candidate {
-                engine: Engine {
-                    base_url: engine::normalize_base_url(&gateway.base_url),
-                    model: gateway.model.clone(),
-                    routed: true,
-                    api_key: gateway.api_key.clone(),
-                    label: gateway.label.clone(),
-                    max_tool_steps: 16,
-                    max_tokens: cap.unwrap_or(limits.max_tokens_max as f64),
-                    status_timeout: Duration::from_millis(1500),
-                    request_timeout: Duration::from_mins(10),
-                },
-                target: Some(Target {
-                    id: "gateway".to_owned(),
-                    label: gateway.label.clone(),
-                }),
-            });
+        if let Some(endpoint) = assigned {
+            candidates.push(candidate(state, endpoint, chosen.model.clone(), cap, true));
+        } else {
+            for endpoint in list
+                .iter()
+                .filter(|endpoint| matches!(endpoint.kind, Kind::Gateway | Kind::Managed))
+            {
+                candidates.push(candidate(state, endpoint, None, cap, true));
+            }
+            if state.config.llama.is_none() || candidates.is_empty() {
+                let target = targets::effective_chat(&state.db).await?;
+                let credentials =
+                    targets::credentials(&state.db, &state.config.studio, target).await?;
+                candidates.push(candidate(
+                    state,
+                    &Endpoint {
+                        id: target.id().to_owned(),
+                        label: target.label().to_owned(),
+                        kind: Kind::Studio,
+                        base_url: credentials.base_url,
+                        api_key: credentials.api_key,
+                        route: None,
+                    },
+                    None,
+                    cap,
+                    false,
+                ));
+            }
         }
-        candidates.push(Candidate {
-            engine: studio,
-            target: None,
-        });
         Ok(Self {
             candidates,
             system: compose_system(&prompt.persona),

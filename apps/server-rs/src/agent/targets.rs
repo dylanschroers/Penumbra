@@ -89,6 +89,19 @@ pub async fn credentials(db: &Db, env: &StudioEnv, id: TargetId) -> Result<Crede
     })
 }
 
+/// Whether a target has an address of its own: a stored one, or the env's for
+/// the local Studio.
+pub async fn configured(db: &Db, env: &StudioEnv, id: TargetId) -> Result<bool, DbError> {
+    let key = match id {
+        TargetId::Local => KEY_LOCAL_URL,
+        TargetId::Colab => KEY_COLAB_URL,
+    };
+    let stored = settings::read(db, key)
+        .await?
+        .is_some_and(|url| !url.is_empty());
+    Ok(stored || id == TargetId::Local && env.base_url.as_ref().is_some_and(|url| !url.is_empty()))
+}
+
 /// The chat assignment, unless it names a target with no address, then local.
 pub async fn effective_chat(db: &Db) -> Result<TargetId, DbError> {
     if settings::read(db, KEY_ASSIGN_CHAT).await?.as_deref() != Some("colab") {

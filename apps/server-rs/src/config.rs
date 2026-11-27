@@ -21,7 +21,36 @@ pub enum ConfigError {
     Port(String),
     #[error(transparent)]
     Trust(#[from] TrustError),
+    #[error("set PENUMBRA_LLAMA_URL or PENUMBRA_LLAMA_BIN, not both")]
+    LlamaBoth,
+    #[error("PENUMBRA_LLAMA_BIN needs PENUMBRA_LLAMA_MODELS_DIR")]
+    LlamaModelsDir,
+    #[error("PENUMBRA_LLAMA_PORT should be a port from 1 to 65535, got {0:?}")]
+    LlamaPort(String),
 }
+
+/// The llama.cpp router the server manages: one it supervises, or one that
+/// runs beside it (a compose service).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum LlamaConfig {
+    Supervised(SupervisedLlama),
+    External {
+        base_url: String,
+        api_key: Option<String>,
+    },
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SupervisedLlama {
+    pub bin: PathBuf,
+    pub models_dir: PathBuf,
+    pub preset: Option<PathBuf>,
+    pub port: u16,
+    pub args: Vec<String>,
+    pub autostart: bool,
+}
+
+const DEFAULT_LLAMA_PORT: u16 = 8181;
 
 #[derive(Clone, Debug)]
 pub struct Config {
@@ -34,6 +63,7 @@ pub struct Config {
     /// `UNSLOTH_MODEL`, the model id sent in Studio chat requests.
     pub studio_model: Option<String>,
     pub gateway: Option<GatewayConfig>,
+    pub llama: Option<LlamaConfig>,
 }
 
 impl Config {
@@ -66,7 +96,51 @@ impl Config {
             },
             studio_model: get("UNSLOTH_MODEL"),
             gateway: gateway(&get),
+            llama: llama(&get)?,
         })
+    }
+}
+
+fn llama(get: &impl Fn(&str) -> Option<String>) -> Result<Option<LlamaConfig>, ConfigError> {
+    let trimmed = |key: &str| {
+        get(key)
+            .map(|value| js::trim(&value).to_owned())
+            .filter(|value| !value.is_empty())
+    };
+    match (trimmed("PENUMBRA_LLAMA_URL"), trimmed("PENUMBRA_LLAMA_BIN")) {
+        (Some(_), Some(_)) => Err(ConfigError::LlamaBoth),
+        (None, None) => Ok(None),
+        (Some(base_url), None) => Ok(Some(LlamaConfig::External {
+            base_url,
+            api_key: trimmed("PENUMBRA_LLAMA_KEY"),
+        })),
+        (None, Some(bin)) => {
+            let models_dir =
+                trimmed("PENUMBRA_LLAMA_MODELS_DIR").ok_or(ConfigError::LlamaModelsDir)?;
+            let port = match trimmed("PENUMBRA_LLAMA_PORT") {
+                None => DEFAULT_LLAMA_PORT,
+                Some(raw) => raw
+                    .parse::<u16>()
+                    .ok()
+                    .filter(|port| *port != 0)
+                    .ok_or(ConfigError::LlamaPort(raw))?,
+            };
+            Ok(Some(LlamaConfig::Supervised(SupervisedLlama {
+                bin: PathBuf::from(bin),
+                models_dir: PathBuf::from(models_dir),
+                preset: trimmed("PENUMBRA_LLAMA_PRESET").map(PathBuf::from),
+                port,
+                args: get("PENUMBRA_LLAMA_ARGS")
+                    .unwrap_or_default()
+                    .split_whitespace()
+                    .map(str::to_owned)
+                    .collect(),
+                autostart: !matches!(
+                    trimmed("PENUMBRA_LLAMA_AUTOSTART").as_deref(),
+                    Some("0" | "false" | "off")
+                ),
+            })))
+        }
     }
 }
 
@@ -121,6 +195,65 @@ mod tests {
         assert_eq!(config(&[("PORT", "0x10")]).unwrap().port, 16);
         for bad in ["abc", "70000", "3212.5", "-1"] {
             assert!(config(&[("PORT", bad)]).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn reads_llama_settings() {
+        assert_eq!(config(&[]).unwrap().llama, None);
+        assert_eq!(
+            config(&[
+                ("PENUMBRA_LLAMA_URL", " http://llama:8080 "),
+                ("PENUMBRA_LLAMA_KEY", "k")
+            ])
+            .unwrap()
+            .llama,
+            Some(LlamaConfig::External {
+                base_url: "http://llama:8080".to_owned(),
+                api_key: Some("k".to_owned()),
+            })
+        );
+        let supervised = config(&[
+            ("PENUMBRA_LLAMA_BIN", "/opt/llama-server"),
+            ("PENUMBRA_LLAMA_MODELS_DIR", "/models"),
+            ("PENUMBRA_LLAMA_ARGS", " -ngl 99  --reasoning off "),
+            ("PENUMBRA_LLAMA_AUTOSTART", "false"),
+        ])
+        .unwrap()
+        .llama;
+        assert_eq!(
+            supervised,
+            Some(LlamaConfig::Supervised(SupervisedLlama {
+                bin: PathBuf::from("/opt/llama-server"),
+                models_dir: PathBuf::from("/models"),
+                preset: None,
+                port: 8181,
+                args: ["-ngl", "99", "--reasoning", "off"]
+                    .map(str::to_owned)
+                    .to_vec(),
+                autostart: false,
+            }))
+        );
+        assert!(matches!(
+            config(&[
+                ("PENUMBRA_LLAMA_URL", "http://a"),
+                ("PENUMBRA_LLAMA_BIN", "/b")
+            ]),
+            Err(ConfigError::LlamaBoth)
+        ));
+        assert!(matches!(
+            config(&[("PENUMBRA_LLAMA_BIN", "/b")]),
+            Err(ConfigError::LlamaModelsDir)
+        ));
+        for bad in ["0", "abc", "70000"] {
+            assert!(
+                config(&[
+                    ("PENUMBRA_LLAMA_BIN", "/b"),
+                    ("PENUMBRA_LLAMA_MODELS_DIR", "/m"),
+                    ("PENUMBRA_LLAMA_PORT", bad)
+                ])
+                .is_err()
+            );
         }
     }
 

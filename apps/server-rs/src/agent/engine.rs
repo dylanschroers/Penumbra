@@ -74,12 +74,26 @@ pub struct Bindings {
     pub system: String,
 }
 
+/// How a backend reports and picks its model.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EngineKind {
+    /// Studio: reports what is resident and ignores the request's model id.
+    Studio,
+    /// A gateway route, not a resident model.
+    Gateway,
+    /// A llama.cpp router: per-model status, and an unloaded model loads on
+    /// request.
+    Router,
+    /// Any OpenAI-compatible server: the listed model is the served one.
+    Remote,
+}
+
 #[derive(Clone, Debug)]
 pub struct Engine {
     pub base_url: String,
+    /// Empty on a router or remote: the backend's loaded model is used.
     pub model: String,
-    /// A gateway route, not a resident model.
-    pub routed: bool,
+    pub kind: EngineKind,
     pub api_key: Option<String>,
     pub label: String,
     pub max_tool_steps: usize,
@@ -170,6 +184,30 @@ pub fn serving_backend(entries: &[Value], model: &str) -> Result<Option<String>,
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RouterStatus {
+    Unloaded,
+    Loading,
+    Loaded,
+    Failed,
+}
+
+/// A llama.cpp router entry's `status`. Plain listings carry none: served.
+#[must_use]
+pub fn router_status(entry: &Value) -> RouterStatus {
+    let Some(status) = entry.get("status") else {
+        return RouterStatus::Loaded;
+    };
+    if status.get("failed") == Some(&Value::Bool(true)) {
+        return RouterStatus::Failed;
+    }
+    match status.get("value").and_then(Value::as_str) {
+        Some("loaded") => RouterStatus::Loaded,
+        Some("loading" | "downloading") => RouterStatus::Loading,
+        _ => RouterStatus::Unloaded,
+    }
+}
+
 struct Reply {
     content: Value,
     tool_calls: Vec<Value>,
@@ -209,24 +247,61 @@ impl Engine {
             Some(Value::Array(entries)) => entries.clone(),
             Some(_) => return Status::state("stopped"),
         };
-        let model = if self.routed {
-            if entries.iter().any(Value::is_null) {
-                return Status::state("stopped");
-            }
+        if matches!(
+            self.kind,
+            EngineKind::Gateway | EngineKind::Router | EngineKind::Remote
+        ) && entries.iter().any(Value::is_null)
+        {
+            return Status::state("stopped");
+        }
+        let listed = |id: &str| {
             entries
                 .iter()
-                .any(|entry| entry.get("id").and_then(Value::as_str) == Some(self.model.as_str()))
-                .then(|| self.model.clone())
-        } else {
-            match pick_loaded(&entries) {
+                .find(|entry| entry.get("id").and_then(Value::as_str) == Some(id))
+        };
+        let model = match self.kind {
+            EngineKind::Gateway => listed(&self.model).map(|_| self.model.clone()),
+            EngineKind::Studio => match pick_loaded(&entries) {
                 Ok(model) => model,
                 Err(ListingError) => return Status::state("stopped"),
+            },
+            EngineKind::Router => {
+                if self.model.is_empty() {
+                    entries
+                        .iter()
+                        .find(|entry| router_status(entry) == RouterStatus::Loaded)
+                        .and_then(|entry| entry.get("id").and_then(Value::as_str))
+                        .map(str::to_owned)
+                } else {
+                    match listed(&self.model).map(router_status) {
+                        None | Some(RouterStatus::Failed) => None,
+                        Some(RouterStatus::Loading) => {
+                            return Status {
+                                state: "loading",
+                                model: Some(self.model.clone()),
+                                backend: Some("llama.cpp".to_owned()),
+                                target: None,
+                            };
+                        }
+                        Some(_) => Some(self.model.clone()),
+                    }
+                }
+            }
+            EngineKind::Remote => {
+                if self.model.is_empty() {
+                    entries
+                        .first()
+                        .and_then(|entry| entry.get("id").and_then(Value::as_str))
+                        .map(str::to_owned)
+                } else {
+                    listed(&self.model).map(|_| self.model.clone())
+                }
             }
         };
         let Some(model) = model else {
             return Status::state("no_model");
         };
-        let backend = if self.routed {
+        let backend = if self.kind == EngineKind::Gateway {
             None
         } else {
             match serving_backend(&entries, &model) {
@@ -242,19 +317,34 @@ impl Engine {
         }
     }
 
-    /// The prompt plus what this turn actually runs on, read from the backend.
-    async fn system_with_identity(&self, client: &reqwest::Client, system: &str) -> String {
+    /// The prompt plus what this turn actually runs on, read from the backend,
+    /// and the model id to request.
+    async fn system_with_identity(
+        &self,
+        client: &reqwest::Client,
+        system: &str,
+    ) -> (String, String) {
         let status = self.status(client).await;
-        let Some(model) = status.model.filter(|_| status.state == "ready") else {
-            return system.to_owned();
+        let request_model = match self.kind {
+            EngineKind::Router | EngineKind::Remote if self.model.is_empty() => {
+                status.model.clone().unwrap_or_default()
+            }
+            _ => self.model.clone(),
         };
-        if self.routed {
+        let Some(model) = status.model.filter(|_| status.state == "ready") else {
+            return (system.to_owned(), request_model);
+        };
+        (self.identity(system, &model, status.backend), request_model)
+    }
+
+    fn identity(&self, system: &str, model: &str, backend: Option<String>) -> String {
+        if self.kind == EngineKind::Gateway {
             return format!(
                 "{system}\n\nYou are reached through \"{model}\", a route on the {} backend that can hand each request to a different underlying model, so you cannot know which model is writing this reply. If the user asks which model, backend, or version they are talking to, say exactly that and do not name or guess a specific model.",
                 self.label
             );
         }
-        let backend = status.backend.unwrap_or_else(|| self.label.clone());
+        let backend = backend.unwrap_or_else(|| self.label.clone());
         format!(
             "{system}\n\nYou are currently running as the model \"{model}\", served by the {backend} backend. If the user asks which model, backend, or version they are talking to, answer with exactly that and nothing invented."
         )
@@ -271,15 +361,13 @@ impl Engine {
         emit: &(dyn Fn(AgentEvent) + Send + Sync),
         cancel: &CancellationToken,
     ) -> Result<(), TurnError> {
-        let mut convo = vec![json!({
-            "role": "system",
-            "content": self.system_with_identity(client, &bindings.system).await,
-        })];
+        let (system, model) = self.system_with_identity(client, &bindings.system).await;
+        let mut convo = vec![json!({ "role": "system", "content": system })];
         convo.extend(messages.iter().cloned());
 
         for _ in 0..self.max_tool_steps {
             let reply = self
-                .complete(client, &convo, &bindings.tools, cancel)
+                .complete(client, &model, &convo, &bindings.tools, cancel)
                 .await?;
             if reply.tool_calls.is_empty() {
                 let text = clean_answer(reply.content.as_str().unwrap_or_default());
@@ -333,6 +421,7 @@ impl Engine {
     async fn complete(
         &self,
         client: &reqwest::Client,
+        model: &str,
         convo: &[Value],
         tools: &[Value],
         cancel: &CancellationToken,
@@ -341,7 +430,7 @@ impl Engine {
             return Err(TurnError::Aborted);
         }
         let body = json!({
-            "model": self.model,
+            "model": model,
             "messages": convo,
             "tools": tools,
             "tool_choice": "auto",

@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use crate::{
     agent::PendingCalls, clock::Clock, config::Config, db::Db, devices::store::Devices,
-    sync::agent_tasks::AgentTasks,
+    runtime::supervisor::Supervisor, sync::agent_tasks::AgentTasks,
 };
 
 #[derive(Clone, Debug)]
@@ -18,6 +18,10 @@ pub struct AppState {
     pub time_zone: jiff::tz::TimeZone,
     /// `Intl.DateTimeFormat().resolvedOptions().timeZone`.
     pub time_zone_name: String,
+    /// Set when the server runs llama.cpp itself.
+    pub supervisor: Option<Supervisor>,
+    /// Serializes read-modify-write of the runtime settings.
+    pub runtime_lock: Arc<tokio::sync::Mutex<()>>,
 }
 
 impl AppState {
@@ -35,6 +39,8 @@ impl AppState {
             pending_calls: PendingCalls::default(),
             time_zone,
             time_zone_name,
+            supervisor: None,
+            runtime_lock: Arc::default(),
         }
     }
 }

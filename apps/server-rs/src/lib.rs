@@ -10,6 +10,7 @@ pub mod error;
 pub mod http;
 pub mod js;
 pub mod routes;
+pub mod runtime;
 pub mod state;
 pub mod sync;
 
@@ -18,7 +19,13 @@ use std::{
     sync::Arc,
 };
 
-use crate::{clock::SystemClock, config::Config, db::Db, state::AppState};
+use crate::{
+    clock::SystemClock,
+    config::{Config, LlamaConfig},
+    db::Db,
+    runtime::supervisor::Supervisor,
+    state::AppState,
+};
 
 #[derive(Debug, thiserror::Error)]
 pub enum RunError {
@@ -35,13 +42,28 @@ pub async fn run(config: Config) -> Result<(), RunError> {
     let listener = tokio::net::TcpListener::bind((Ipv4Addr::UNSPECIFIED, config.port)).await?;
     tracing::info!(address = %listener.local_addr()?, "listening");
 
-    let app = routes::router(AppState::new(config, db, server_id, Arc::new(SystemClock)));
+    let mut state = AppState::new(config, db, server_id, Arc::new(SystemClock));
+    if let Some(LlamaConfig::Supervised(llama)) = &state.config.llama {
+        state.supervisor = Some(Supervisor::spawn(llama.clone(), state.http.clone()));
+    }
+    let supervisor = state.supervisor.clone();
+    let stopping = supervisor.clone();
+    let app = routes::router(state);
     axum::serve(
         listener,
         app.into_make_service_with_connect_info::<SocketAddr>(),
     )
-    .with_graceful_shutdown(shutdown_signal())
+    .with_graceful_shutdown(async move {
+        shutdown_signal().await;
+        // Stop llama-server while requests drain, so both fit a stop timeout.
+        if let Some(supervisor) = stopping {
+            tokio::spawn(async move { supervisor.shutdown().await });
+        }
+    })
     .await?;
+    if let Some(supervisor) = supervisor {
+        supervisor.shutdown().await;
+    }
 
     tokio::task::spawn_blocking(move || db_thread.join())
         .await
