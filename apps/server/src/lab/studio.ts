@@ -196,7 +196,8 @@ export class StudioClient {
 
   constructor(config: StudioConfig = {}) {
     const env = config.env ?? process.env;
-    const key = config.apiKey ?? env.UNSLOTH_API_KEY;
+    // Resolved credentials without a key mean no bearer, not the local env key.
+    const key = "apiKey" in config ? config.apiKey : env.UNSLOTH_API_KEY;
     this.baseURL = normalizeBaseUrl(
       config.baseURL ?? env.UNSLOTH_BASE_URL ?? DEFAULT_STUDIO_URL,
     );

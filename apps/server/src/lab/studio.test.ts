@@ -1,6 +1,8 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
+import Database from "better-sqlite3";
 import { afterEach, describe, expect, it } from "vitest";
+import { createTargetStore } from "../compute/targets";
 import { StudioClient, TrainingBusyError } from "./studio";
 
 // Real HTTP server, not stubbed fetch. Encodes our reading of Studio's API, so
@@ -107,6 +109,31 @@ describe("configuration", () => {
     const c = await client(() => ({ body: { runs: [] } }));
     await c.listRuns();
     expect(studio.recorded[0]?.auth).toBeUndefined();
+  });
+
+  it("never sends the env key to a target that resolved without one", async () => {
+    studio = startFakeStudio(() => ({ body: { runs: [] } }));
+    const baseURL = await studio.listen();
+    const targets = createTargetStore(new Database(":memory:"), {
+      UNSLOTH_API_KEY: "sk-local-env",
+    });
+    targets.set("colab", { baseURL });
+    const c = new StudioClient({
+      ...targets.credentials("colab"),
+      env: { UNSLOTH_API_KEY: "sk-local-env" },
+    });
+    await c.listRuns();
+    expect(studio.recorded[0]?.auth).toBeUndefined();
+  });
+
+  it("still uses the env key when no credentials were resolved", async () => {
+    studio = startFakeStudio(() => ({ body: { runs: [] } }));
+    const baseURL = await studio.listen();
+    const c = new StudioClient({
+      env: { UNSLOTH_BASE_URL: baseURL, UNSLOTH_API_KEY: "sk-local-env" },
+    });
+    await c.listRuns();
+    expect(studio.recorded[0]?.auth).toBe("Bearer sk-local-env");
   });
 });
 
