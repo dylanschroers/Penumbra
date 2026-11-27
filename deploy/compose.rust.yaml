@@ -1,0 +1,51 @@
+# The Rust server plus a llama-server on the Vulkan backend, for hosts whose
+# GPU has no CUDA driver.
+#
+#   docker compose -f deploy/compose.rust.yaml up -d --build
+#
+# Only the server is published, on PENUMBRA_BIND (default all addresses).
+# llama-server is reachable from the server and from the host's loopback.
+name: penumbra-rust
+
+services:
+  server:
+    build:
+      context: ..
+      dockerfile: apps/server-rs/Dockerfile
+    init: true
+    restart: unless-stopped
+    ports:
+      - "${PENUMBRA_BIND:-0.0.0.0}:${PENUMBRA_PORT:-3000}:3000"
+    environment:
+      UNSLOTH_BASE_URL: http://llama:8080
+      UNSLOTH_MODEL: ${LLAMA_ALIAS:-qwen3-4b}
+      PENUMBRA_AGENT_TOKEN: ${PENUMBRA_AGENT_TOKEN:-}
+      PENUMBRA_ALLOWED_ORIGINS: ${PENUMBRA_ALLOWED_ORIGINS:-}
+    volumes:
+      - penumbra-data:/data
+    depends_on:
+      - llama
+
+  llama:
+    image: ${LLAMA_IMAGE:-ghcr.io/ggml-org/llama.cpp:server-vulkan}
+    restart: unless-stopped
+    devices:
+      - /dev/dri:/dev/dri
+    environment:
+      LLAMA_CACHE: /models
+    command: >
+      -hf ${LLAMA_HF_MODEL:-unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M}
+      --host 0.0.0.0
+      --port 8080
+      --jinja
+      -a ${LLAMA_ALIAS:-qwen3-4b}
+      -ngl ${LLAMA_GPU_LAYERS:-99}
+      -c ${LLAMA_CTX:-8192}
+    ports:
+      - "127.0.0.1:${LLAMA_PORT:-8080}:8080"
+    volumes:
+      - models:/models
+
+volumes:
+  penumbra-data:
+  models:

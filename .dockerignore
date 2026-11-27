@@ -10,8 +10,11 @@
 !packages/*/package.json
 !apps/server/
 !packages/shared/
+!apps/server-rs/
+!contracts/
 
 **/node_modules
+**/target
 **/dist
 **/*.db
 **/*.db-*
