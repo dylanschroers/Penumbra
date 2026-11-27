@@ -160,3 +160,51 @@
   font-size: 0.7rem;
   color: #b45309;
 }
+
+.ct__dot--not_openai {
+  background: #fbbf24;
+  border-color: #f59e0b;
+}
+
+.ct__model-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.ct__model {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+}
+
+.ct__model-id {
+  flex: 1;
+  min-width: 0;
+  word-break: break-all;
+}
+
+.ct__badge {
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.ct__badge--loaded {
+  color: var(--primary);
+}
+
+.ct__badge--failed {
+  color: #b91c1c;
+}
+
+.ct__log {
+  margin: 0;
+  max-height: 8rem;
+  overflow: auto;
+  font-size: 0.68rem;
+  white-space: pre-wrap;
+}

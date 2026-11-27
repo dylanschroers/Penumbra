@@ -1,6 +1,8 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { ComputeTargets } from "../../compute/ComputeTargets";
+import { ModelsPanel } from "../../compute/ModelsPanel";
 import { useCompute } from "../../compute/useCompute";
+import { useRuntime } from "../../compute/useRuntime";
 import { type AgentStatus, PROVIDERS } from "../../engine";
 import { PendingApprovals } from "./ApprovalCard";
 import { Markdown } from "./Markdown";
@@ -62,7 +64,7 @@ function emptyHint(status: AgentStatus, provider: string): string {
     return `${where} is loading ${status.model ?? "the model"}. Chat opens when it's ready.`;
   }
   if (status.state === "no_model") {
-    return `${where} is up with no model loaded. Load one in Studio to begin.`;
+    return `${where} is up with no model loaded. Load one from the pill above to begin.`;
   }
   return `${where} is not answering. Open the pill above to check where it is pointed.`;
 }
@@ -110,7 +112,8 @@ export function AgentModule() {
 
   // Polled only when it can be acted on, so a chat on the embedded model never
   // asks the server about Studios it is not using.
-  const compute = useCompute(canConfigure);
+  const runtime = useRuntime(canConfigure);
+  const compute = useCompute(canConfigure && runtime.supported === false);
 
   // Only a gateway keeps the counters the bar shows.
   const usage = useGatewayUsage(
@@ -232,7 +235,11 @@ export function AgentModule() {
               aria-label={targetsOpen ? "Compute targets" : "System prompt"}
             >
               {targetsOpen ? (
-                <ComputeTargets compute={compute} />
+                runtime.supported ? (
+                  <ModelsPanel runtime={runtime} />
+                ) : (
+                  <ComputeTargets compute={compute} />
+                )
               ) : (
                 <PromptPanel />
               )}
