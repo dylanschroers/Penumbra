@@ -48,11 +48,23 @@ the same `BEGIN`/`COMMIT` route as migrations).
   breaks were each caught. Chat turns: 7 MB idle against Node's 198 MB.
 - Checked in headless Chromium: a Server-tier chat against the Rust server and
   a scripted model creates a task that appears in Tasks.
-- Next: Phase 3, `/compute/*`; then cutover.
+- Phase 3: `/compute/*` in Rust around llama.cpp's router (endpoints,
+  router model load and unload, a llama-server supervisor, remote endpoints,
+  the chat endpoint and model), and a models panel in the web app that falls
+  back to the Studio panel on Node. 17 compute tests against a fake router
+  recorded from b12627; 4 deliberate breaks were each caught, and one real
+  bug was found (a crashed router left its model process running).
+  Node `StudioClient` no longer sends the local key to another target.
+- Checked from the Mac in headless Chromium against serverbox (Rust server
+  plus the Vulkan router, RTX 2060): load a model from the panel, assign it,
+  and chat answers naming it; switching models evicts the other; unload works;
+  tasks from before the redeploy are intact. Eval: 32/33 on both Qwen3 4B and
+  1.7B.
+- Next: cutover.
 
-Not verified: a real model or Studio (none on this machine), so no eval
-baseline for the Lab-free server tier; the `server-rs` CI workflow (never
-pushed); the desktop app against the Rust server; Linux or target hardware.
+Not verified: the supervised mode with a real `llama-server` binary (tested
+with the fake router only); the `server-rs` CI workflow (never pushed); the
+desktop app against the Rust server.
 
 ## main
 

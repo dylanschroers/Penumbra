@@ -1,10 +1,11 @@
 # Penumbra: Rust server
 
 `apps/server-rs` is a Rust replacement for the Node server in `apps/server`.
-It serves task sync, device auth, and the assistant's server tier, without the
-Model Lab. The Node server remains the reference and the production server
-until the compute routes are ported. `packages/conformance` is the contract
-both must pass; its agent tests run Node with `PENUMBRA_LAB=off`.
+It serves task sync, device auth, the assistant's server tier, and a llama.cpp
+compute API, without the Model Lab. The Node server remains the reference and
+the production server until cutover. `packages/conformance` is the contract
+both must pass; its agent tests run Node with `PENUMBRA_LAB=off`, and its
+compute tests run only against a server that has `/compute/runtime`.
 
 ## Routes
 
@@ -21,9 +22,50 @@ both must pass; its agent tests run Node with `PENUMBRA_LAB=off`.
 | `GET`/`PUT`/`DELETE /agent/prompt` | Gated: persona and token cap |
 | `POST /agent/chat` | Gated: one turn as server-sent events |
 | `POST /agent/tool-result` | Gated: a client's answer to a forwarded file call |
+| `GET /compute/runtime` | Gated: endpoints and reachability, supervisor state, chat assignment |
+| `GET /compute/endpoints/{id}/models` | Gated: models with `unloaded`, `loading`, `loaded`, or `failed` |
+| `POST /compute/endpoints/{id}/models/load`, `/unload` | Gated: managed router only; 202, the model list shows the outcome |
+| `POST /compute/managed/start`, `/stop` | Gated: supervised llama-server only |
+| `POST /compute/endpoints`, `POST`/`DELETE /compute/endpoints/{id}` | Gated: add, edit, remove a remote; keys are write-only |
+| `POST /compute/chat` | Gated: `{endpoint, model}` chat uses; a null model means whatever is loaded |
 
-Not served: `/compute/*` and `/lab/*`. The web app's compute panel shows an
-error against this binary until Phase 3.
+Not served: `/lab/*`, and Node's Studio `/compute/targets` routes. The web app
+shows the llama.cpp models panel when `/compute/runtime` answers, and the
+Studio panel otherwise.
+
+## Compute
+
+Chat runs on one endpoint:
+
+- `managed`: a llama.cpp router (`llama-server` started with `--models-dir`).
+  `PENUMBRA_LLAMA_URL` (and `PENUMBRA_LLAMA_KEY`) points at one that runs
+  beside the server, such as the compose service. `PENUMBRA_LLAMA_BIN` and
+  `PENUMBRA_LLAMA_MODELS_DIR` make the server run it as a child on
+  `127.0.0.1:PENUMBRA_LLAMA_PORT` (default 8181) with a per-process key,
+  restart it after a crash (1 s doubling to 60 s, giving up after 5 crashes in
+  10 minutes), and stop its whole process group on shutdown (SIGTERM, then
+  SIGKILL after 5 s). `PENUMBRA_LLAMA_PRESET`, `PENUMBRA_LLAMA_ARGS`, and
+  `PENUMBRA_LLAMA_AUTOSTART=false` are optional.
+- Remotes: OpenAI-compatible URLs added from the web app, stored in
+  `lab_settings` (`runtime.remotes`).
+- `gateway`: `PENUMBRA_GATEWAY_*`.
+- `local` and `colab`: the Studio targets, from the same settings and
+  environment as before.
+
+The assignment lives in `runtime.chat.endpoint` and `runtime.chat.model`; the
+Studio keys are left as they were. With no assignment, chat tries the gateway,
+then the managed router, and without llama settings falls back to the Studio
+target exactly as in Phase 2. The engine sends the assigned model id, or the
+router's loaded model, and reports `loading` while the assigned model loads.
+An unloaded assigned model reads as ready: the router loads it on the first
+request, inside a 10-minute timeout.
+
+Router behaviour (build b12627, recorded on serverbox): load and unload answer
+at once and the status moves to `loading`, then `loaded`; loading a running
+model or unloading a stopped one answers 400, which the server treats as done;
+a failed load reads `unloaded` with `failed: true`; `--models-max` evicts the
+least recently used model; models added to the folder appear only after a
+restart. `packages/conformance/src/fake-router.mjs` reproduces this.
 
 ## Commands
 
@@ -45,7 +87,7 @@ node scripts/bench-server.mjs 3194 -- apps/server-rs/target/release/penumbra-ser
 Configuration is the Node server's: `PORT`, `DB_PATH`, `PENUMBRA_AGENT_TOKEN`,
 `PENUMBRA_ALLOWED_ORIGINS`, `PENUMBRA_TRUST_PROXY`, `UNSLOTH_BASE_URL`,
 `UNSLOTH_API_KEY`, `UNSLOTH_MODEL`, `PENUMBRA_GATEWAY_URL`/`_MODEL`/`_KEY`/`_LABEL`,
-and an optional `.env` in the working directory that never overrides the
+plus the `PENUMBRA_LLAMA_*` settings under Compute, and an optional `.env` in the working directory that never overrides the
 environment. Due dates without an offset are read in the system time zone, as
 Node does.
 
@@ -72,6 +114,11 @@ src/agent/engine.rs   the OpenAI-compatible tool loop and readiness probe
 src/agent/tools.rs    task and weather tools; schema.rs has zod's messages
 src/agent/dates.rs    new Date(dueAt) for ISO and V8's legacy forms
 src/agent/            prompt, targets, settings, usage, weather, text cleanup
+src/runtime/mod.rs    endpoints and the effective chat choice
+src/runtime/backend.rs  reachability, model lists, router load and unload
+src/runtime/supervisor.rs  runs and restarts llama-server
+src/runtime/routes.rs `/compute/*`
+src/runtime/store.rs  remotes and the chat assignment
 src/sync/agent_tasks.rs  the agent's task writes, through the sync push
 tests/fixtures.rs     checks against contracts/fixtures.json
 tests/agent_fixtures.rs  checks against contracts/agent-fixtures.json
@@ -80,7 +127,8 @@ tests/router.rs       clock-dependent and ordering behaviour
 
 ## How it matches Node
 
-- `packages/conformance` (226 tests) runs over HTTP against either server,
+- `packages/conformance` (226 shared tests, plus 17 compute tests that only
+  the Rust server runs) works over HTTP against either server,
   including handing one database file from Node to Rust and back. Agent tests
   run against a scripted OpenAI-compatible backend that records every request.
 - `contracts/fixtures.json` holds answers generated from the libraries Node
@@ -137,11 +185,17 @@ runs, 2026-11-21 (each turn is two model calls and a task write):
 The release binary is 6.2 MB. Adding the outbound HTTPS client raised idle
 memory from 4 MB; the sync benchmark above predates it.
 
+Tool-calling eval (`pnpm tool-eval`, 33 cases) on serverbox's RTX 2060 with
+the Vulkan build b12627, 2026-11-27: Qwen3-4B-Instruct-2507 Q4_K_M 32/33,
+Qwen3-1.7B Q4_K_M 32/33 with thinking on and 31/33 with `--reasoning off`.
+
+## Deploy
+
+`deploy/compose.rust.yaml` runs the server and a Vulkan llama.cpp router
+(`server-vulkan-b12627`) over `LLAMA_MODELS_DIR`. It needs `LLAMA_KEY`, the
+router key the two share.
+
 ## Planned
 
-- An eval baseline for the Lab-free server tier: `pnpm tool-eval` (Tier 0
-  tools, which are exactly what this server advertises) against the Tier 1
-  model. It needs a model host; none was available when Phase 2 landed.
-- Phase 3: compute target routes (`/compute/*`).
 - Cutover: Docker image, deployment docs, and a migration check against a copy
   of a real database. Repeat the benchmark on the target hardware.
