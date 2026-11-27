@@ -22,6 +22,7 @@ const SLOW_TURN_MS = 15_000;
 const STATUS_LABEL: Record<AgentStatus["state"], string> = {
   ready: "Ready",
   no_model: "No model loaded",
+  loading: "Loading model",
   unauthorized: "Key rejected",
   stopped: "Model offline",
 };
@@ -31,8 +32,8 @@ const STATUS_LABEL: Record<AgentStatus["state"], string> = {
  *  can never describe different machines. */
 function statusLabel(status: AgentStatus): string {
   const state =
-    status.state === "ready" && status.model
-      ? `${STATUS_LABEL.ready} · ${status.model}`
+    (status.state === "ready" || status.state === "loading") && status.model
+      ? `${STATUS_LABEL[status.state]} · ${status.model}`
       : STATUS_LABEL[status.state];
   return status.target ? `${status.target.label} · ${state}` : state;
 }
@@ -56,6 +57,9 @@ function emptyHint(status: AgentStatus, provider: string): string {
   const where = status.target?.label ?? "the server's Studio";
   if (status.state === "unauthorized") {
     return `${where} is running but rejected the server's key. Open the pill above to paste the current one.`;
+  }
+  if (status.state === "loading") {
+    return `${where} is loading ${status.model ?? "the model"}. Chat opens when it's ready.`;
   }
   if (status.state === "no_model") {
     return `${where} is up with no model loaded. Load one in Studio to begin.`;

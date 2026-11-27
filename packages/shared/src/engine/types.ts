@@ -21,6 +21,7 @@ export interface ChatMessage {
  *  - stopped:      nothing answering at the configured address
  *  - unauthorized: answering, but rejecting the key it was given
  *  - no_model:     the backend is up but reports no loaded model
+ *  - loading:      the chosen model is loading (llama.cpp router)
  *  - ready:        /v1/chat/completions will work
  *
  * `unauthorized` is not folded into `stopped` for the same reason
@@ -28,11 +29,16 @@ export interface ChatMessage {
  * running" send you to different places, and Studio mints a fresh key on every
  * rotation, so the first is routine rather than exotic.
  */
-export type AgentState = "stopped" | "unauthorized" | "no_model" | "ready";
+export type AgentState =
+  | "stopped"
+  | "unauthorized"
+  | "no_model"
+  | "loading"
+  | "ready";
 
 export interface AgentStatus {
   state: AgentState;
-  /** Loaded model id, present only when state is "ready". */
+  /** Model id, present when state is "ready" or "loading". */
   model?: string;
   /** The server software serving it ("llama.cpp"), as the backend names
    *  itself. Present only when "ready" and the backend reports one. */
