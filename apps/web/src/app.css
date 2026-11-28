@@ -1009,41 +1009,61 @@ body {
 
 /* Provider selector: a small segmented control routing the chat to a backend
    (local llama / server Unsloth / cloud). Disabled segments aren't wired up yet. */
-.agent__providers {
-  display: inline-flex;
-  gap: 0.1rem;
-  padding: 0.15rem;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-}
-
-.agent__provider {
-  border: none;
-  background: transparent;
-  color: var(--muted);
-  font-size: 0.85rem;
-  line-height: 1;
-  padding: 0.4rem 0.85rem;
-  border-radius: 999px;
-  cursor: pointer;
-  transition:
-    color 0.15s ease,
-    background 0.15s ease;
-}
-
-.agent__provider:hover:not(:disabled):not(.agent__provider--active) {
+.agent__provider-pick {
   color: var(--text);
 }
 
-.agent__provider--active {
+.agent__popover--menu {
+  left: 0;
+  right: auto;
+  width: min(18rem, 90vw);
+  padding: 0.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.agent__provider-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  width: 100%;
+  border: none;
+  border-radius: 7px;
+  padding: 0.45rem 0.6rem;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.agent__provider-option:hover:not(:disabled) {
+  background: var(--bg);
+}
+
+.agent__provider-option--active {
+  background: var(--primary);
   color: var(--primary-text);
+}
+
+.agent__provider-option--active:hover:not(:disabled) {
   background: var(--primary);
 }
 
-.agent__provider:disabled {
+.agent__provider-option:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+.agent__provider-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.agent__provider-hint {
+  font-size: 0.72rem;
+  opacity: 0.75;
 }
 
 .agent__pill {

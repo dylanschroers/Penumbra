@@ -52,9 +52,11 @@ const clientBindings: ToolBindings = {
   runTool,
 };
 
-/** The backends the chat can route to (docs/AGENT_DESIGN.md → deployment tiers).
- *  `cloud` is a placeholder until a hosted provider is wired up. */
-export type ProviderKind = "local" | "server" | "cloud";
+/** The backends the chat can route to (docs/AGENT_DESIGN.md → deployment tiers):
+ *  `native` is the embedded llama-server on this device, `local` the
+ *  self-hosted Penumbra server on the LAN or VPN. `cloud` is a placeholder
+ *  until a hosted provider is wired up. */
+export type ProviderKind = "native" | "local" | "cloud";
 
 export interface ProviderInfo {
   id: ProviderKind;
@@ -66,15 +68,15 @@ export interface ProviderInfo {
 
 export const PROVIDERS: readonly ProviderInfo[] = [
   {
-    id: "local",
-    label: "Local",
-    hint: "Embedded llama-server: offline, always available",
+    id: "native",
+    label: "Native",
+    hint: "On this device: embedded llama-server, works offline",
     available: true,
   },
   {
-    id: "server",
-    label: "Server",
-    hint: "Unsloth model on your Penumbra server",
+    id: "local",
+    label: "Local",
+    hint: "Self-hosted: your Penumbra server on the LAN or VPN",
     available: true,
   },
   {
@@ -85,8 +87,15 @@ export const PROVIDERS: readonly ProviderInfo[] = [
   },
 ];
 
-const PROVIDER_KEY = `${STORAGE_NAMESPACE}.provider.v1`;
+const PROVIDER_KEY = `${STORAGE_NAMESPACE}.provider.v2`;
+// v1 called the embedded model "local" and the Penumbra server "server".
+const V1_PROVIDER_KEY = `${STORAGE_NAMESPACE}.provider.v1`;
 const LEGACY_PROVIDER_KEY = "penumbra.provider";
+const FROM_V1: Record<string, ProviderKind> = {
+  local: "native",
+  server: "local",
+  cloud: "cloud",
+};
 
 /** Delegates every call to whichever provider is currently selected. Switching is
  *  instant — it just flips a pointer; no connection opens until getStatus/runAgent. */
@@ -97,8 +106,8 @@ class SwitchableEngine implements Engine {
     private readonly engines: Partial<Record<ProviderKind, Engine>>,
     initial: ProviderKind,
   ) {
-    // Fall back to local if the persisted choice isn't wired up (e.g. "cloud").
-    this.current = engines[initial] ? initial : "local";
+    // Fall back to native if the persisted choice isn't wired up (e.g. "cloud").
+    this.current = engines[initial] ? initial : "native";
   }
 
   get provider(): ProviderKind {
@@ -137,20 +146,26 @@ class SwitchableEngine implements Engine {
 }
 
 function loadProvider(): ProviderKind {
-  migrateStorageKey(LEGACY_PROVIDER_KEY, PROVIDER_KEY);
+  migrateStorageKey(LEGACY_PROVIDER_KEY, V1_PROVIDER_KEY);
   try {
     const saved = localStorage.getItem(PROVIDER_KEY);
-    if (saved === "local" || saved === "server" || saved === "cloud") {
+    if (saved === "native" || saved === "local" || saved === "cloud") {
       return saved;
+    }
+    const v1 = FROM_V1[localStorage.getItem(V1_PROVIDER_KEY) ?? ""];
+    if (v1) {
+      localStorage.setItem(PROVIDER_KEY, v1);
+      localStorage.removeItem(V1_PROVIDER_KEY);
+      return v1;
     }
   } catch {
     // ignore — fall through to the default
   }
-  return "local";
+  return "native";
 }
 
 function createEngine(): SwitchableEngine {
-  const local = new LocalEngine({
+  const native = new LocalEngine({
     bindings: clientBindings,
     // A function, not a value: this engine is built once at module load, so a
     // cap read here would be whatever it was at page load forever. Same reason
@@ -159,8 +174,8 @@ function createEngine(): SwitchableEngine {
   });
   // No address or bearer passed: both come from ../serverAddress, read per
   // request, so the status pill moves Tier-1 chat along with everything else.
-  const server = new RemoteEngine();
-  return new SwitchableEngine({ local, server }, loadProvider());
+  const local = new RemoteEngine();
+  return new SwitchableEngine({ native, local }, loadProvider());
 }
 
 const switchable = createEngine();

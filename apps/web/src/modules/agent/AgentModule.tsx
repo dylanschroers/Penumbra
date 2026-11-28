@@ -50,12 +50,18 @@ function StatusPill({ status }: { status: AgentStatus }) {
   );
 }
 
+const PANEL_LABEL = {
+  providers: "Chat backend",
+  targets: "Compute targets",
+  prompt: "System prompt",
+} as const;
+
 /** What to do about a backend that isn't ready, which depends entirely on which
  *  one is selected: a Studio key is no help when the embedded model is the one
  *  not running. */
 function emptyHint(status: AgentStatus, provider: string): string {
   if (status.state === "ready") return "Ask the assistant anything.";
-  if (provider !== "server") return "Start the local model to begin.";
+  if (provider !== "local") return "Start the on-device model to begin.";
   const where = status.target?.label ?? "the server's Studio";
   if (status.state === "unauthorized") {
     return `${where} is running but rejected the server's key. Open the pill above to paste the current one.`;
@@ -103,12 +109,15 @@ export function AgentModule() {
   } = useAgent();
   const [draft, setDraft] = useState("");
   // Two panels, one at a time: they open from adjacent controls and overlap.
-  const [panel, setPanel] = useState<"targets" | "prompt" | null>(null);
+  const [panel, setPanel] = useState<"providers" | "targets" | "prompt" | null>(
+    null,
+  );
   const targetsOpen = panel === "targets";
+  const current = PROVIDERS.find((p) => p.id === provider);
 
-  // The pill is only a control for the server tier: Tier 0 runs the embedded
-  // llama-server, which has no target to point anywhere.
-  const canConfigure = provider === "server";
+  // The pill is only a control for the self-hosted tier: native runs the
+  // embedded llama-server, which has no target to point anywhere.
+  const canConfigure = provider === "local";
 
   // Polled only when it can be acted on, so a chat on the embedded model never
   // asks the server about Studios it is not using.
@@ -148,25 +157,19 @@ export function AgentModule() {
             width, and the pill grows to fill a wide row so it truncates on one
             line rather than forcing the wrap in the first place. */}
         <div className="agent__status-bar">
-          <div className="agent__providers">
-            {/* Each button is individually labelled + aria-pressed; a wrapper role
-                would only trip useSemanticElements for little a11y gain. */}
-            {PROVIDERS.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                className={`agent__provider${
-                  provider === p.id ? " agent__provider--active" : ""
-                }`}
-                onClick={() => setProvider(p.id)}
-                disabled={!p.available}
-                aria-pressed={provider === p.id}
-                title={p.hint}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
+          <button
+            type="button"
+            className="agent__pill agent__pill--action agent__provider-pick"
+            onClick={() => setPanel(panel === "providers" ? null : "providers")}
+            aria-haspopup="menu"
+            aria-expanded={panel === "providers"}
+            title={current?.hint}
+          >
+            {current?.label ?? provider}
+            <span className="agent__pill-caret" aria-hidden="true">
+              ▾
+            </span>
+          </button>
 
           {canConfigure ? (
             <button
@@ -224,26 +227,52 @@ export function AgentModule() {
             <button
               type="button"
               className="agent__popover-backdrop"
-              aria-label={
-                targetsOpen ? "Close compute targets" : "Close system prompt"
-              }
+              aria-label={`Close ${PANEL_LABEL[panel].toLowerCase()}`}
               onClick={() => setPanel(null)}
             />
-            <div
-              className="agent__popover"
-              role="dialog"
-              aria-label={targetsOpen ? "Compute targets" : "System prompt"}
-            >
-              {targetsOpen ? (
-                runtime.supported ? (
-                  <ModelsPanel runtime={runtime} />
+            {panel === "providers" ? (
+              <div
+                className="agent__popover agent__popover--menu"
+                role="menu"
+                aria-label={PANEL_LABEL.providers}
+              >
+                {PROVIDERS.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={provider === p.id}
+                    className={`agent__provider-option${
+                      provider === p.id ? " agent__provider-option--active" : ""
+                    }`}
+                    disabled={!p.available}
+                    onClick={() => {
+                      setProvider(p.id);
+                      setPanel(null);
+                    }}
+                  >
+                    <span className="agent__provider-name">{p.label}</span>
+                    <span className="agent__provider-hint">{p.hint}</span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div
+                className="agent__popover"
+                role="dialog"
+                aria-label={PANEL_LABEL[panel]}
+              >
+                {targetsOpen ? (
+                  runtime.supported ? (
+                    <ModelsPanel runtime={runtime} />
+                  ) : (
+                    <ComputeTargets compute={compute} />
+                  )
                 ) : (
-                  <ComputeTargets compute={compute} />
-                )
-              ) : (
-                <PromptPanel />
-              )}
-            </div>
+                  <PromptPanel />
+                )}
+              </div>
+            )}
           </>
         )}
       </div>

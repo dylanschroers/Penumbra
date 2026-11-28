@@ -24,7 +24,7 @@ vi.mock("../../engine", () => ({
     getStatus: async () => status,
     runAgent: (_m: unknown, signal?: AbortSignal) => turn(signal),
   },
-  getProvider: () => "server",
+  getProvider: () => "local",
   setProvider: () => {},
   PROVIDERS: [],
 }));
