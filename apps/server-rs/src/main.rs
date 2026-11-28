@@ -30,6 +30,27 @@ fn main() -> ExitCode {
         }
     };
 
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if let [command, label @ ..] = args.as_slice()
+        && command == "enroll"
+    {
+        let label = label.join(" ");
+        return match runtime.block_on(penumbra_server::enroll(&config, &label)) {
+            Ok(issued) => {
+                eprintln!(
+                    "Enrolled \"{}\" ({}). Paste this token into the device's server settings; it is not shown again:",
+                    issued.device.label, issued.device.id
+                );
+                println!("{}", issued.token);
+                ExitCode::SUCCESS
+            }
+            Err(error) => {
+                eprintln!("could not enroll: {error}");
+                ExitCode::FAILURE
+            }
+        };
+    }
+
     match runtime.block_on(penumbra_server::run(config)) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {

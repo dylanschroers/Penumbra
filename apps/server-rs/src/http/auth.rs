@@ -3,7 +3,7 @@
 use axum::http::{HeaderMap, header};
 use subtle::ConstantTimeEq;
 
-use crate::{error::AppError, state::AppState};
+use crate::{devices::store::Sighting, error::AppError, state::AppState};
 
 /// Loopback is the trust boundary and the enrolment path. Compared as text,
 /// as the Node server does.
@@ -30,18 +30,49 @@ fn same_secret(presented: &str, secret: &str) -> bool {
     presented.len() == secret.len() && bool::from(presented.as_bytes().ct_eq(secret.as_bytes()))
 }
 
+fn header(headers: &HeaderMap, name: header::HeaderName) -> Option<String> {
+    headers
+        .get(name)
+        .and_then(|value| value.to_str().ok())
+        .map(str::to_owned)
+}
+
+/// Who passed the gate.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Caller {
+    Device(String),
+    Secret,
+    Loopback,
+}
+
+impl Caller {
+    #[must_use]
+    pub fn device_id(&self) -> Option<&str> {
+        match self {
+            Self::Device(id) => Some(id),
+            _ => None,
+        }
+    }
+}
+
+/// Every route but `/health` passes through here.
 pub async fn require(
     state: &AppState,
     headers: &HeaderMap,
     client_ip: &str,
-) -> Result<(), AppError> {
+) -> Result<Caller, AppError> {
     let secret = state.config.secret.as_deref();
     if let Some(token) = bearer(headers) {
-        if state.devices.verify(token.clone()).await?.is_some() {
-            return Ok(());
+        let sighting = Sighting {
+            ip: client_ip.to_owned(),
+            agent: header(headers, header::USER_AGENT),
+            origin: header(headers, header::ORIGIN),
+        };
+        if let Some(device) = state.devices.verify(token.clone(), sighting).await? {
+            return Ok(Caller::Device(device.id));
         }
         if secret.is_some_and(|secret| same_secret(&token, secret)) {
-            return Ok(());
+            return Ok(Caller::Secret);
         }
         return Err(AppError::InvalidToken);
     }
@@ -49,7 +80,7 @@ pub async fn require(
         return Err(AppError::TokenRequired);
     }
     if is_loopback(client_ip) {
-        return Ok(());
+        return Ok(Caller::Loopback);
     }
     Err(AppError::LocalOnly)
 }

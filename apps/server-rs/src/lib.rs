@@ -71,6 +71,27 @@ pub async fn run(config: Config) -> Result<(), RunError> {
     Ok(())
 }
 
+/// Issues a device token straight into the database, for enrolling the first
+/// device where no client can reach the server's loopback (a container).
+pub async fn enroll(
+    config: &Config,
+    label: &str,
+) -> Result<devices::store::IssuedDevice, RunError> {
+    if !devices::store::is_valid_label(label) {
+        return Err(RunError::Io(std::io::Error::other(
+            "the label must be 1 to 80 characters",
+        )));
+    }
+    let (db, db_thread) = Db::open(&config.db_path)?;
+    let issued = devices::store::Devices::new(db, Arc::new(SystemClock))
+        .issue(label)
+        .await?;
+    tokio::task::spawn_blocking(move || db_thread.join())
+        .await
+        .map_err(std::io::Error::other)?;
+    Ok(issued)
+}
+
 async fn shutdown_signal() {
     let interrupt = async {
         let _ = tokio::signal::ctrl_c().await;

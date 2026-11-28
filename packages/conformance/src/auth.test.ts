@@ -40,8 +40,8 @@ describe("devices on loopback", () => {
     server = await startServer();
   });
 
-  it("reports the auth context without credentials", async () => {
-    expect(await context(server)).toEqual({
+  it("reports the auth context to a loopback caller", async () => {
+    expect(await context(server)).toMatchObject({
       loopback: true,
       requiresToken: false,
     });
@@ -63,7 +63,7 @@ describe("devices on loopback", () => {
     const listed = response
       .json<Device[]>()
       .find((device) => device.id === issued.device.id);
-    expect(listed).toEqual(issued.device);
+    expect(listed).toMatchObject(issued.device);
   });
 
   it("lists the newest device first", async () => {
@@ -167,10 +167,6 @@ describe("devices through a trusted proxy", () => {
   });
 
   it("refuses a remote caller with no credential", async () => {
-    expect(await context(server, REMOTE)).toEqual({
-      loopback: false,
-      requiresToken: false,
-    });
     const response = await server.request("GET", "/auth/devices", {
       headers: REMOTE,
     });
@@ -208,7 +204,7 @@ describe("shared secret", () => {
   });
 
   it("is required from every caller", async () => {
-    expect((await context(server)).requiresToken).toBe(true);
+    expect((await context(server, bearer("secret"))).requiresToken).toBe(true);
     const response = await server.request("GET", "/auth/devices");
     expect(response.status).toBe(401);
     expect(response.json()).toEqual(TOKEN_REQUIRED);
@@ -269,8 +265,11 @@ describe("proxy trust", () => {
     const server = await startServer({
       env: trust ? { PENUMBRA_TRUST_PROXY: trust } : {},
     });
-    const result = await context(server, { "x-forwarded-for": forwardedFor });
-    expect(result.loopback).toBe(loopback);
+    // Only a loopback caller may list devices without a credential.
+    const response = await server.request("GET", "/auth/devices", {
+      headers: { "x-forwarded-for": forwardedFor },
+    });
+    expect(response.status).toBe(loopback ? 200 : 403);
     await server.stop();
   });
 

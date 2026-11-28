@@ -20,7 +20,9 @@ const TOKEN_BYTES: usize = 32;
 /// Throttles last-seen writes.
 const TOUCH_INTERVAL_MS: i64 = 60_000;
 
-const COLUMNS: &str = "id, label, created_at, last_seen_at, revoked_at";
+const COLUMNS: &str =
+    "id, label, created_at, last_seen_at, revoked_at, last_ip, last_agent, last_origin";
+const DETAIL_MAX: usize = 256;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -30,6 +32,24 @@ pub struct Device {
     pub created_at: String,
     pub last_seen_at: Option<String>,
     pub revoked_at: Option<String>,
+    /// The client address after proxy trust, at the last recorded use.
+    pub last_ip: Option<String>,
+    /// `User-Agent` at the last recorded use.
+    pub last_agent: Option<String>,
+    /// `Origin` at the last recorded use: tells the desktop app from a browser.
+    pub last_origin: Option<String>,
+}
+
+/// Where a request came from, recorded against its device.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Sighting {
+    pub ip: String,
+    pub agent: Option<String>,
+    pub origin: Option<String>,
+}
+
+fn clip(value: Option<String>) -> Option<String> {
+    value.map(|value| value.chars().take(DETAIL_MAX).collect())
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -46,6 +66,9 @@ impl Device {
             created_at: row.get(2)?,
             last_seen_at: row.get(3)?,
             revoked_at: row.get(4)?,
+            last_ip: row.get(5)?,
+            last_agent: row.get(6)?,
+            last_origin: row.get(7)?,
         })
     }
 }
@@ -99,6 +122,9 @@ impl Devices {
             created_at: iso_from_ms(self.clock.now_ms()),
             last_seen_at: None,
             revoked_at: None,
+            last_ip: None,
+            last_agent: None,
+            last_origin: None,
         };
         let token_hash = hash(&token);
         let stored = device.clone();
@@ -114,8 +140,13 @@ impl Devices {
     }
 
     /// The device a token belongs to, unless unknown or revoked. Records the
-    /// sighting at most once a minute.
-    pub async fn verify(&self, token: String) -> Result<Option<Device>, DbError> {
+    /// sighting at most once a minute, or at once when it comes from somewhere
+    /// new.
+    pub async fn verify(
+        &self,
+        token: String,
+        sighting: Sighting,
+    ) -> Result<Option<Device>, DbError> {
         if !token.starts_with(TOKEN_PREFIX) {
             return Ok(None);
         }
@@ -138,13 +169,21 @@ impl Devices {
                     None => Some(0),
                     Some(text) => ms_from_iso(text),
                 };
-                if seen.is_some_and(|seen| now - seen >= TOUCH_INTERVAL_MS) {
+                let Sighting { ip, agent, origin } = sighting;
+                let (agent, origin) = (clip(agent), clip(origin));
+                let moved = device.last_ip.as_deref() != Some(ip.as_str())
+                    || device.last_agent != agent
+                    || device.last_origin != origin;
+                if moved || seen.is_some_and(|seen| now - seen >= TOUCH_INTERVAL_MS) {
                     let at = iso_from_ms(now);
                     connection.execute(
-                        "UPDATE devices SET last_seen_at = ?1 WHERE id = ?2",
-                        [&at, &device.id],
+                        "UPDATE devices SET last_seen_at = ?1, last_ip = ?2, last_agent = ?3, last_origin = ?4 WHERE id = ?5",
+                        rusqlite::params![&at, &ip, &agent, &origin, &device.id],
                     )?;
                     device.last_seen_at = Some(at);
+                    device.last_ip = Some(ip);
+                    device.last_agent = agent;
+                    device.last_origin = origin;
                 }
                 Ok(Some(device))
             })

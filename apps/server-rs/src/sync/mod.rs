@@ -6,19 +6,25 @@ pub mod store;
 use axum::{
     Extension,
     extract::State,
-    http::{StatusCode, Uri},
+    http::{HeaderMap, StatusCode, Uri},
     response::Response,
 };
 use serde_json::json;
 
 use crate::{
     error::{AppResult, json_response},
-    http::body::ParsedBody,
+    http::{ClientIp, auth, body::ParsedBody},
     js,
     state::AppState,
 };
 
-pub async fn pull(State(state): State<AppState>, uri: Uri) -> AppResult<Response> {
+pub async fn pull(
+    State(state): State<AppState>,
+    ClientIp(ip): ClientIp,
+    headers: HeaderMap,
+    uri: Uri,
+) -> AppResult<Response> {
+    auth::require(&state, &headers, &ip).await?;
     let since = query::since(uri.query());
     let rows = store::pull(&state.db, since).await?;
     let cursor = rows
@@ -36,8 +42,11 @@ pub async fn pull(State(state): State<AppState>, uri: Uri) -> AppResult<Response
 
 pub async fn push(
     State(state): State<AppState>,
+    ClientIp(ip): ClientIp,
+    headers: HeaderMap,
     body: Option<Extension<ParsedBody>>,
 ) -> AppResult<Response> {
+    auth::require(&state, &headers, &ip).await?;
     let body = body.map_or(ParsedBody::None, |Extension(body)| body);
     let rows = model::parse_push(&body).map_err(crate::error::AppError::Validation)?;
     let cursor = store::push(&state.db, rows).await?;

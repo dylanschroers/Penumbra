@@ -18,16 +18,31 @@ fn to_json(value: &impl serde::Serialize) -> AppResult<String> {
     serde_json::to_string(value).map_err(|error| AppError::Internal(error.to_string()))
 }
 
-/// Ungated, so a device with no credential can learn whether it may enrol.
-pub async fn context(State(state): State<AppState>, ClientIp(ip): ClientIp) -> Response {
-    json_response(
+/// Gated like everything else: a refusal already tells a client it needs a
+/// token.
+pub async fn context(
+    State(state): State<AppState>,
+    ClientIp(ip): ClientIp,
+    headers: HeaderMap,
+) -> AppResult<Response> {
+    let caller = auth::require(&state, &headers, &ip).await?;
+    Ok(json_response(
         StatusCode::OK,
         json!({
             "loopback": auth::is_loopback(&ip),
             "requiresToken": state.config.secret.is_some(),
+            "deviceId": caller.device_id(),
         })
         .to_string(),
-    )
+    ))
+}
+
+#[derive(serde::Serialize)]
+struct Listed {
+    #[serde(flatten)]
+    device: store::Device,
+    /// The device whose token made this request.
+    current: bool,
 }
 
 pub async fn list(
@@ -35,8 +50,17 @@ pub async fn list(
     ClientIp(ip): ClientIp,
     headers: HeaderMap,
 ) -> AppResult<Response> {
-    auth::require(&state, &headers, &ip).await?;
-    let devices = state.devices.list().await?;
+    let caller = auth::require(&state, &headers, &ip).await?;
+    let devices: Vec<Listed> = state
+        .devices
+        .list()
+        .await?
+        .into_iter()
+        .map(|device| Listed {
+            current: caller.device_id() == Some(device.id.as_str()),
+            device,
+        })
+        .collect();
     Ok(json_response(StatusCode::OK, to_json(&devices)?))
 }
 

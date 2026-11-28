@@ -77,6 +77,7 @@ impl Db {
         let mut connection = Connection::open(path)?;
         configure(&connection)?;
         connection.execute_batch(SCHEMA)?;
+        add_device_details(&connection)?;
         let (jobs, mut queue) = mpsc::channel::<Job>(QUEUE_DEPTH);
         let thread = std::thread::Builder::new()
             .name("penumbra-db".to_owned())
@@ -101,6 +102,21 @@ impl Db {
         self.jobs.send(job).await.map_err(|_| DbError::Closed)?;
         Ok(result.await.map_err(|_| DbError::Closed)??)
     }
+}
+
+/// Where and how each device last connected. Added to an existing file; the
+/// Node server ignores them.
+fn add_device_details(connection: &Connection) -> rusqlite::Result<()> {
+    let mut statement = connection.prepare("SELECT name FROM pragma_table_info('devices')")?;
+    let present: Vec<String> = statement
+        .query_map([], |row| row.get(0))?
+        .collect::<rusqlite::Result<_>>()?;
+    for column in ["last_ip", "last_agent", "last_origin"] {
+        if !present.iter().any(|name| name == column) {
+            connection.execute_batch(&format!("ALTER TABLE devices ADD COLUMN {column} text"))?;
+        }
+    }
+    Ok(())
 }
 
 /// Matches better-sqlite3's effective settings on the Node server.
