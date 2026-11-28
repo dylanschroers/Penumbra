@@ -62,9 +62,15 @@ the same `BEGIN`/`COMMIT` route as migrations).
   1.7B.
 - Next: cutover.
 
-Not verified: the supervised mode with a real `llama-server` binary (tested
-with the fake router only); the `server-rs` CI workflow (never pushed); the
-desktop app against the Rust server.
+- Supervised mode with the real `llama-server` (b12627, Vulkan, RTX 2060) on
+  serverbox: the router starts in its own process group; a 1.7B load takes
+  1.4 s; a chat turn creates a task through a tool call in 7.5 s; `kill -9` on
+  the router takes its model process with it and a new router is ready, with
+  no zombies; stop and start work; `docker stop` with the 4B loaded takes
+  0.3 s, exits 0, and leaves no llama-server running.
+
+Not verified: the `server-rs` CI workflow (never pushed); the desktop app
+against the Rust server; the supervised mode on macOS with a real binary.
 
 ## main
 

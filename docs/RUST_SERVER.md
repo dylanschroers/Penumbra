@@ -66,6 +66,8 @@ model or unloading a stopped one answers 400, which the server treats as done;
 a failed load reads `unloaded` with `failed: true`; `--models-max` evicts the
 least recently used model; models added to the folder appear only after a
 restart. `packages/conformance/src/fake-router.mjs` reproduces this.
+The supervised mode was also run against the real b12627 binary on Linux:
+crash recovery, stop and start, and shutdown behave as with the fake.
 
 ## Commands
 
