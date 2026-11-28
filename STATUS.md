@@ -130,8 +130,9 @@ The Model Lab is in main and works, but is parked: no new features.
 
 ## Next
 
-Pick finances or server management, write a one-page plan split into small
-slices, then build one slice per session.
+Finances is picked: the plan is [docs/FINANCES.md](docs/FINANCES.md), six
+slices. Build one slice per session, starting with slice 1 (a second synced
+table).
 
 ## Known gaps
 
