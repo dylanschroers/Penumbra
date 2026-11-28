@@ -2,8 +2,8 @@ import type { Device } from "@penumbra/shared";
 
 // Turns a device's recorded details into what the Devices module shows.
 
-/** A running client syncs every 15 s and is recorded at least once a minute. */
-export const ONLINE_MS = 2 * 60_000;
+/** A running client syncs every 15 s and is recorded at least every 20 s. */
+export const ONLINE_MS = 45_000;
 const IDLE_MS = 24 * 60 * 60_000;
 
 export type Presence = "online" | "idle" | "offline" | "never" | "revoked";

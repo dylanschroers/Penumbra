@@ -73,7 +73,7 @@ fn row(id: &str, title: &str, updated_at: &str) -> Value {
 }
 
 #[tokio::test]
-async fn records_device_use_at_most_once_a_minute() {
+async fn records_device_use_at_most_every_20_seconds() {
     let Harness { app, clock, .. } = harness().await;
     let (status, issued) = send(
         &app,
@@ -100,8 +100,8 @@ async fn records_device_use_at_most_once_a_minute() {
     let start = 1_767_225_600_000;
     let first = last_seen(start).await;
     assert_eq!(first, "2026-01-01T00:00:00.000Z");
-    assert_eq!(last_seen(start + 59_999).await, first);
-    assert_eq!(last_seen(start + 60_000).await, "2026-01-01T00:01:00.000Z");
+    assert_eq!(last_seen(start + 19_999).await, first);
+    assert_eq!(last_seen(start + 20_000).await, "2026-01-01T00:00:20.000Z");
 }
 
 #[tokio::test]

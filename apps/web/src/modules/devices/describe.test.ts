@@ -20,7 +20,8 @@ function device(overrides: Partial<Device> = {}): Device {
 describe("presence", () => {
   it("follows the last sighting", () => {
     expect(presence(device(), NOW)).toBe("never");
-    expect(presence(device({ lastSeenAt: at(1) }), NOW)).toBe("online");
+    expect(presence(device({ lastSeenAt: at(0.5) }), NOW)).toBe("online");
+    expect(presence(device({ lastSeenAt: at(1) }), NOW)).toBe("idle");
     expect(presence(device({ lastSeenAt: at(30) }), NOW)).toBe("idle");
     expect(presence(device({ lastSeenAt: at(60 * 25) }), NOW)).toBe("offline");
     expect(presence(device({ lastSeenAt: at(1), revokedAt: at(0) }), NOW)).toBe(

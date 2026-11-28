@@ -18,7 +18,7 @@ const TOKEN_PREFIX: &str = "pen_";
 /// 256 bits of CSPRNG output, which is why plain SHA-256 suffices.
 const TOKEN_BYTES: usize = 32;
 /// Throttles last-seen writes.
-const TOUCH_INTERVAL_MS: i64 = 60_000;
+const TOUCH_INTERVAL_MS: i64 = 20_000;
 
 const COLUMNS: &str =
     "id, label, created_at, last_seen_at, revoked_at, last_ip, last_agent, last_origin";
