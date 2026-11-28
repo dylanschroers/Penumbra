@@ -71,7 +71,7 @@ export function dropZoneForCard(point: Point, desk: DeskRect): SnapZone {
 }
 
 /**
- * The chat column collapse animates the desk to a few pixels for a frame;
+ * A collapsing layout can squeeze the desk to a few pixels for a frame;
  * clamping then would pile every window top-left permanently.
  */
 export const isDeskMeasurable = (desk: { width: number; height: number }) =>

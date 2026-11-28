@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  introduceModules,
   loadSession,
+  markIntroduced,
   SESSION_KEY,
   type SnapZone,
   saveSession,
@@ -91,5 +93,37 @@ describe("shell session", () => {
       JSON.stringify({ open: ["tasks", 7, null], windows: [] }),
     );
     expect(loadSession(ALLOWED).open).toEqual(["tasks"]);
+  });
+});
+
+describe("introduceModules", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it("opens a new module centred on an empty desk, once", () => {
+    const first = introduceModules({ open: [], windows: [] }, ["agent"]);
+    expect(first).toEqual({ open: ["agent"], windows: [win("agent")] });
+    expect(introduceModules({ open: [], windows: [] }, ["agent"])).toEqual(
+      first,
+    );
+    markIntroduced(["agent"]);
+    expect(introduceModules({ open: [], windows: [] }, ["agent"])).toEqual({
+      open: [],
+      windows: [],
+    });
+  });
+
+  it("puts it on the right beside windows a saved layout already has", () => {
+    const saved = { open: ["tasks"], windows: [win("tasks", "left")] };
+    expect(introduceModules(saved, ["agent"])).toEqual({
+      open: ["agent", "tasks"],
+      windows: [win("tasks", "left"), win("agent", "right")],
+    });
+  });
+
+  it("leaves a module the layout already has alone", () => {
+    const saved = { open: ["agent"], windows: [] };
+    expect(introduceModules(saved, ["agent"])).toEqual(saved);
   });
 });

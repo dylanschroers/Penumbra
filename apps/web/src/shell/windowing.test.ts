@@ -128,7 +128,7 @@ describe("isDeskMeasurable", () => {
     expect(isDeskMeasurable({ width: 1000, height: 600 })).toBe(true);
   });
 
-  it("rejects the sliver a collapsing chat column leaves mid-animation", () => {
+  it("rejects the sliver a collapsing layout leaves mid-animation", () => {
     expect(isDeskMeasurable({ width: 12, height: 600 })).toBe(false);
     expect(isDeskMeasurable({ width: 1000, height: 40 })).toBe(false);
   });

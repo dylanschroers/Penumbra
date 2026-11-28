@@ -5,7 +5,7 @@
 
 .shell {
   /* Fixed to the viewport (not min-height) so the app never grows as a whole:
-     each region — file rail, chat, focus pane — scrolls inside its own bounds
+     each region (file rail, desk windows) scrolls inside its own bounds
      instead of pushing the layout taller. The fixed dock/logo are relative to
      the viewport, so overflow: hidden here doesn't clip them. */
   height: 100vh;
@@ -173,18 +173,6 @@
   }
 }
 
-/* The chat card unfolds from a line at the vertical centre to its full height. */
-@keyframes chat-rise {
-  from {
-    opacity: 0;
-    transform: scaleY(0.02);
-  }
-  to {
-    opacity: 1;
-    transform: scaleY(1);
-  }
-}
-
 @keyframes dock-rise {
   from {
     opacity: 0;
@@ -200,17 +188,11 @@
   .shell-logo,
   .shell__intro,
   .logo,
-  .assistant-card,
-  .agent,
-  .agent__status,
-  .usage,
-  .agent__messages,
   .file-sidebar {
     transition: none;
   }
   .shell--intro .shell-logo .logo,
   .shell__body,
-  .assistant-card,
   .dock,
   .server-status__dot--pending {
     animation: none;
@@ -691,91 +673,6 @@
   animation: shell-fade-in 0.5s ease 0.1s both;
 }
 
-/* Right-side spacer mirroring the file rail's width (collapsed 2.75rem ↔ wide
-   240px, matching .file-sidebar), so the stage between them — and the chat
-   centred in it — stays centred on the viewport in either rail state. */
-.shell__rail-spacer {
-  flex: 0 0 2.75rem;
-  transition: flex-basis 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.shell--rail-wide .shell__rail-spacer {
-  flex-basis: 240px;
-}
-
-/* A module is expanded to the centre, so the chat isn't the only thing in the
-   workspace: stop mirroring the rail and collapse the spacer, giving the focused
-   module the full width instead of centring it. (After .shell--rail-wide so it
-   wins at equal specificity.) */
-.shell--focused .shell__rail-spacer {
-  flex-basis: 0;
-}
-
-/* ---- Minimized (logo min/max toggle) ----------------------------------- */
-
-/* Minimize collapses each piece of chrome to its most compact form but leaves
-   everything mounted: the file rail closes (React state, not CSS), any expanded
-   module drops back to the dock (focus cleared, also React), and the chat card
-   shrinks to just its input bar via the rules below. The dock stays put — that's
-   where a minimized module lives. */
-
-/* Baselines so the chat collapse animates in *both* directions. These selectors
-   are global and the values are inert until .shell--min flips them; they just
-   give `max-height`/`gap` a real starting value to transition from. */
-.agent {
-  transition: gap 0.42s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.agent__status,
-.usage,
-.agent__messages {
-  transition:
-    max-height 0.42s cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 0.28s ease;
-}
-
-.agent__status {
-  max-height: 2.5rem;
-}
-
-.usage {
-  max-height: 3rem;
-}
-
-.agent__messages {
-  max-height: 1200px;
-}
-
-/* Chat: the status pill and message log ease their height to 0 and fade, while
-   the card stops growing (flex-grow → 0). Its column pins it to the bottom
-   (justify-content: flex-end), so it collapses downward here and grows back
-   upward on restore, reading as a slim command bar just above the dock. The card
-   keeps its entry animation (no `animation: none`) so restore doesn't replay it;
-   the collapse is all transitions, which reverse cleanly. */
-.shell--min .assistant-card {
-  flex-grow: 0;
-  overflow: hidden;
-}
-
-.shell--min .agent {
-  gap: 0;
-}
-
-.shell--min .agent__status,
-.shell--min .usage,
-.shell--min .agent__messages {
-  max-height: 0;
-  min-height: 0;
-  opacity: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-/* Stop the log from flex-filling the shrinking card as it collapses. */
-.shell--min .agent__messages {
-  flex-grow: 0;
-}
-
 /* ---- File sidebar ------------------------------------------------------- */
 
 .file-sidebar {
@@ -800,7 +697,7 @@
 
 /* Collapsed: drop the rail entirely — no background or divider, just the
    button below floating over the canvas. The 2.75rem slot stays reserved so the
-   balanced spacer keeps the chat centred and the width still animates. */
+   width still animates. */
 .file-sidebar--collapsed {
   flex-basis: 2.75rem;
   width: 2.75rem;
@@ -1037,12 +934,6 @@
 
 /* ---- Stage ------------------------------------------------------------- */
 
-/* Two grid columns in every state — focus pane left, assistant right — sized
-   with fr tracks so the swap can animate. Unfocused, the focus column collapses
-   to 0fr and the assistant column takes the whole row (its card is capped and
-   centered); focused, the focus pane grows and the assistant eases into a right
-   rail. Animating grid-template-columns between fr tracks is smooth in
-   Chromium/WebView2/WKWebView; older WebKitGTK degrades to an instant swap. */
 .shell__stage {
   /* The gap snapped windows keep from the desk edges and each other. */
   --desk-gap: 0.75rem;
@@ -1050,16 +941,10 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 0fr 1fr;
-  align-items: stretch;
-  gap: 0;
   /* Top: clear the floating logo (~77px tall incl. its 10px offset).
      Bottom: leave room for the collapsed dock handle pinned at the bottom,
      with some breathing space above it. */
   padding: 5.5rem 1.25rem 4.25rem;
-  transition:
-    grid-template-columns 0.42s cubic-bezier(0.4, 0, 0.2, 1),
-    gap 0.42s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Drop target shown only while dragging a module out of the dock: covers the
@@ -1140,119 +1025,14 @@
   font-weight: 500;
 }
 
-.shell__stage--focused {
-  grid-template-columns: 1fr 0.42fr;
-  gap: 1rem;
-}
-
-/* Assistant column. The card is capped + centered, so when the column is full
-   width (unfocused) it reads as a centered chat column, and when the column
-   narrows (focused) the card simply fills the right rail. */
-.shell__assistant {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  min-width: 0;
-  /* Anchor the chat card to the bottom of the column so it collapses downward on
-     minimize and grows back upward on restore (symmetric). When the card fills
-     the column this has no effect; it only positions the card once flex-grow
-     eases below 1. Margins aren't animatable, so this replaces the old
-     `margin-top: auto`, which snapped the card to the top on the way back. */
-  justify-content: flex-end;
-  transition:
-    opacity 0.28s ease,
-    visibility 0.28s ease;
-}
-
-/* ---- Chat collapse (slim tab at the right edge) ------------------------- */
-
-/* The chat fades out; when a module is focused its column also eases to 0fr
-   (below) so the module takes the full stage width. The fixed tab rendered by
-   the shell brings it back. */
-.shell--chat-min .shell__assistant {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.shell--chat-min .shell__stage--focused {
-  grid-template-columns: 1fr 0fr;
-  gap: 0;
-}
-
-/* The chat toggle, in the fixed top-right cluster beside the server-status
-   dot: same round-button treatment, tinted while the chat is showing. */
-.shell__chat-toggle {
-  position: fixed;
-  top: 14px;
-  right: 54px;
-  z-index: 55;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.4rem;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--muted);
-  border-radius: 50%;
-  cursor: pointer;
-  transition:
-    color 0.15s ease,
-    border-color 0.15s ease;
-}
-
-.shell__chat-toggle:hover {
-  color: var(--text);
-  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
-}
-
-.shell__chat-toggle--open {
-  color: var(--primary);
-}
-
-.assistant-card {
-  /* `auto` basis (not 0) so that when minimize eases flex-grow to 0 the card
-     falls back to its content height rather than collapsing to nothing. */
-  flex: 1 1 auto;
-  min-height: 0;
-  width: 100%;
-  max-width: 640px;
-  margin: 0 auto;
-  display: flex;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.4),
-    0 12px 32px rgba(0, 0, 0, 0.22);
-  padding: 0.9rem;
-  /* Unfold open from the vertical centre on entering the app. */
-  transform-origin: center;
-  animation: chat-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
-  /* Minimize eases the card down to its input bar (see .shell--min). */
-  transition: flex-grow 0.42s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* AgentModule fills whatever card holds it. */
-.assistant-card > .agent {
-  flex: 1;
-}
-
 /* ---- Desk (the windowed module area) ------------------------------------ */
 
-/* The desk. Clipped so the collapsed 0fr column shows nothing, and it fades
-   in/out alongside the width animation. Windows position within it. */
+/* Windows position within the desk. */
 .shell__desk {
   position: relative;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  opacity: 0;
-  transition: opacity 0.3s ease 0.06s;
-}
-
-.shell__stage--focused .shell__desk {
-  opacity: 1;
 }
 
 /* One module window. Snap zones are inset-based so they carry the desk's gaps
@@ -1604,10 +1384,6 @@
   top: 42px;
 }
 
-.shell--desktop .shell__chat-toggle {
-  top: 42px;
-}
-
 .shell--desktop.shell--app .shell-logo {
   top: 28px;
 }
@@ -1647,7 +1423,7 @@
 .shell--mac .titlebar {
   height: var(--topbar-height);
   left: 116px;
-  right: 84px;
+  right: 44px;
 }
 
 .shell--mac.shell--rail-wide .titlebar {
@@ -1659,18 +1435,13 @@
   z-index: 101;
 }
 
-.shell--mac .server-status,
-.shell--mac .shell__chat-toggle {
+.shell--mac .server-status {
   top: var(--topbar-center);
   transform: translateY(-50%);
 }
 
 .shell--mac .server-status {
   right: var(--topbar-edge);
-}
-
-.shell--mac .shell__chat-toggle {
-  right: calc(var(--topbar-edge) + var(--topbar-btn) + 4px);
 }
 
 .shell--mac .file-sidebar--collapsed .file-sidebar__iconbtn {
@@ -1685,7 +1456,6 @@
 }
 
 .shell--mac .server-status__btn,
-.shell--mac .shell__chat-toggle,
 .shell--mac .file-sidebar--collapsed .file-sidebar__iconbtn {
   width: var(--topbar-btn);
   height: var(--topbar-btn);
@@ -1695,7 +1465,6 @@
 }
 
 .shell--mac .server-status__btn:hover,
-.shell--mac .shell__chat-toggle:hover,
 .shell--mac .file-sidebar--collapsed .file-sidebar__iconbtn:hover {
   background: var(--surface);
   border-color: transparent;
