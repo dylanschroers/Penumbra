@@ -7,6 +7,9 @@
 # and unload. LLAMA_KEY is the router's key, shared only with the server.
 # Only the server is published, on PENUMBRA_BIND (default all addresses).
 # llama-server is reachable from the server and from the host's loopback.
+#
+# To take over an existing server's data, set PENUMBRA_DATA_VOLUME to its
+# volume and PENUMBRA_USER to the uid:gid that owns its files.
 name: penumbra-rust
 
 services:
@@ -16,6 +19,7 @@ services:
       dockerfile: apps/server-rs/Dockerfile
     init: true
     restart: unless-stopped
+    user: ${PENUMBRA_USER:-penumbra}
     ports:
       - "${PENUMBRA_BIND:-0.0.0.0}:${PENUMBRA_PORT:-3000}:3000"
     environment:
@@ -49,3 +53,4 @@ services:
 
 volumes:
   penumbra-data:
+    name: ${PENUMBRA_DATA_VOLUME:-penumbra-rust_penumbra-data}
