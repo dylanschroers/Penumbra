@@ -2,6 +2,7 @@ import { AgentModule } from "../modules/agent/AgentModule";
 import { ColorPickerModule } from "../modules/color/ColorPickerModule";
 import { PaintExpanded } from "../modules/color/paint/PaintModule";
 import { PaintProvider } from "../modules/color/paint/PaintProvider";
+import { DevicesModule } from "../modules/devices/DevicesModule";
 import { LabModule } from "../modules/lab/LabModule";
 import {
   TasksCompact,
@@ -40,6 +41,7 @@ export const MODULES: ModuleDefinition[] = [
   { id: "weather", title: "Weather", Component: WeatherModule },
   { id: "lab", title: "Model Lab", Component: LabModule },
   { id: "agent", title: "Assistant", Component: AgentModule },
+  { id: "devices", title: "Devices", Component: DevicesModule },
 ];
 
 /** Look up a module definition by id. */

@@ -67,6 +67,12 @@ the same `BEGIN`/`COMMIT` route as migrations).
   Rust-written file and kept its revs. Downtime about 1 s; backup tar in
   `/srv/penumbra/backups`; Node containers stopped, not removed. The model
   loads and answers naming itself; a restart keeps the data.
+- Access: every route but `/health` needs a device token, the secret, or
+  loopback; devices record their last address, user agent, and origin;
+  `penumbra-server enroll` issues the first token; the web app sends its
+  token on sync and has a Devices module (status, details, add, revoke).
+  Checked headless against the Rust server. Not deployed: production still
+  serves sync without a token until the devices are enrolled.
 - Not in production: the Model Lab (to be rebuilt) and task projects.
 
 - Supervised mode with the real `llama-server` (b12627, Vulkan, RTX 2060) on

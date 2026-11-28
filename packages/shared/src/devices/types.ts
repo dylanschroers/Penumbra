@@ -11,6 +11,13 @@ export const device = z.object({
   lastSeenAt: z.string().nullable(),
   /** Revoked devices stay listed. */
   revokedAt: z.string().nullable(),
+  /** Where it last connected from (Rust server only). */
+  lastIp: z.string().nullable().optional(),
+  lastAgent: z.string().nullable().optional(),
+  /** `tauri://localhost` for the desktop app, a web origin for a browser. */
+  lastOrigin: z.string().nullable().optional(),
+  /** In a listing: the device whose token made the request (Rust only). */
+  current: z.boolean().optional(),
 });
 
 export const issueDeviceInput = z.object({
@@ -18,12 +25,13 @@ export const issueDeviceInput = z.object({
 });
 
 /**
- * Ungated: a device with no credential still needs to learn whether it can
- * enrol one. `loopback` is the only thing that grants device management.
+ * Gated on the Rust server, open on Node. `deviceId` is the caller's own
+ * device when it used a device token.
  */
 export const authContext = z.object({
   loopback: z.boolean(),
   requiresToken: z.boolean(),
+  deviceId: z.string().nullable().optional(),
 });
 
 /**

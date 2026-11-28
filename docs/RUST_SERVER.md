@@ -12,10 +12,10 @@ compute tests run only against a server that has `/compute/runtime`.
 | Route | Behaviour |
 |---|---|
 | `GET`/`HEAD /health` | `{"status":"ok"}` |
-| `GET /sync/tasks` | Pull rows after `since` |
-| `POST /sync/tasks` | Push rows, last-write-wins, assign revs |
-| `GET /auth/context` | Ungated: `{loopback, requiresToken}` |
-| `GET`/`POST /auth/devices` | Gated: list, issue |
+| `GET /sync/tasks` | Gated: pull rows after `since` |
+| `POST /sync/tasks` | Gated: push rows, last-write-wins, assign revs |
+| `GET /auth/context` | Gated: `{loopback, requiresToken, deviceId}` |
+| `GET`/`POST /auth/devices` | Gated: list (with each device's last address, user agent, origin, and `current`), issue |
 | `DELETE /auth/devices/{id}` | Gated: revoke |
 | `GET /agent/status` | Gated: chat readiness and the target answering |
 | `GET /agent/usage` | Gated: gateway limits and today's totals |
@@ -32,6 +32,22 @@ compute tests run only against a server that has `/compute/runtime`.
 Not served: `/lab/*`, and Node's Studio `/compute/targets` routes. The web app
 shows the llama.cpp models panel when `/compute/runtime` answers, and the
 Studio panel otherwise.
+
+## Access
+
+Every route but `/health` passes one gate (`src/http/auth.rs`): an enrolled
+device token, the `PENUMBRA_AGENT_TOKEN` secret if set, or, with no secret,
+a loopback caller. Node leaves sync and `/auth/context` open; the Rust-only
+rules are in `packages/conformance/src/access.test.ts`. A server in a
+container never sees loopback from outside, so the first device is enrolled
+on the server itself:
+
+```bash
+docker exec <server container> penumbra-server enroll "MacBook Air"
+```
+
+It prints the token once. Any enrolled device can then add or revoke others
+from the web app's Devices module.
 
 ## Compute
 

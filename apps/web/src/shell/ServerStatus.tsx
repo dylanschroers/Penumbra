@@ -131,10 +131,8 @@ export function ServerStatus() {
           {/* A remote server with no PENUMBRA_AGENT_TOKEN serves loopback only, so sync goes green while the Lab and chat are refused. A server with a shared secret requires it from its own machine too. */}
           <p className="server-status__hint">
             {devices.context?.requiresToken
-              ? "This server is set up with a shared secret, so every client needs a token — this one included, even on the server's own machine. Use that server's PENUMBRA_AGENT_TOKEN, or a device token issued from it."
-              : "Needed for the assistant and the Model Lab when the server is on another machine — it must match that server's PENUMBRA_AGENT_TOKEN, or a device token issued below."}{" "}
-            Sync works without it, so the dot can be green while those are still
-            refused.
+              ? "This server is set up with a shared secret, so every client needs a token, this one included. Use that server's PENUMBRA_AGENT_TOKEN, or a device token issued from it."
+              : "A server on another machine needs a device token for everything, sync included. Get one from an enrolled device's Devices module, or on the server run: penumbra-server enroll \"this device's name\"."}
           </p>
 
           <RecentServers currentUrl={getServerUrl()} onPick={pickRecent} />

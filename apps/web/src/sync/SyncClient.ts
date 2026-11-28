@@ -4,6 +4,7 @@
 import type { PullTasksResult } from "@penumbra/shared";
 import { getDb } from "../db/client";
 import {
+  authHeaders,
   getAgentToken,
   getServerUrl,
   recordConnection,
@@ -50,7 +51,7 @@ async function pushOnce(): Promise<void> {
   if (rows.length === 0) return;
   const res = await fetch(`${getServerUrl()}/sync/tasks`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...authHeaders() },
     body: JSON.stringify({ rows }),
   });
   if (!res.ok) throw new Error(`push failed: ${res.status}`);
@@ -61,7 +62,9 @@ async function pushOnce(): Promise<void> {
 async function pullOnce(): Promise<{ changed: boolean; serverId: string }> {
   const db = getDb();
   const cursor = await db.getCursor();
-  const res = await fetch(`${getServerUrl()}/sync/tasks?since=${cursor}`);
+  const res = await fetch(`${getServerUrl()}/sync/tasks?since=${cursor}`, {
+    headers: authHeaders(),
+  });
   if (!res.ok) throw new Error(`pull failed: ${res.status}`);
   const { rows, serverId } = (await res.json()) as PullTasksResult;
   const changed = rows.length > 0 && (await db.applyServerRows(rows)) > 0;
