@@ -113,3 +113,17 @@ async fn revoke_id(
         Err(AppError::DeviceNotFound)
     }
 }
+
+pub async fn forget(
+    State(state): State<AppState>,
+    ClientIp(ip): ClientIp,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+) -> AppResult<Response> {
+    auth::require(&state, &headers, &ip).await?;
+    match state.devices.forget(id).await? {
+        store::Forget::Removed => Ok(StatusCode::NO_CONTENT.into_response()),
+        store::Forget::Active => Err(AppError::DeviceActive),
+        store::Forget::Missing => Err(AppError::DeviceNotFound),
+    }
+}

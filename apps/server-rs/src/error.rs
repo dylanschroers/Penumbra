@@ -27,6 +27,8 @@ pub enum AppError {
     BadDeviceLabel,
     #[error("device not found")]
     DeviceNotFound,
+    #[error("device still active")]
+    DeviceActive,
     #[error("invalid access token")]
     InvalidToken,
     #[error("access token required")]
@@ -124,6 +126,7 @@ impl AppError {
                 StatusCode::NOT_FOUND,
                 reason("not_found", "No device with that id still has access."),
             ),
+            Self::DeviceActive => (StatusCode::CONFLICT, reason("conflict", "Revoke it first.")),
             Self::InvalidToken => (
                 StatusCode::UNAUTHORIZED,
                 reason(

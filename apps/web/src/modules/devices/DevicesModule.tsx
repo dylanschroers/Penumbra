@@ -50,24 +50,28 @@ function DeviceCard({ device, list }: { device: Device; list: DeviceList }) {
           </>
         )}
       </dl>
-      {!device.revokedAt && (
-        <button
-          type="button"
-          className="dm__revoke"
-          disabled={list.busy}
-          onBlur={() => setArming(false)}
-          onClick={() => {
-            if (arming) void list.revoke(device.id);
-            else setArming(true);
-          }}
-        >
-          {arming
+      <button
+        type="button"
+        className="dm__revoke"
+        disabled={list.busy}
+        onBlur={() => setArming(false)}
+        onClick={() => {
+          setArming(!arming);
+          if (!arming) return;
+          if (device.revokedAt) void list.forget(device.id);
+          else void list.revoke(device.id);
+        }}
+      >
+        {device.revokedAt
+          ? arming
+            ? "Confirm remove"
+            : "Remove"
+          : arming
             ? device.current
               ? "Confirm: this signs this device out"
               : "Confirm revoke"
             : "Revoke"}
-        </button>
-      )}
+      </button>
     </li>
   );
 }
@@ -130,7 +134,10 @@ function AddDevice({ list }: { list: DeviceList }) {
 
 export function DevicesModule() {
   const list = useDeviceList();
+  const [showRevoked, setShowRevoked] = useState(false);
   const active = list.devices.filter((d) => !d.revokedAt);
+  const revoked = list.devices.filter((d) => d.revokedAt);
+  const shown = showRevoked ? list.devices : active;
   const online = active.filter((d) => presence(d) === "online").length;
 
   return (
@@ -179,11 +186,23 @@ export function DevicesModule() {
       {list.access === "ok" && (
         <>
           <ul className="dm__list">
-            {list.devices.map((device) => (
+            {shown.map((device) => (
               <DeviceCard key={device.id} device={device} list={list} />
             ))}
           </ul>
-          {list.devices.length === 0 && (
+          {revoked.length > 0 && (
+            <button
+              type="button"
+              className="dm__toggle"
+              aria-pressed={showRevoked}
+              onClick={() => setShowRevoked((s) => !s)}
+            >
+              {showRevoked
+                ? `Hide ${revoked.length} revoked`
+                : `Show ${revoked.length} revoked`}
+            </button>
+          )}
+          {active.length === 0 && revoked.length === 0 && (
             <p className="dm__note">
               No devices yet. This one reaches the server through loopback or
               the shared secret; add a device to give it a token of its own.

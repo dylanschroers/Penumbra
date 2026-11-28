@@ -17,6 +17,7 @@ compute tests run only against a server that has `/compute/runtime`.
 | `GET /auth/context` | Gated: `{loopback, requiresToken, deviceId}` |
 | `GET`/`POST /auth/devices` | Gated: list (with each device's last address, user agent, origin, and `current`), issue |
 | `DELETE /auth/devices/{id}` | Gated: revoke |
+| `DELETE /auth/devices/{id}/record` | Gated: delete a revoked device's record; 409 while it is active |
 | `GET /agent/status` | Gated: chat readiness and the target answering |
 | `GET /agent/usage` | Gated: gateway limits and today's totals |
 | `GET`/`PUT`/`DELETE /agent/prompt` | Gated: persona and token cap |

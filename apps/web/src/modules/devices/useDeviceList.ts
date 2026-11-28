@@ -18,6 +18,8 @@ export interface DeviceList {
   refresh: () => Promise<void>;
   mint: (label: string) => Promise<void>;
   revoke: (id: string) => Promise<void>;
+  /** Deletes a revoked device's record. */
+  forget: (id: string) => Promise<void>;
   dismissMinted: () => void;
 }
 
@@ -104,6 +106,12 @@ export function useDeviceList(): DeviceList {
           method: "DELETE",
         });
         setMinted((m) => (m?.device.id === id ? null : m));
+      }),
+    forget: (id) =>
+      run(async () => {
+        await api<void>(`/auth/devices/${encodeURIComponent(id)}/record`, {
+          method: "DELETE",
+        });
       }),
     dismissMinted: () => setMinted(null),
   };

@@ -140,6 +140,11 @@
   font-size: 0.72rem;
 }
 
+.dm__toggle {
+  align-self: flex-start;
+  font-size: 0.72rem;
+}
+
 .dm__add {
   display: flex;
   flex-direction: column;

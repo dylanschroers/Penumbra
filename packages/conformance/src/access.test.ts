@@ -165,6 +165,31 @@ describe.skipIf(!supported)("access: device details", () => {
   });
 });
 
+describe.skipIf(!supported)("access: removing a device record", () => {
+  it("removes only a revoked device", async () => {
+    const server = await startServer({ env: TRUST });
+    const { device, token } = await enrol(server);
+    const record = `/auth/devices/${device.id}/record`;
+    const remote = { headers: { ...REMOTE, ...bearer(token) } };
+
+    expect((await server.request("DELETE", record, remote)).status).toBe(409);
+    expect(
+      (await server.request("DELETE", `/auth/devices/${device.id}`)).status,
+    ).toBe(204);
+    expect((await server.request("DELETE", record, remote)).status).toBe(401);
+    expect(
+      (await server.request("DELETE", record, { headers: REMOTE })).status,
+    ).toBe(403);
+
+    expect((await server.request("DELETE", record)).status).toBe(204);
+    const devices = (await server.request("GET", "/auth/devices")).json<
+      Listed[]
+    >();
+    expect(devices.some((d) => d.id === device.id)).toBe(false);
+    expect((await server.request("DELETE", record)).status).toBe(404);
+  });
+});
+
 describe.skipIf(!supported)("access: enrolling from the command line", () => {
   it("issues a token the running server accepts", async () => {
     const dbPath = temporaryDbPath();

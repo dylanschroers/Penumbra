@@ -215,4 +215,35 @@ impl Devices {
             })
             .await
     }
+
+    /// Deletes a revoked device's record. An active device has to be revoked
+    /// first, so a stray request can't sign one out and erase it at once.
+    pub async fn forget(&self, id: String) -> Result<Forget, DbError> {
+        self.db
+            .call(move |connection| {
+                let removed = connection.execute(
+                    "DELETE FROM devices WHERE id = ?1 AND revoked_at IS NOT NULL",
+                    [&id],
+                )?;
+                if removed > 0 {
+                    return Ok(Forget::Removed);
+                }
+                let active: bool = connection
+                    .prepare_cached("SELECT EXISTS(SELECT 1 FROM devices WHERE id = ?1)")?
+                    .query_row([&id], |row| row.get(0))?;
+                Ok(if active {
+                    Forget::Active
+                } else {
+                    Forget::Missing
+                })
+            })
+            .await
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Forget {
+    Removed,
+    Active,
+    Missing,
 }

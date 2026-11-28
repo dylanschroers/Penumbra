@@ -26,6 +26,7 @@ pub fn router(state: AppState) -> Router {
         .route("/auth/devices", get(devices::list).post(devices::issue))
         .route("/auth/devices/", delete(devices::revoke_empty))
         .route("/auth/devices/{id}", delete(devices::revoke))
+        .route("/auth/devices/{id}/record", delete(devices::forget))
         .route("/agent/status", get(agent::status))
         .route("/agent/usage", get(agent::usage))
         .route(
@@ -88,9 +89,12 @@ pub fn is_known(method: &Method, path: &str) -> bool {
                 || path
                     .strip_prefix("/compute/endpoints/")
                     .is_some_and(|id| !id.is_empty() && !id.contains('/'))
-                || path
-                    .strip_prefix("/auth/devices/")
-                    .is_some_and(|id| !id.contains('/'))
+                || path.strip_prefix("/auth/devices/").is_some_and(|rest| {
+                    !rest.contains('/')
+                        || rest
+                            .strip_suffix("/record")
+                            .is_some_and(|id| !id.is_empty() && !id.contains('/'))
+                })
         }
         _ => false,
     }
