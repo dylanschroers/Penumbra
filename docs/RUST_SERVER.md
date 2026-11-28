@@ -195,9 +195,21 @@ Qwen3-1.7B Q4_K_M 32/33 with thinking on and 31/33 with `--reasoning off`.
 
 `deploy/compose.rust.yaml` runs the server and a Vulkan llama.cpp router
 (`server-vulkan-b12627`) over `LLAMA_MODELS_DIR`. It needs `LLAMA_KEY`, the
-router key the two share.
+router key the two share. `PENUMBRA_DATA_VOLUME` and `PENUMBRA_USER` let it
+take over an existing server's volume and file owner.
+
+On serverbox, production is the `penumbra-prod` project in
+`/srv/penumbra/prod` on port 3000, over the Node server's old volume
+(`penumbra_penumbra-data`, uid 1000) with the same token setting. The Node
+containers (`penumbra-server-1`, `penumbra-llama-1`) are stopped, not removed.
+Rollback: `docker compose -f compose.rust.yaml stop` in
+`/srv/penumbra/prod/deploy`, then `docker start penumbra-server-1`; Node reads
+the Rust-written file. The pre-cutover data is in
+`/srv/penumbra/backups/penumbra_penumbra-data-20261128-161735.tar`.
 
 ## Planned
 
-- Cutover: Docker image, deployment docs, and a migration check against a copy
-  of a real database. Repeat the benchmark on the target hardware.
+- The Model Lab, rebuilt for the Rust server.
+- Task projects and completion times (`feat/task-projects`, on the pre-rewrite
+  history), ported to Rust and re-applied onto `main`.
+- Repeat the benchmark on the target hardware.

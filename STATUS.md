@@ -60,7 +60,14 @@ the same `BEGIN`/`COMMIT` route as migrations).
   and chat answers naming it; switching models evicts the other; unload works;
   tasks from before the redeploy are intact. Eval: 32/33 on both Qwen3 4B and
   1.7B.
-- Next: cutover.
+- Cutover, 2026-11-28: serverbox production (:3000) runs the Rust server and
+  a Vulkan llama.cpp router (`penumbra-prod`, `/srv/penumbra/prod`) over the
+  Node server's volume. Rehearsed first on copies: Node and Rust served the
+  same 15 rows, cursor, server id, devices, and prompt, and Node reopened a
+  Rust-written file and kept its revs. Downtime about 1 s; backup tar in
+  `/srv/penumbra/backups`; Node containers stopped, not removed. The model
+  loads and answers naming itself; a restart keeps the data.
+- Not in production: the Model Lab (to be rebuilt) and task projects.
 
 - Supervised mode with the real `llama-server` (b12627, Vulkan, RTX 2060) on
   serverbox: the router starts in its own process group; a 1.7B load takes
