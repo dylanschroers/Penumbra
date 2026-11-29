@@ -1,0 +1,32 @@
+# Watches GitHub releases and deploys each new server image to one stack
+# (deploy/updater/update.sh). Run it beside the stack it updates:
+#
+#   STACK_DIR=/srv/penumbra/prod/deploy PROJECT=penumbra-prod \
+#   DATA_VOLUME=penumbra_penumbra-data BACKUP_DIR=/srv/penumbra/backups \
+#   docker compose -p penumbra-prod-updater -f deploy/compose.updater.yaml up -d --build
+#
+# STACK_DIR is mounted at the same path, so compose resolves the stack's
+# relative bind mounts as the host does. The socket makes this root-equivalent
+# on the host, like any compose deploy.
+services:
+  updater:
+    build: ./updater
+    restart: unless-stopped
+    environment:
+      STACK_DIR: ${STACK_DIR:?}
+      PROJECT: ${PROJECT:?}
+      DATA_VOLUME: ${DATA_VOLUME:?}
+      BACKUP_DIR: ${BACKUP_DIR:?}
+      HEALTH_URL: ${HEALTH_URL:-http://server:3000/health}
+      INTERVAL: ${INTERVAL:-300}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${STACK_DIR}:${STACK_DIR}
+      - ${BACKUP_DIR}:${BACKUP_DIR}
+    networks:
+      - stack
+
+networks:
+  stack:
+    external: true
+    name: ${PROJECT}_default

@@ -24,6 +24,7 @@ import {
   type WindowPlacement,
 } from "./session";
 import { TitleBar } from "./TitleBar";
+import { UpdateNotice } from "./UpdateNotice";
 import {
   clampAllToDesk,
   clampToDesk,
@@ -607,6 +608,7 @@ export function AppShell() {
           })}
 
           <ServerStatus />
+          <UpdateNotice />
 
           <div className="shell__body">
             <FileSidebar

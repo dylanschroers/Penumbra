@@ -23,6 +23,8 @@ serde_json = "1"
 # Deletes from the agent's file tools go to the OS trash so they can be undone
 # (src/agent_fs.rs). Pinned below the newest release, which was a day old.
 trash = "=5.2.9"
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"
 
 # Screen color sampling for the color picker (src/dropper.rs): read a desktop
 # pixel with GDI, and watch for the pick click with a low-level mouse hook. The

@@ -124,8 +124,5 @@ slices, then build one slice per session.
 ## Known gaps
 
 - No end-to-end smoke test; "runs in the app" is checked by hand.
-- RELEASE BLOCKER: the Tauri bundle `identifier` in
-  `apps/desktop/src-tauri/tauri.conf.json` is the placeholder
-  `local.placeholder.assistant` (see `packages/shared/src/identity/index.ts`).
 - Files changed by the merged branches still have long-form comments; trim
   them when next touched.

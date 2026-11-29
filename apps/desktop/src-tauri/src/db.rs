@@ -18,10 +18,32 @@ pub fn open(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     // Mirrors LOCAL_DB_FILE in packages/shared/src/identity. Renaming orphans the
     // user's database.
     let path = dir.join("local.db");
+    adopt_placeholder_db(&dir, &path);
     let conn = Connection::open(&path)?;
     app.manage(Db(Mutex::new(conn)));
     eprintln!("[penumbra] database: {}", path.display());
     Ok(())
+}
+
+/// Builds before the real bundle identifier kept their data under the
+/// placeholder one. Copies it over once, so unsynced edits survive the rename.
+fn adopt_placeholder_db(dir: &std::path::Path, path: &std::path::Path) {
+    const PLACEHOLDER: &str = "local.placeholder.assistant";
+    let Some(old_dir) = dir.parent().map(|parent| parent.join(PLACEHOLDER)) else {
+        return;
+    };
+    if path.exists() || old_dir == dir || !old_dir.join("local.db").exists() {
+        return;
+    }
+    for name in ["local.db", "local.db-wal", "local.db-shm"] {
+        let from = old_dir.join(name);
+        if from.exists() {
+            if let Err(error) = std::fs::copy(&from, dir.join(name)) {
+                eprintln!("[penumbra] could not carry over {}: {error}", from.display());
+            }
+        }
+    }
+    eprintln!("[penumbra] carried the database over from {}", old_dir.display());
 }
 
 fn bind_value(v: &Value) -> rusqlite::types::Value {

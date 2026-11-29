@@ -1,0 +1,148 @@
+# Cuts a release from a version tag:
+#
+#   git tag v0.2.0 && git push origin v0.2.0
+#
+# Publishes the server image to GHCR, which serverbox's watcher deploys
+# (deploy/updater), and the desktop builds plus latest.json to a GitHub
+# Release, which installed apps update from. The tag sets the version.
+#
+# Needs the TAURI_SIGNING_PRIVATE_KEY secret: the updater key whose public half
+# is in tauri.conf.json. Apps refuse an update not signed with it.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # The bundle identifier keys every install's data folder, so a release
+      # must never ship a placeholder.
+      - name: Bundle identifier must not be a placeholder
+        run: |
+          id=$(jq -er '.identifier' apps/desktop/src-tauri/tauri.conf.json)
+          case "$id" in
+            *placeholder*|com.tauri.dev|local.*)
+              echo "::error::Refusing to release with placeholder identifier '$id'."
+              exit 1
+              ;;
+          esac
+
+      - name: Version from the tag
+        id: version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          echo "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || {
+            echo "::error::Tag $GITHUB_REF_NAME is not vMAJOR.MINOR.PATCH."
+            exit 1
+          }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm --filter @penumbra/web test
+
+  server-image:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/server-rs/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/penumbra-server:${{ github.ref_name }}
+            ghcr.io/${{ github.repository_owner }}/penumbra-server:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  desktop:
+    needs: check
+    strategy:
+      fail-fast: false
+      # One at a time: each run merges its platform into the release's
+      # latest.json, and two at once would overwrite each other's entry.
+      max-parallel: 1
+      matrix:
+        include:
+          - os: macos-latest
+            bundles: app
+          # The oldest supported Ubuntu, so the AppImage runs on newer glibc.
+          - os: ubuntu-22.04
+            bundles: appimage,deb
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Tauri system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev build-essential curl wget file \
+            libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Stamp the version
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          conf=apps/desktop/src-tauri/tauri.conf.json
+          jq --arg v "$VERSION" '.version = $v' "$conf" > "$conf.tmp"
+          mv "$conf.tmp" "$conf"
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+        with:
+          projectPath: apps/desktop
+          tauriScript: pnpm tauri
+          args: --bundles ${{ matrix.bundles }}
+          tagName: ${{ github.ref_name }}
+          releaseName: Penumbra ${{ needs.check.outputs.version }}
+          releaseBody: Desktop builds and the server image for this tag.
+          releaseDraft: false
+          includeUpdaterJson: true

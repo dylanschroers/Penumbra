@@ -53,6 +53,8 @@ impl LlmSidecar {
 pub fn run() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .invoke_handler(tauri::generate_handler![
             agent_fs::agent_fs_delete,
             agent_fs::agent_fs_list,

@@ -35,5 +35,5 @@ export const SERVER_DB_FILE = "server.db";
 // strictly: the OS keys app_data_dir() off it, so changing it installs a second
 // app with empty data. It must never track `productName`.
 //
-// RELEASE BLOCKER: "local.placeholder.assistant" is a placeholder and must be
-// replaced with a project-owned namespace before anyone else installs a build.
+// It was the placeholder "local.placeholder.assistant" until the first release;
+// apps/desktop/src-tauri/src/db.rs carries a database over from it once.
