@@ -570,6 +570,8 @@ export function AppShell() {
         <p className="shell__hint">Click to begin</p>
       </div>
 
+      <UpdateNotice />
+
       {launched && (
         <>
           {/* The modules themselves. A flat, keyed list — opening or closing one
@@ -608,7 +610,6 @@ export function AppShell() {
           })}
 
           <ServerStatus />
-          <UpdateNotice />
 
           <div className="shell__body">
             <FileSidebar
