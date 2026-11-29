@@ -13,9 +13,12 @@ Last updated: 2026-11-18
 data, to settle the look before slice 1 of [docs/FINANCES.md](docs/FINANCES.md).
 Month view with in, out and net, transactions grouped by day, and spend per
 category. "+ Add" opens the form; clicking a transaction edits it in place
-(Save, Cancel, Esc, Delete). The dock card shows the month summary. Nothing
-is saved or synced. Checked in headless Chromium at full width and half
-width (add, edit, delete), and the dock card.
+(Save, Cancel, Esc, Delete). Stocks and Crypto tabs track trades with
+average-cost positions, hand-entered prices, and realized and unrealized
+gain; a Bets tab tracks bets with record, profit, ROI, win rate and open
+stake. The dock card shows the active tab's summary. Nothing is saved or
+synced. Checked in headless Chromium at full width and half width (add,
+edit, delete on every tab, price update), and the dock card.
 
 `feat/chat-module` (in `../Penumbra-worktrees/chat-module`, not merged): the
 Assistant is a regular module. It has a dock card and a desk window, opens

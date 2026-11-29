@@ -37,3 +37,15 @@ a delete propagates.
 - A monthly limit per category.
 - CSV import from a bank export, with dedupe.
 - Accounts, if one list stops being enough.
+- Stocks and crypto: a `trades` table (`kind` stock or crypto, `date`,
+  `symbol`, `side`, `qty_e8` as integer 1e-8 units, `price_cents`,
+  `fee_cents`, `account`, `notes`) and a `prices` table (`symbol`,
+  `price_cents`, `as_of`) entered by hand. Positions, average cost, realized
+  and unrealized gain are derived, never stored.
+- Bets: a `bets` table (`date`, `sport`, `event`, `pick`, `market`, `book`,
+  American `odds`, `stake_cents`, `status` pending/won/lost/push/void,
+  `notes`). Profit, record, ROI, win rate and open stake are derived.
+
+The module already shows Spending, Stocks, Crypto and Bets tabs on sample
+data (`apps/web/src/modules/finances`), with the derivations above in
+`holdings.ts` and `bets.ts`, so these tables can be picked in any order.
