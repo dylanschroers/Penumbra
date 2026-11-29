@@ -130,9 +130,8 @@ The Model Lab is in main and works, but is parked: no new features.
 
 ## Next
 
-Finances is picked: the plan is [docs/FINANCES.md](docs/FINANCES.md), six
-slices. Build one slice per session, starting with slice 1 (a second synced
-table).
+Finances is picked: the plan is [docs/FINANCES.md](docs/FINANCES.md). One
+slice per session, starting with slice 1 (sync more than one table).
 
 ## Known gaps
 

@@ -2,79 +2,38 @@
 
 ## Planned
 
-Nothing here is built yet. Each slice below is meant to be useful on its own
-and fit one session. The order matters: each one builds on the one before.
+Nothing here is built. Build one slice at a time, use it for a while, and
+only then decide the next one. Add a table or field when a slice needs it,
+not before.
 
-### Goal
+### Fundamentals
 
-See where money goes and whether spending is on track, from any device,
-offline. No bank connection until the manual version earns its place.
+- Owned data (Plane A): stored locally, synced like tasks, works offline.
+- Money is an integer in cents (`amount_cents`), never a float. Negative is
+  money out. One currency, set once.
+- No bank connection. Data gets in by hand, later by CSV.
 
-### Data planes
+### Slice 1: sync more than one table
 
-- **Plane A (owned):** accounts, transactions entered or imported by the user,
-  categories, budgets. Local SQLite is the source of truth, synced like tasks.
-- **Plane B (external):** balances and transactions fetched from a bank or
-  aggregator. Read-only, cached for offline reading, never acted on when
-  stale (docs/ARCHITECTURE.md). Only slice 6 touches this.
+Sync handles only tasks today. Make adding a table a schema entry plus a
+registration, with tasks moved onto it and no change on the wire
+(conformance green on the Rust server).
 
-Money is stored as integer minor units (`amount_minor`, cents) plus a
-`currency` code. Never floats. Sign: negative is money out.
+Done when: tasks sync exactly as before, and a second table could be added
+without copying the tasks code.
 
-### Slice 1: a second synced table
+### Slice 2: a transaction list
 
-Sync today is tasks-only: one table, one `/sync/tasks` route, one outbox
-kind. Generalize it so a new table is a schema entry plus a registration,
-not a copy of the tasks path. Move tasks onto it with no wire change
-(conformance must stay green on both servers).
+One table, `transactions`: `id`, `date`, `amount_cents`, `payee`,
+`category` (free text), `notes`, plus the sync columns. A Finances module to
+add, edit and delete them, grouped by month with a month total.
 
-Done when: a throwaway second table syncs between two browsers in a
-headless test, and `/sync/tasks` behaves exactly as before.
+Done when: a transaction entered on the Mac shows on the MSI after sync, and
+a delete propagates.
 
-### Slice 2: transactions by hand
+### After that, candidates (pick when slice 2 shows the need)
 
-Tables `fin_accounts` (id, name, currency, kind) and `fin_transactions`
-(id, account_id, occurred_on, amount_minor, payee, category_id, notes),
-both with `deletedAt`/`rev`. A Finances module: add, edit, delete a
-transaction; list by month with a running total per account.
-
-Done when: a transaction entered on the Mac shows on the MSI after sync,
-and a delete propagates.
-
-### Slice 3: categories and a month view
-
-`fin_categories` (id, name, parent_id). Assign on entry. Month view: spend
-per category, this month against last month. Compact dock view shows month
-to date spend.
-
-### Slice 4: budgets
-
-`fin_budgets` (category_id, month, limit_minor). Month view shows each
-category against its limit; the dock card flags any over budget.
-
-### Slice 5: CSV import
-
-Import a bank's CSV export: map columns once per account (saved), preview,
-then insert. Dedupe on (account, date, amount, payee) so re-importing an
-overlapping export adds nothing. Still Plane A: the user owns imported rows.
-
-### Slice 6: assistant tools (optional)
-
-One read tool, `finance_summary(month)`, for the assistant to answer "how
-much did I spend on food this month". Read-only: no tool writes
-transactions. Adding a tool needs a tool-eval run (docs/EVAL.md), since the
-small model degrades as tools are added.
-
-### Later, only if wanted
-
-- Bank sync through an aggregator (Plane B). Needs a decision on which one,
-  where its credentials live (server only, never a client), and the LAN/TLS
-  work that is deferred today.
-- Recurring transactions, multi-currency totals.
-
-### Open questions
-
-- One currency, or per-account currencies from the start? The schema allows
-  both; the totals UI is simpler with one.
-- Does the server need finance data at all beyond relaying sync, or should
-  slice 6's tool run on the client only?
+- Spend per category for a month, from the free-text `category`.
+- A monthly limit per category.
+- CSV import from a bank export, with dedupe.
+- Accounts, if one list stops being enough.
