@@ -8,6 +8,14 @@ Last updated: 2026-11-18
 
 ## In review
 
+`feat/finances` (in `../Penumbra-worktrees/finances`, on top of
+`feat/chat-module`, not merged): a Finances module with in-memory sample
+data, to settle the look before slice 1 of [docs/FINANCES.md](docs/FINANCES.md).
+Month view with in, out and net, transactions grouped by day, an add form,
+delete, and spend per category; the dock card shows the month summary.
+Nothing is saved or synced. Checked in headless Chromium at full width and
+half width, and the dock card.
+
 `feat/chat-module` (in `../Penumbra-worktrees/chat-module`, not merged): the
 Assistant is a regular module. It has a dock card and a desk window, opens
 from "+", and goes away with the rest when the logo minimizes the workspace.
