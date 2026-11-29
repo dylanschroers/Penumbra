@@ -83,6 +83,29 @@ decides which one is the trade history.
 
 Done when: we know which endpoint lists every buy and sell on the account.
 
+Result (2026-11-29, against the real account with a view-only ECDSA key):
+the key reports view only. Fills (v3) are empty: nothing was ever bought
+through Advanced Trade. All history is in v2 transactions (180 from 2021 to
+2026): `buy`, `sell`, `trade` (a crypto-to-crypto conversion, one row per
+side, linked by `trade.id`), `interest` (rewards), and transfers (`send`,
+`pro_withdrawal`, `exchange_deposit`, fiat deposits and withdrawals). Each
+row has `amount` in the asset and `native_amount` in USD. v3 accounts give
+current balances. So the server reads v2 transactions for history and v3
+accounts for balances.
+
+How rows map to trades in step 1:
+
+- `buy` / `sell`: a trade at `native_amount`.
+- `trade`: a sell of one asset and a buy of the other, both at the same USD
+  value.
+- `interest`: a buy at its USD value on the day (income, so that is its
+  cost).
+- Transfers: not trades. They move quantity without a price, which shows as
+  the balance gap in step 2. Coins that came from the old Coinbase Pro have no
+  buy history here.
+- Unverified: whether `native_amount` on a buy includes Coinbase's fee. Check
+  one buy against the Coinbase receipt before trusting cost basis to the cent.
+
 ### Step 1: one server route
 
 `GET /finances/coinbase`, behind the existing device auth, returns one
@@ -95,8 +118,8 @@ snapshot:
 ```
 
 The server signs a short-lived JWT per request (ES256, 2-minute expiry, the
-method and path in the `uri` claim), pages through the history, and maps it
-to the web's `Trade` shape in integer units (cents, 1e-8). Prices come from
+method and path in the `uri` claim), pages through v2 transactions for every
+account, and maps them to the web's `Trade` shape in integer units (cents, 1e-8). Prices come from
 Coinbase's best bid/ask for each held asset in USD. No storage: each call
 asks Coinbase. Tests use a fixed key and recorded responses, no network.
 
