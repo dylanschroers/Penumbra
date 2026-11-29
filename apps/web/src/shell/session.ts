@@ -122,3 +122,53 @@ export function saveSession(session: ShellSession): void {
     localStorage.setItem(SESSION_KEY, JSON.stringify(session));
   } catch {}
 }
+
+export const INTRODUCED_KEY = `${STORAGE_NAMESPACE}.shell.introduced.v1`;
+
+/**
+ * Opens each id as a window the first time this browser sees it, so a module
+ * that was fixed shell chrome before (the assistant) still shows up in layouts
+ * saved without it. Closing it later sticks.
+ */
+export function introduceModules(
+  session: ShellSession,
+  ids: readonly string[],
+): ShellSession {
+  let seen: string[] = [];
+  try {
+    const parsed = JSON.parse(localStorage.getItem(INTRODUCED_KEY) ?? "[]");
+    if (Array.isArray(parsed)) {
+      seen = parsed.filter((id): id is string => typeof id === "string");
+    }
+  } catch {}
+  const fresh = ids.filter((id) => !seen.includes(id));
+  if (fresh.length === 0) return session;
+
+  const open = [...session.open];
+  const windows = [...session.windows];
+  for (const id of fresh) {
+    if (open.includes(id)) continue;
+    open.unshift(id);
+    windows.push({
+      id,
+      zone: windows.length > 0 ? "right" : "center",
+      x: 0,
+      y: 0,
+      w: 0,
+      h: 0,
+    });
+  }
+  return { open, windows };
+}
+
+/** Kept apart from introduceModules so a double-run initializer stays pure. */
+export function markIntroduced(ids: readonly string[]): void {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(INTRODUCED_KEY) ?? "[]");
+    const seen: string[] = Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === "string")
+      : [];
+    const next = [...seen, ...ids.filter((id) => !seen.includes(id))];
+    localStorage.setItem(INTRODUCED_KEY, JSON.stringify(next));
+  } catch {}
+}

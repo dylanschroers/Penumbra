@@ -3,6 +3,11 @@ import { ColorPickerModule } from "../modules/color/ColorPickerModule";
 import { PaintExpanded } from "../modules/color/paint/PaintModule";
 import { PaintProvider } from "../modules/color/paint/PaintProvider";
 import { DevicesModule } from "../modules/devices/DevicesModule";
+import {
+  FinancesCompact,
+  FinancesExpanded,
+  FinancesProvider,
+} from "../modules/finances/FinancesModule";
 import { LabModule } from "../modules/lab/LabModule";
 import {
   TasksCompact,
@@ -37,6 +42,13 @@ export const MODULES: ModuleDefinition[] = [
     Provider: PaintProvider,
     Compact: ColorPickerModule,
     Expanded: PaintExpanded,
+  },
+  {
+    id: "finances",
+    title: "Finances",
+    Provider: FinancesProvider,
+    Compact: FinancesCompact,
+    Expanded: FinancesExpanded,
   },
   { id: "weather", title: "Weather", Component: WeatherModule },
   { id: "lab", title: "Model Lab", Component: LabModule },

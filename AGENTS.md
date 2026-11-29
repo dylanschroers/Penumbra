@@ -14,8 +14,8 @@ Overview: [README.md](README.md). Design: [docs/](docs/).
 
 1. Keep `main` clean, working, and documented. Finish or park work rather than
    leaving it half-done in a worktree.
-2. Next big feature: finances or server management, built in small slices
-   that are each useful on their own. The owner picks which.
+2. Next big feature: finances (docs/FINANCES.md), built in small slices
+   that are each useful on their own.
 
 Parked, don't extend unless asked: the Model Lab, and `feat/claude-loop`
 (agents managing other agents). Fix bugs in them only if they block something

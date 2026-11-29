@@ -1,0 +1,533 @@
+.fin {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  width: 100%;
+  max-width: 52rem;
+  margin-inline: auto;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.fin--compact {
+  gap: 0.5rem;
+  max-width: none;
+}
+
+.fin button {
+  font: inherit;
+}
+
+.fin__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.fin__nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.fin__month-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.fin--compact .fin__month-name {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.fin__icon,
+.fin__link {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: calc(var(--radius) - 2px);
+}
+
+.fin__icon {
+  width: 1.6rem;
+  height: 1.6rem;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.fin__link {
+  padding: 0.3rem 0.5rem;
+}
+
+.fin__icon:hover,
+.fin__link:hover {
+  color: var(--text);
+  background: var(--bg);
+}
+
+.fin__link--danger:hover {
+  color: var(--danger);
+}
+
+.fin__totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2rem;
+  margin: 0;
+}
+
+.fin--compact .fin__totals {
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.fin__totals dt {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.fin__totals dd {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+
+.fin--compact .fin__totals dd {
+  font-size: 0.85rem;
+}
+
+.fin__in {
+  color: var(--added);
+}
+
+.fin__form {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr) minmax(0, 0.8fr) 7.5rem;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+@container (max-width: 34rem) {
+  .fin__form {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.fin__form input,
+.fin__form select {
+  min-width: 0;
+  width: 100%;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.fin__form select:focus,
+.fin__form input:focus {
+  outline: 1px solid var(--primary);
+  border-color: var(--primary);
+}
+
+.fin__f-amount {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.fin__f-amount:focus-within {
+  border-color: var(--primary);
+}
+
+.fin__form .fin__f-amount input {
+  border: none;
+  outline: none;
+  padding-left: 0;
+  text-align: right;
+  background: transparent;
+}
+
+.fin__sign {
+  flex: none;
+  width: 1.8rem;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.fin__f-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.fin__f-actions .btn {
+  padding: 0.35rem 0.9rem;
+  font-size: 0.82rem;
+}
+
+.fin__f-actions .fin__link--danger {
+  margin-right: auto;
+}
+
+.fin__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+@container (min-width: 40rem) {
+  .fin__body {
+    grid-template-columns: minmax(0, 1fr) 14rem;
+    gap: 2rem;
+  }
+
+  .fin__side {
+    order: 1;
+    position: sticky;
+    top: 0;
+  }
+}
+
+.fin__side {
+  align-self: start;
+}
+
+.fin__list {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.fin__label {
+  margin: 0 0 0.3rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.fin__day ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.fin__tx {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.fin__tx:hover,
+.fin__tx:focus-visible {
+  background: var(--bg);
+  border-color: var(--muted);
+  outline: none;
+}
+
+.fin__payee {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fin__cat-text {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.fin__amount {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.fin__editing {
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius);
+}
+
+.fin__cats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.fin__cat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: 0.2rem;
+  font-size: 0.78rem;
+}
+
+.fin__cat-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fin__cat-amount {
+  color: var(--muted);
+}
+
+.fin__cat-bar {
+  grid-column: 1 / -1;
+  height: 3px;
+}
+
+.fin__cat-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--muted);
+  opacity: 0.45;
+}
+
+@container (max-width: 40rem) {
+  .fin:not(.fin--compact) .fin__cat:nth-child(n + 5) {
+    display: none;
+  }
+}
+
+.fin__empty,
+.fin__sample {
+  margin: 0;
+  color: var(--muted);
+}
+
+.fin__sample {
+  font-size: 0.7rem;
+  opacity: 0.7;
+}
+
+.fin__tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.fin__tab {
+  padding: 0.4rem 0.7rem;
+  margin-bottom: -1px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.fin__tab:hover {
+  color: var(--text);
+}
+
+.fin__tab[aria-selected="true"] {
+  color: var(--text);
+  border-bottom-color: var(--primary);
+}
+
+.fin__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.fin__muted,
+.fin__sub {
+  color: var(--muted);
+}
+
+.fin__sub {
+  font-size: 0.75rem;
+}
+
+.fin__out {
+  color: var(--danger);
+}
+
+.fin__tx--two {
+  align-items: center;
+}
+
+.fin__row-main,
+.fin__row-end {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.fin__row-main .fin__payee {
+  white-space: nowrap;
+}
+
+.fin__row-main .fin__sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fin__row-end {
+  margin-left: auto;
+  align-items: flex-end;
+  white-space: nowrap;
+}
+
+.fin__symbol {
+  font-weight: 600;
+}
+
+.fin__detail {
+  border: 1px solid var(--muted);
+  border-radius: var(--radius);
+}
+
+.fin__detail > .fin__tx {
+  border: none;
+}
+
+.fin__detail-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.2rem 0.7rem 0.7rem;
+}
+
+.fin__detail-body .fin__totals dd {
+  font-size: 0.9rem;
+}
+
+.fin__price-input {
+  width: 7rem;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.fin__trades {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.fin__trade {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.35rem 0.4rem;
+  border: none;
+  border-radius: calc(var(--radius) - 2px);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.fin__trade:hover,
+.fin__trade:focus-visible {
+  background: var(--bg);
+  outline: none;
+}
+
+.fin__trade-side {
+  width: 2.2rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.fin__trade-side--buy {
+  color: var(--added);
+}
+
+.fin__trade-side--sell {
+  color: var(--danger);
+}
+
+.fin__form--fields {
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  align-items: end;
+}
+
+.fin__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.fin__field > span:first-child {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.fin__field--wide {
+  grid-column: span 2;
+}
+
+.fin__toggle {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.fin__toggle button {
+  flex: 1;
+  padding: 0.4rem 0;
+  border: none;
+  background: var(--bg);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.fin__toggle button[aria-pressed="true"] {
+  background: var(--primary);
+  color: #fff;
+}
+
+.fin__form-note {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.fin__mini {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+}

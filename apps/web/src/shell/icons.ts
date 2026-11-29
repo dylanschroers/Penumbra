@@ -5,4 +5,5 @@ export const MODULE_ICONS: Record<string, string> = {
   weather: "⛅",
   lab: "🧪",
   agent: "💬",
+  finances: "💵",
 };

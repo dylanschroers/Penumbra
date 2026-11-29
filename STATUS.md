@@ -8,6 +8,30 @@ Last updated: 2026-11-18
 
 ## In review
 
+`feat/finances` (in `../Penumbra-worktrees/finances`, on top of
+`feat/chat-module`, not merged): a Finances module with in-memory sample
+data, to settle the look before slice 1 of [docs/FINANCES.md](docs/FINANCES.md).
+Month view with in, out and net, transactions grouped by day, and spend per
+category. "+ Add" opens the form; clicking a transaction edits it in place
+(Save, Cancel, Esc, Delete). Stocks and Crypto tabs track trades with
+average-cost positions, hand-entered prices, and realized and unrealized
+gain; a Bets tab tracks bets with record, profit, ROI, win rate and open
+stake. The dock card shows the active tab's summary. Nothing is saved or
+synced. Checked in headless Chromium at full width and half width (add,
+edit, delete on every tab, price update), and the dock card.
+
+`feat/chat-module` (in `../Penumbra-worktrees/chat-module`, not merged): the
+Assistant is a regular module. It has a dock card and a desk window, opens
+from "+", and goes away with the rest when the logo minimizes the workspace.
+The fixed chat column and its top-right toggle are gone. The first time a
+browser loads this build, the Assistant opens as a window (centred, or on the
+right beside a saved layout's windows); closing it after that sticks.
+
+Checked in headless Chromium: first run, minimize and restore (same chat
+instance), a saved Tasks layout gaining the Assistant on the right. Not
+verified: the desktop app, and the macOS title bar's drag strip, which now
+reserves room for one top-right button instead of two.
+
 `fix/sync-integrity` (in `../Penumbra-worktrees/sync-integrity`, not merged):
 
 - Task writes and their outbox entries are atomic.
@@ -118,8 +142,8 @@ The Model Lab is in main and works, but is parked: no new features.
 
 ## Next
 
-Pick finances or server management, write a one-page plan split into small
-slices, then build one slice per session.
+Finances is picked: the plan is [docs/FINANCES.md](docs/FINANCES.md). One
+slice per session, starting with slice 1 (sync more than one table).
 
 ## Known gaps
 

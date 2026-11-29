@@ -245,18 +245,7 @@ export function FileSidebar({
     },
   };
 
-  if (!tree.available) {
-    return (
-      <aside className="file-sidebar file-sidebar--empty">
-        <div className="file-sidebar__head">
-          <span className="file-sidebar__title">Files</span>
-        </div>
-        <p className="file-sidebar__note">
-          The file browser is available in the desktop app.
-        </p>
-      </aside>
-    );
-  }
+  if (!tree.available) return null;
 
   if (collapsed) {
     return (
