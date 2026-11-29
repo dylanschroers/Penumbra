@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   byDay,
+  centsToInput,
   formatCents,
   parseCents,
   shiftMonth,
@@ -28,6 +29,12 @@ describe("finances model", () => {
     expect(parseCents("1.234")).toBeNull();
     expect(parseCents("-3")).toBeNull();
     expect(parseCents("abc")).toBeNull();
+  });
+
+  it("round-trips amounts through the edit field", () => {
+    expect(centsToInput(-1250)).toBe("12.50");
+    expect(centsToInput(7)).toBe("0.07");
+    expect(parseCents(centsToInput(-145000))).toBe(145000);
   });
 
   it("totals money in and out", () => {

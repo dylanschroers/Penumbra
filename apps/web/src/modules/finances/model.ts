@@ -91,3 +91,9 @@ export function formatCents(cents: number, signed = false): string {
   if (!signed || cents === 0) return cents < 0 ? `−${text}` : text;
   return cents < 0 ? `−${text}` : `+${text}`;
 }
+
+/** 1250 → "12.50", for editing an amount. Sign is dropped. */
+export function centsToInput(cents: number): string {
+  const abs = Math.abs(cents);
+  return `${Math.floor(abs / 100)}.${String(abs % 100).padStart(2, "0")}`;
+}
