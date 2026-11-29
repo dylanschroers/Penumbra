@@ -64,6 +64,8 @@ pub struct Config {
     pub studio_model: Option<String>,
     pub gateway: Option<GatewayConfig>,
     pub llama: Option<LlamaConfig>,
+    /// `PENUMBRA_COINBASE_KEY_FILE`: Coinbase's key JSON, view-only.
+    pub coinbase_key_file: Option<PathBuf>,
 }
 
 impl Config {
@@ -97,6 +99,10 @@ impl Config {
             studio_model: get("UNSLOTH_MODEL"),
             gateway: gateway(&get),
             llama: llama(&get)?,
+            coinbase_key_file: get("PENUMBRA_COINBASE_KEY_FILE")
+                .map(|value| js::trim(&value).to_owned())
+                .filter(|value| !value.is_empty())
+                .map(PathBuf::from),
         })
     }
 }

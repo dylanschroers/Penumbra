@@ -1,7 +1,10 @@
 import { type FormEvent, useState } from "react";
+import { asOfLabel, balanceGaps } from "./coinbase";
 import {
   type AssetKind,
+  formatPrice,
   formatQty,
+  isLinked,
   type Position,
   parseQty,
   pct,
@@ -9,8 +12,10 @@ import {
   QTY,
   summarize,
   type Trade,
+  type TradeSide,
 } from "./holdings";
 import { centsToInput, formatCents, parseCents } from "./model";
+import { SAMPLE } from "./sample";
 import { distinct, today, useFinancesState } from "./state";
 import {
   Datalist,
@@ -30,13 +35,49 @@ const TITLE: Record<AssetKind, string> = { stock: "Stocks", crypto: "Crypto" };
 const units = (p: Position, kind: AssetKind) =>
   `${formatQty(p.qtyE8)} ${kind === "stock" ? "sh" : p.symbol}`;
 
+const SIDE_LABEL: Record<TradeSide, string> = {
+  buy: "Buy",
+  sell: "Sell",
+  in: "In",
+  out: "Out",
+};
+
 function usePortfolio(kind: AssetKind) {
-  const { trades, prices } = useFinancesState();
-  const list = positions(
-    trades.items.filter((t) => t.kind === kind),
-    prices,
+  const { trades, prices, coinbase } = useFinancesState();
+  const linked = kind === "crypto" ? coinbase.snapshot : null;
+  const own = trades.items.filter(
+    (t) => t.kind === kind && !(linked && t.id.startsWith(SAMPLE)),
   );
-  return { list, summary: summarize(list) };
+  const list = positions(
+    linked ? [...own, ...linked.trades] : own,
+    linked ? { ...prices, ...linked.prices } : prices,
+  );
+  return { list, summary: summarize(list), linked };
+}
+
+function CoinbaseBar() {
+  const { coinbase } = useFinancesState();
+  const { snapshot, status } = coinbase;
+  if (status.kind === "off") return null;
+  return (
+    <p className="fin__linked">
+      <span>
+        Coinbase
+        {snapshot && ` · as of ${asOfLabel(snapshot.asOf)}`}
+        {status.kind === "loading" && " · updating…"}
+        {status.kind === "error" &&
+          ` · couldn't update${snapshot ? ", showing the last copy" : ""}: ${status.message}`}
+      </span>
+      <button
+        type="button"
+        className="fin__link"
+        disabled={status.kind === "loading"}
+        onClick={() => void coinbase.refresh()}
+      >
+        Refresh
+      </button>
+    </p>
+  );
 }
 
 export function HoldingsCompact({ kind }: { kind: AssetKind }) {
@@ -242,9 +283,37 @@ function PriceInput({
   );
 }
 
+function TradeLine({ trade: t }: { trade: Trade }) {
+  const transfer = t.side === "in" || t.side === "out";
+  return (
+    <>
+      <span className="fin__sub">{shortDate(t.date)}</span>
+      <span className={`fin__trade-side fin__trade-side--${t.side}`}>
+        {SIDE_LABEL[t.side]}
+      </span>
+      <span>
+        {formatQty(t.qtyE8)}
+        {!transfer && ` @ ${formatPrice(t.priceCents)}`}
+      </span>
+      {t.feeCents > 0 && (
+        <span className="fin__sub">fee {formatCents(t.feeCents)}</span>
+      )}
+      <span className="fin__sub">
+        {[t.account, t.notes].filter(Boolean).join(" · ")}
+      </span>
+      {!transfer && (
+        <span className="fin__amount">
+          {formatCents(Math.round((t.qtyE8 * t.priceCents) / QTY))}
+        </span>
+      )}
+    </>
+  );
+}
+
 export function HoldingsView({ kind }: { kind: AssetKind }) {
   const { trades } = useFinancesState();
-  const { list, summary } = usePortfolio(kind);
+  const { list, summary, linked } = usePortfolio(kind);
+  const gaps = linked ? balanceGaps(linked) : null;
   const [adding, setAdding] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
@@ -259,6 +328,7 @@ export function HoldingsView({ kind }: { kind: AssetKind }) {
   function row(p: Position) {
     const isOpen = p.qtyE8 > 0;
     const shown = expanded === p.symbol;
+    const gap = gaps?.get(p.symbol);
     return (
       <li key={p.symbol} className={shown ? "fin__detail" : undefined}>
         <button
@@ -274,7 +344,11 @@ export function HoldingsView({ kind }: { kind: AssetKind }) {
             <span className="fin__payee fin__symbol">{p.symbol}</span>
             <span className="fin__sub">
               {isOpen
-                ? `${units(p, kind)} · avg ${formatCents(p.avgCents)}`
+                ? `${units(p, kind)} · avg ${formatPrice(p.avgCents)}${
+                    p.unknownQtyE8 > 0
+                      ? ` · ${formatQty(p.unknownQtyE8)} unknown cost`
+                      : ""
+                  }`
                 : `${p.trades.length} trades`}
             </span>
           </span>
@@ -309,17 +383,28 @@ export function HoldingsView({ kind }: { kind: AssetKind }) {
                 ...(isOpen
                   ? [
                       { label: "Quantity", value: formatQty(p.qtyE8) },
-                      { label: "Avg cost", value: formatCents(p.avgCents) },
+                      { label: "Avg cost", value: formatPrice(p.avgCents) },
                       {
                         label: "Price",
-                        value: (
-                          <PriceInput
-                            key={p.priceCents}
-                            symbol={p.symbol}
-                            cents={p.priceCents}
-                          />
-                        ),
+                        value:
+                          linked?.prices[p.symbol] !== undefined ? (
+                            formatPrice(linked.prices[p.symbol] ?? 0)
+                          ) : (
+                            <PriceInput
+                              key={p.priceCents}
+                              symbol={p.symbol}
+                              cents={p.priceCents}
+                            />
+                          ),
                       },
+                      ...(p.unknownQtyE8 > 0
+                        ? [
+                            {
+                              label: "Unknown cost",
+                              value: formatQty(p.unknownQtyE8),
+                            },
+                          ]
+                        : []),
                       { label: "Cost basis", value: formatCents(p.costCents) },
                       {
                         label: "Share of value",
@@ -337,6 +422,12 @@ export function HoldingsView({ kind }: { kind: AssetKind }) {
                 },
               ]}
             />
+            {gap && (
+              <p className="fin__sub">
+                Coinbase holds {formatQty(gap.balanceE8)} {p.symbol}, but its
+                history adds up to {formatQty(gap.historyE8)}.
+              </p>
+            )}
             <h4 className="fin__label">Trades</h4>
             <ul className="fin__trades">
               {p.trades.map((t) =>
@@ -357,6 +448,12 @@ export function HoldingsView({ kind }: { kind: AssetKind }) {
                       }}
                     />
                   </li>
+                ) : isLinked(t) ? (
+                  <li key={t.id}>
+                    <div className="fin__trade fin__trade--linked">
+                      <TradeLine trade={t} />
+                    </div>
+                  </li>
                 ) : (
                   <li key={t.id}>
                     <button
@@ -365,24 +462,7 @@ export function HoldingsView({ kind }: { kind: AssetKind }) {
                       aria-label={`Edit ${t.side} of ${t.symbol} on ${t.date}`}
                       onClick={() => setEditing(t.id)}
                     >
-                      <span className="fin__sub">{shortDate(t.date)}</span>
-                      <span className={`fin__trade-side fin__trade-side--${t.side}`}>
-                        {t.side === "buy" ? "Buy" : "Sell"}
-                      </span>
-                      <span>
-                        {formatQty(t.qtyE8)} @ {formatCents(t.priceCents)}
-                      </span>
-                      {t.feeCents > 0 && (
-                        <span className="fin__sub">
-                          fee {formatCents(t.feeCents)}
-                        </span>
-                      )}
-                      <span className="fin__sub">{t.account}</span>
-                      <span className="fin__amount">
-                        {formatCents(
-                          Math.round((t.qtyE8 * t.priceCents) / QTY),
-                        )}
-                      </span>
+                      <TradeLine trade={t} />
                     </button>
                   </li>
                 ),
@@ -408,6 +488,8 @@ export function HoldingsView({ kind }: { kind: AssetKind }) {
           </button>
         )}
       </header>
+
+      {kind === "crypto" && <CoinbaseBar />}
 
       <Stats
         items={[
@@ -465,7 +547,9 @@ export function HoldingsView({ kind }: { kind: AssetKind }) {
         </p>
       )}
       <p className="fin__sample">
-        Prices are entered by hand: open a position to update its price.
+        {linked
+          ? "Coinbase positions and prices come from your account and can't be edited here. Anything else is entered by hand."
+          : "Prices are entered by hand: open a position to update its price."}
       </p>
     </>
   );

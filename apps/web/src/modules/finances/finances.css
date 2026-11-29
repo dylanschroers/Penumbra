@@ -531,3 +531,29 @@
   justify-content: space-between;
   font-size: 0.78rem;
 }
+
+.fin__trade-side--in {
+  color: var(--muted);
+}
+
+.fin__trade-side--out {
+  color: var(--muted);
+}
+
+.fin__trade--linked {
+  cursor: default;
+}
+
+.fin__trade--linked:hover {
+  background: transparent;
+}
+
+.fin__linked {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}

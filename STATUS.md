@@ -8,6 +8,20 @@ Last updated: 2026-11-18
 
 ## In review
 
+`feat/coinbase` (in `../Penumbra-worktrees/coinbase`, not merged): the
+Crypto tab reads your Coinbase account through a new gated server route,
+`GET /finances/coinbase`, with a view-only key named by
+`PENUMBRA_COINBASE_KEY_FILE` ([docs/FINANCES.md](docs/FINANCES.md) →
+Coinbase). Transfers now move quantity with unknown cost instead of being
+trades. Checked end to end against the real account: a local Rust server with
+the key, the web app in headless Chromium, the Crypto tab showing BTC and ETH
+open and 8 closed coins, read-only Coinbase rows, Refresh, and the cached copy
+shown when the server is stopped. Server tests cover signing, mapping, the
+view-only refusal and the cache against a fake Coinbase.
+
+Not done: not deployed to serverbox (the key isn't there and the prod
+container wasn't touched), and fees in Coinbase buys are unverified.
+
 `fix/sync-integrity` (in `../Penumbra-worktrees/sync-integrity`, not merged):
 
 - Task writes and their outbox entries are atomic.

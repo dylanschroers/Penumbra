@@ -7,6 +7,7 @@ pub mod contracts;
 pub mod db;
 pub mod devices;
 pub mod error;
+pub mod finances;
 pub mod http;
 pub mod js;
 pub mod routes;
@@ -33,6 +34,8 @@ pub enum RunError {
     Db(#[from] db::DbError),
     #[error(transparent)]
     Io(#[from] std::io::Error),
+    #[error(transparent)]
+    Coinbase(#[from] finances::coinbase::CoinbaseError),
 }
 
 /// Serves until SIGINT or SIGTERM, then drains requests and closes the database.
@@ -43,6 +46,11 @@ pub async fn run(config: Config) -> Result<(), RunError> {
     tracing::info!(address = %listener.local_addr()?, "listening");
 
     let mut state = AppState::new(config, db, server_id, Arc::new(SystemClock));
+    if let Some(path) = &state.config.coinbase_key_file {
+        let client = finances::coinbase::Coinbase::from_file(path, state.http.clone())?;
+        state.coinbase = Some(Arc::new(client));
+        tracing::info!("Coinbase is connected (view-only key)");
+    }
     if let Some(LlamaConfig::Supervised(llama)) = &state.config.llama {
         state.supervisor = Some(Supervisor::spawn(llama.clone(), state.http.clone()));
     }

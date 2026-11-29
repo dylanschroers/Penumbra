@@ -35,6 +35,10 @@ pub enum AppError {
     TokenRequired,
     #[error("loopback only")]
     LocalOnly,
+    #[error("{0} is not set up on this server")]
+    NotConfigured(&'static str),
+    #[error("{0}")]
+    Upstream(String),
     #[error("internal error: {0}")]
     Internal(String),
 }
@@ -59,6 +63,7 @@ fn reason(error: &str, message: &str) -> Value {
 }
 
 impl AppError {
+    #[allow(clippy::too_many_lines)]
     fn parts(&self) -> (StatusCode, Value) {
         match self {
             Self::RouteNotFound { method, url } => (
@@ -145,6 +150,14 @@ impl AppError {
                     "This route serves loopback only. Add a device from the server machine, or set PENUMBRA_AGENT_TOKEN.",
                 ),
             ),
+            Self::NotConfigured(what) => (
+                StatusCode::NOT_FOUND,
+                reason(
+                    "not_configured",
+                    &format!("{what} is not set up on this server."),
+                ),
+            ),
+            Self::Upstream(message) => (StatusCode::BAD_GATEWAY, reason("bad_gateway", message)),
             Self::Internal(detail) => {
                 tracing::error!(%detail, "request failed");
                 let status = StatusCode::INTERNAL_SERVER_ERROR;

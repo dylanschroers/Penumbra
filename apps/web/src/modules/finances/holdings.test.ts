@@ -8,6 +8,7 @@ import {
   winProfitCents,
 } from "./bets";
 import {
+  formatPrice,
   formatQty,
   parseQty,
   positions,
@@ -68,6 +69,36 @@ describe("holdings", () => {
     expect(p?.unrealizedCents).toBe(375000 - 225150);
   });
 
+  it("tracks transferred-in units as unknown cost", () => {
+    const [p] = positions(
+      [
+        trade("2026-01-01", "buy", 10, 10000),
+        trade("2026-01-02", "in", 10, 0),
+        trade("2026-01-03", "sell", 10, 20000),
+      ],
+      { ABC: 30000 },
+    );
+    expect(p).toMatchObject({
+      qtyE8: 10 * QTY,
+      unknownQtyE8: 5 * QTY,
+      costCents: 50000,
+      avgCents: 10000,
+      realizedCents: 50000,
+      valueCents: 300000,
+      unrealizedCents: 100000,
+    });
+    const [after] = positions(
+      [...(p?.trades ?? []).reverse(), trade("2026-01-04", "out", 4, 0)],
+      {},
+    );
+    expect(after).toMatchObject({
+      qtyE8: 6 * QTY,
+      unknownQtyE8: 3 * QTY,
+      costCents: 30000,
+      realizedCents: 50000,
+    });
+  });
+
   it("orders trades by date even when entered out of order", () => {
     const [p] = positions(
       [
@@ -92,6 +123,8 @@ describe("holdings", () => {
     expect(parseQty("0")).toBeNull();
     expect(formatQty(150_000_000)).toBe("1.5");
     expect(formatQty(12 * QTY)).toBe("12");
+    expect(formatPrice(912345)).toMatch(/^\$9,123\.45$/);
+    expect(formatPrice(0.0012)).toMatch(/^\$0\.000012$/);
   });
 });
 

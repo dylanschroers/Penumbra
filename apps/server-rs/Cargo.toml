@@ -15,6 +15,7 @@ futures-util = "0.3.34"
 getrandom = "0.4.3"
 http-body-util = "0.1.5"
 jiff = "1.0.2"
+p256 = { version = "0.13", default-features = false, features = ["ecdsa", "pem", "std"] }
 regex = { version = "1.13.2", default-features = false, features = ["std", "unicode-bool", "unicode-case", "unicode-perl"] }
 regex-lite = "0.1.9"
 reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider"] }

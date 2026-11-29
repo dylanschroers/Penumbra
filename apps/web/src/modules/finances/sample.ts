@@ -93,6 +93,9 @@ export function sampleTransactions(today = new Date()): Transaction[] {
   return out;
 }
 
+/** Sample trades step aside once a real account is connected. */
+export const SAMPLE = "sample:";
+
 const daysAgo = (today: Date, n: number) =>
   new Date(today.getTime() - n * 86_400_000).toISOString().slice(0, 10);
 
@@ -128,7 +131,7 @@ const TRADES: [
 export function sampleTrades(today = new Date()): Trade[] {
   return TRADES.map(
     ([kind, back, symbol, side, qty, priceCents, feeCents, account], i) => ({
-      id: `t${i}`,
+      id: `${SAMPLE}t${i}`,
       kind,
       date: daysAgo(today, back),
       symbol,

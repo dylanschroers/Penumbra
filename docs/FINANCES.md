@@ -50,96 +50,53 @@ The module already shows Spending, Stocks, Crypto and Bets tabs on sample
 data (`apps/web/src/modules/finances`), with the derivations above in
 `holdings.ts` and `bets.ts`, so these tables can be picked in any order.
 
-## Connected accounts: Coinbase first
+## Coinbase
 
-Coinbase goes first because it is Plane B, not Plane A: Coinbase holds the
-truth, so there is nothing to sync between devices and slices 1 and 2 above
-are not needed for it. It also has an official read-only API for your own
-account. Fidelity (no API, aggregator or CSV only) and bet365 (no API at all)
-come later or stay manual.
+The Crypto tab shows your Coinbase account, read-only. It is Plane B:
+Coinbase holds the truth, so nothing about it syncs between devices.
 
-### Rules
+- **Key.** `PENUMBRA_COINBASE_KEY_FILE` on the server names the JSON file
+  Coinbase hands out (`name` and an ECDSA `privateKey`). The key never
+  reaches a browser, the database or sync. The server will not start if the
+  variable is set and the file is unusable.
+- **View only.** Before its first read the server asks Coinbase what the key
+  may do (`/api/v3/brokerage/key_permissions`) and refuses, for as long as it
+  runs, a key that can trade or transfer. Penumbra never places orders or
+  moves funds.
+- **Route.** `GET /finances/coinbase` (gated like every route) returns
+  `{ asOf, balances, trades, prices }`. Each Coinbase request carries a fresh
+  ES256 JWT that lasts two minutes. Results are cached in memory for five
+  minutes; `?refresh=1` asks Coinbase again. Without a key the route answers
+  404 `not_configured` and the tab shows no Coinbase line.
+- **Where the numbers come from.** Balances from v3 accounts. History from v2
+  transactions for every wallet, because this account's buys never appear as
+  v3 fills. Prices are the middle of Coinbase's best bid and ask in USD.
+- **How history becomes trades** (`apps/server-rs/src/finances/coinbase.rs`):
+  `buy`, `sell` and `trade` (a conversion, one row per side) are buys or
+  sells at their USD value; rewards (`interest`, anything with `reward` or
+  `earn`) are buys at their value that day; anything else that moves an
+  amount is a transfer in or out. Cash rows are skipped. Fees are not split
+  out.
+- **Transfers and unknown cost** (`holdings.ts`). A transfer in adds units
+  whose cost is unknown; a transfer out takes its share of cost with it and
+  realizes nothing. Unknown-cost units are left out of cost basis, unrealized
+  gain and their share of realized gain, and a position shows how many it
+  holds.
+- **In the tab.** Coinbase trades sit beside hand-entered ones, marked
+  Coinbase, and can't be edited. Coinbase prices replace hand prices. Sample
+  crypto trades are hidden once Coinbase answers. If Coinbase's balance and
+  its history disagree, the position says by how much. The browser keeps the
+  last snapshot and shows it, with its time, when the server can't be
+  reached.
 
-- The key lives only on the server (serverbox), never in the browser, the
-  sync tables or the database. Two env vars: `PENUMBRA_COINBASE_KEY_NAME` and
-  `PENUMBRA_COINBASE_KEY_FILE` (path to the private key, mode 600).
-- The key is a CDP key with only the `view` permission, made as ECDSA
-  (ES256), since Coinbase says Ed25519 can fail on these endpoints. On
-  startup the server asks Coinbase for the key's permissions
-  (`/api/v3/brokerage/key_permissions`) and turns the integration off,
-  loudly, if the key can trade or transfer.
-- Read only. Penumbra never places orders or moves funds.
-- Plane B: the browser caches the last snapshot to show offline, always with
-  its "as of" time, and never treats it as current.
+Checked against the real account on 2026-11-29 (v2 history from 2021, BTC and
+ETH held): balances match the history exactly for every coin.
 
-### Step 0: check what Coinbase returns (no code merged)
+### Planned for Coinbase
 
-Make the view-only key, then call three endpoints from a throwaway script on
-the Mac: accounts (`/api/v3/brokerage/accounts`), fills
-(`/api/v3/brokerage/orders/historical/fills`) and transactions
-(`/v2/accounts/:id/transactions`). The docs don't say whether buys made in
-the regular Coinbase app show up as fills or only as transactions, so this
-decides which one is the trade history.
-
-Done when: we know which endpoint lists every buy and sell on the account.
-
-Result (2026-11-29, against the real account with a view-only ECDSA key):
-the key reports view only. Fills (v3) are empty: nothing was ever bought
-through Advanced Trade. All history is in v2 transactions (180 from 2021 to
-2026): `buy`, `sell`, `trade` (a crypto-to-crypto conversion, one row per
-side, linked by `trade.id`), `interest` (rewards), and transfers (`send`,
-`pro_withdrawal`, `exchange_deposit`, fiat deposits and withdrawals). Each
-row has `amount` in the asset and `native_amount` in USD. v3 accounts give
-current balances. So the server reads v2 transactions for history and v3
-accounts for balances.
-
-How rows map to trades in step 1:
-
-- `buy` / `sell`: a trade at `native_amount`.
-- `trade`: a sell of one asset and a buy of the other, both at the same USD
-  value.
-- `interest`: a buy at its USD value on the day (income, so that is its
-  cost).
-- Transfers: not trades. They move quantity without a price, which shows as
-  the balance gap in step 2. Coins that came from the old Coinbase Pro have no
-  buy history here.
-- Unverified: whether `native_amount` on a buy includes Coinbase's fee. Check
-  one buy against the Coinbase receipt before trusting cost basis to the cent.
-
-### Step 1: one server route
-
-`GET /finances/coinbase`, behind the existing device auth, returns one
-snapshot:
-
-```
-{ asOf, balances: [{ symbol, qtyE8 }],
-  trades: [Trade with kind "crypto", account "Coinbase", id "cb:<id>"],
-  prices: { BTC: cents, ... } }
-```
-
-The server signs a short-lived JWT per request (ES256, 2-minute expiry, the
-method and path in the `uri` claim), pages through v2 transactions for every
-account, and maps them to the web's `Trade` shape in integer units (cents, 1e-8). Prices come from
-Coinbase's best bid/ask for each held asset in USD. No storage: each call
-asks Coinbase. Tests use a fixed key and recorded responses, no network.
-
-Done when: the route on serverbox returns real balances and trades, and a
-key with trade permission is refused.
-
-### Step 2: show it in the Crypto tab
-
-The Crypto tab loads the snapshot (and a Refresh button reloads it).
-Coinbase trades join the hand-entered ones in the same position maths but are
-read-only, marked "Coinbase". Coinbase prices replace hand prices for those
-symbols. Where the Coinbase balance and the quantity from trades disagree
-(transfers in or out, staking rewards), the position shows the gap instead of
-guessing a cost for it. Offline, the cached snapshot shows with its time.
-
-Done when: the Crypto tab on the Mac and the MSI shows the same Coinbase
-positions, and a buy made on Coinbase shows up after Refresh.
-
-### Later
-
+- Check one buy against its Coinbase receipt to see whether the USD value
+  includes the fee.
+- Coins that came from the old Coinbase Pro arrive as transfers with unknown
+  cost; their real cost would need Pro's own export.
 - A daily value snapshot, for a value-over-time chart (needs storage).
-- Handling transfers in and staking rewards as cost-basis events.
 - The same route shape for stocks (Schwab's API or SnapTrade for Fidelity).
