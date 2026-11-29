@@ -138,3 +138,35 @@ export function forgetServer(url: string): void {
     localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
   } catch {}
 }
+
+const FAILOVER_KEY = `${STORAGE_NAMESPACE}.server.failover.v1`;
+
+/** Servers sync may fall back to, preferred first. Each keeps its own token
+ *  until servers share their devices. */
+export interface FailoverServer {
+  url: string;
+  token: string;
+}
+
+export function getFailoverServers(): FailoverServer[] {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(FAILOVER_KEY) ?? "[]");
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (e): e is FailoverServer =>
+        !!e && typeof e.url === "string" && typeof e.token === "string",
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function setFailoverServers(list: FailoverServer[]): void {
+  const seen = new Set<string>();
+  const next = list
+    .map((e) => ({ url: normalizeBaseUrl(e.url), token: e.token }))
+    .filter((e) => !seen.has(e.url) && seen.add(e.url));
+  try {
+    localStorage.setItem(FAILOVER_KEY, JSON.stringify(next));
+  } catch {}
+}

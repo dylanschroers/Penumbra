@@ -4,10 +4,12 @@ import {
   authHeaders,
   forgetServer,
   getAgentToken,
+  getFailoverServers,
   getServerHistory,
   getServerUrl,
   recordConnection,
   setAgentToken,
+  setFailoverServers,
   setServerUrlValue,
 } from "./serverAddress";
 
@@ -120,5 +122,19 @@ describe("server history", () => {
   it("survives a malformed history blob rather than throwing", () => {
     localStorage.setItem(`${STORAGE_NAMESPACE}.server.history.v1`, "not json");
     expect(getServerHistory()).toEqual([]);
+  });
+});
+
+describe("failover servers", () => {
+  it("stores the list normalized and deduped, in order", () => {
+    setFailoverServers([
+      { url: "http://a:3000/", token: "1" },
+      { url: "http://b:3000", token: "2" },
+      { url: "http://a:3000", token: "3" },
+    ]);
+    expect(getFailoverServers()).toEqual([
+      { url: "http://a:3000", token: "1" },
+      { url: "http://b:3000", token: "2" },
+    ]);
   });
 });

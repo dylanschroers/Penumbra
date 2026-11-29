@@ -5,11 +5,14 @@ import type { PullTasksResult } from "@penumbra/shared";
 import { getDb } from "../db/client";
 import {
   authHeaders,
+  type FailoverServer,
   getAgentToken,
   getServerUrl,
   recordConnection,
+  setAgentToken,
   setServerUrlValue,
 } from "../serverAddress";
+import { afterRound } from "./failover";
 
 // Re-exported from ../serverAddress, the single owner of the address.
 
@@ -25,6 +28,9 @@ export const SYNC_EVENT = "penumbra:synced";
 export const SYNC_STATUS_EVENT = "penumbra:sync-status";
 
 export type SyncStatus = "pending" | "connected" | "disconnected";
+
+/** Fired when failover moves sync to another server; detail is the new URL. */
+export const SERVER_SWITCH_EVENT = "penumbra:server-switched";
 
 let status: SyncStatus = "pending";
 
@@ -84,6 +90,7 @@ async function runRound(): Promise<void> {
     return;
   }
   syncing = true;
+  let ok = false;
   try {
     await pushOnce();
     let { changed, serverId } = await pullOnce();
@@ -105,6 +112,7 @@ async function runRound(): Promise<void> {
       recordConnection(getServerUrl(), getAgentToken() ?? "");
     }
     setStatus("connected");
+    ok = true;
   } catch (err) {
     // Offline is normal; the outbox keeps unpushed work for the next round.
     setStatus("disconnected");
@@ -112,6 +120,19 @@ async function runRound(): Promise<void> {
   } finally {
     syncing = false;
   }
+  const next = await afterRound(ok);
+  if (next) switchTo(next);
+}
+
+function switchTo(server: FailoverServer): void {
+  console.warn(`[sync] moving from ${getServerUrl()} to ${server.url}`);
+  setAgentToken(server.token);
+  setServerUrlValue(server.url);
+  setStatus("pending");
+  window.dispatchEvent(
+    new CustomEvent<string>(SERVER_SWITCH_EVENT, { detail: server.url }),
+  );
+  void syncNow();
 }
 
 /**

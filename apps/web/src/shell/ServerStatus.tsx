@@ -13,6 +13,7 @@ import {
   type SyncStatus,
   setServerUrl,
 } from "../sync/SyncClient";
+import { FailoverServers } from "./FailoverServers";
 import { RecentServers } from "./RecentServers";
 
 // The dot shows whether the last sync round reached the server. Sync is
@@ -37,8 +38,12 @@ export function ServerStatus() {
   const devices = useDevices(open);
 
   useEffect(() => {
-    const onChange = (e: Event) =>
+    const onChange = (e: Event) => {
       setStatus((e as CustomEvent<SyncStatus>).detail);
+      // Failover may have moved the address and token underneath the form.
+      setAddress(getServerUrl());
+      setToken(getAgentToken() ?? "");
+    };
     window.addEventListener(SYNC_STATUS_EVENT, onChange);
     return () => window.removeEventListener(SYNC_STATUS_EVENT, onChange);
   }, []);
@@ -136,6 +141,8 @@ export function ServerStatus() {
           </p>
 
           <RecentServers currentUrl={getServerUrl()} onPick={pickRecent} />
+
+          <FailoverServers currentUrl={getServerUrl()} />
 
           <DevicePanel devices={devices} />
         </div>

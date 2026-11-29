@@ -1729,3 +1729,17 @@
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.28);
   font-size: 0.82rem;
 }
+
+.failover__list {
+  padding-left: 0;
+}
+
+.failover__entry {
+  cursor: default;
+}
+
+.failover__add {
+  align-self: flex-start;
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+}
