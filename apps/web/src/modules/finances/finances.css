@@ -4,12 +4,16 @@
   flex-direction: column;
   gap: 1rem;
   min-width: 0;
+  width: 100%;
+  max-width: 52rem;
+  margin-inline: auto;
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
 }
 
 .fin--compact {
   gap: 0.5rem;
+  max-width: none;
 }
 
 .fin button {
@@ -217,6 +221,9 @@
   list-style: none;
   margin: 0;
   padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
 }
 
 .fin__tx {
@@ -224,11 +231,9 @@
   align-items: baseline;
   gap: 0.6rem;
   width: 100%;
-  padding: 0.35rem 0.4rem;
-  margin: 0 -0.4rem;
-  box-sizing: content-box;
-  border: none;
-  border-radius: calc(var(--radius) - 2px);
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   background: transparent;
   color: var(--text);
   text-align: left;
@@ -238,6 +243,8 @@
 .fin__tx:hover,
 .fin__tx:focus-visible {
   background: var(--bg);
+  border-color: var(--muted);
+  outline: none;
 }
 
 .fin__payee {
@@ -259,7 +266,9 @@
 }
 
 .fin__editing {
-  margin: 0.3rem 0 0.6rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius);
 }
 
 .fin__cats {
