@@ -15,7 +15,7 @@ import { FS_CHANGED_EVENT, loadRoots, ROOTS_KEY } from "./roots";
 // for long.
 //
 // Desktop-only. On the web build isFsAvailable is false and every action no-ops,
-// so the component can render a placeholder without special-casing the hook.
+// and the sidebar renders nothing.
 
 /** Parent directory of a path (handles both separators; no trailing slash). */
 function parentDir(path: string): string {
