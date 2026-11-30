@@ -29,6 +29,7 @@ compute tests run only against a server that has `/compute/runtime`.
 | `POST /compute/managed/start`, `/stop` | Gated: supervised llama-server only |
 | `POST /compute/endpoints`, `POST`/`DELETE /compute/endpoints/{id}` | Gated: add, edit, remove a remote; keys are write-only |
 | `POST /compute/chat` | Gated: `{endpoint, model}` chat uses; a null model means whatever is loaded |
+| `GET /finances/coinbase` | Gated: Coinbase balances, trades and prices, cached 5 minutes; `?refresh=1` asks again. 404 `not_configured` without a key, 502 when Coinbase fails or the key can do more than view |
 
 Not served: `/lab/*`, and Node's Studio `/compute/targets` routes. The web app
 shows the llama.cpp models panel when `/compute/runtime` answers, and the
@@ -106,6 +107,8 @@ node scripts/bench-server.mjs 3194 -- apps/server-rs/target/release/penumbra-ser
 Configuration is the Node server's: `PORT`, `DB_PATH`, `PENUMBRA_AGENT_TOKEN`,
 `PENUMBRA_ALLOWED_ORIGINS`, `PENUMBRA_TRUST_PROXY`, `UNSLOTH_BASE_URL`,
 `UNSLOTH_API_KEY`, `UNSLOTH_MODEL`, `PENUMBRA_GATEWAY_URL`/`_MODEL`/`_KEY`/`_LABEL`,
+`PENUMBRA_COINBASE_KEY_FILE` (Coinbase's key JSON; the server will not start if
+it is set and unusable),
 plus the `PENUMBRA_LLAMA_*` settings under Compute, and an optional `.env` in the working directory that never overrides the
 environment. Due dates without an offset are read in the system time zone, as
 Node does.
@@ -138,10 +141,12 @@ src/runtime/backend.rs  reachability, model lists, router load and unload
 src/runtime/supervisor.rs  runs and restarts llama-server
 src/runtime/routes.rs `/compute/*`
 src/runtime/store.rs  remotes and the chat assignment
+src/finances/coinbase.rs  read-only Coinbase: signed requests, v2 history to trades
 src/sync/agent_tasks.rs  the agent's task writes, through the sync push
 tests/fixtures.rs     checks against contracts/fixtures.json
 tests/agent_fixtures.rs  checks against contracts/agent-fixtures.json
 tests/router.rs       clock-dependent and ordering behaviour
+tests/coinbase.rs     the Coinbase route against a fake Coinbase that checks tokens
 ```
 
 ## How it matches Node
@@ -216,7 +221,11 @@ router key the two share. `PENUMBRA_DATA_VOLUME` and `PENUMBRA_USER` let it
 take over an existing server's volume and file owner.
 
 On serverbox, production is the `penumbra-prod` project in
-`/srv/penumbra/prod` on port 3000, over the Node server's old volume
+`/srv/penumbra/prod` on port 3000, bound to the ZeroTier address only
+(`PENUMBRA_BIND=10.144.68.30`), so it is never served in plain HTTP on the
+LAN. The Coinbase key is `deploy/secrets/coinbase.json` there (uid 1000, mode
+600, mounted read-only); `.env` points `PENUMBRA_COINBASE_KEY_FILE` at it. It
+runs over the Node server's old volume
 (`penumbra_penumbra-data`, uid 1000) with the same token setting. The Node
 containers (`penumbra-server-1`, `penumbra-llama-1`) are stopped, not removed.
 Rollback: `docker compose -f compose.rust.yaml stop` in

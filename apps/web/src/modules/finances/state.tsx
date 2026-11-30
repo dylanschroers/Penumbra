@@ -1,11 +1,21 @@
 import {
   createContext,
   type ReactNode,
+  useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import type { Bet } from "./bets";
+import {
+  type CoinbaseSnapshot,
+  type CoinbaseStatus,
+  fetchCoinbase,
+  readCache,
+  writeCache,
+} from "./coinbase";
 import type { Trade } from "./holdings";
 import { monthOf, type Transaction } from "./model";
 import {
@@ -39,6 +49,36 @@ function useList<T extends { id: string }>(initial: () => T[]) {
 
 export type ListOf<T extends { id: string }> = ReturnType<typeof useList<T>>;
 
+function useCoinbase() {
+  const [snapshot, setSnapshot] = useState<CoinbaseSnapshot | null>(readCache);
+  const [status, setStatus] = useState<CoinbaseStatus>({ kind: "loading" });
+  const busy = useRef(false);
+  const load = useCallback(async (refresh: boolean) => {
+    if (busy.current) return;
+    busy.current = true;
+    setStatus({ kind: "loading" });
+    const result = await fetchCoinbase(refresh);
+    busy.current = false;
+    if (result.kind === "ready") {
+      setSnapshot(result.snapshot);
+      writeCache(result.snapshot);
+      setStatus({ kind: "ready" });
+    } else if (result.kind === "off" || result.kind === "denied") {
+      setSnapshot(null);
+      writeCache(null);
+      setStatus(
+        result.kind === "off"
+          ? { kind: "off" }
+          : { kind: "error", message: result.message },
+      );
+    } else setStatus(result);
+  }, []);
+  useEffect(() => {
+    void load(false);
+  }, [load]);
+  return { snapshot, status, refresh: () => load(true) };
+}
+
 function useFinances() {
   const [tab, setTab] = useState<Tab>("spending");
   const transactions = useList<Transaction>(() => sampleTransactions());
@@ -46,6 +86,7 @@ function useFinances() {
   const bets = useList<Bet>(() => sampleBets());
   const [prices, setPrices] = useState<Record<string, number>>(samplePrices);
   const [month, setMonth] = useState(() => monthOf(today()));
+  const coinbase = useCoinbase();
 
   const inMonth = useMemo(
     () => transactions.items.filter((t) => monthOf(t.date) === month),
@@ -68,6 +109,7 @@ function useFinances() {
     categories,
     transactions,
     trades,
+    coinbase,
     bets,
     prices,
     setPrice: (symbol: string, cents: number) =>

@@ -20,7 +20,7 @@ Present tense means it exists in the repo; future work is under
 - **Plane A, owned data** (tasks, settings): the local SQLite store is the
   source of truth, edited offline, reconciled through the server
   ([SYNC.md](SYNC.md)).
-- **Plane B, external data** (weather; later calendar, email, banking): truth
+- **Plane B, external data** (weather, Coinbase; later calendar, email, banking): truth
   lives elsewhere. Cache the last value for offline reading, but never act on
   stale Plane B data. Weather follows this rule.
 

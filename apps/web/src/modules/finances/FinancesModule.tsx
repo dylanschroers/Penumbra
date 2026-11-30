@@ -49,7 +49,9 @@ export function FinancesExpanded() {
         )}
         {tab === "bets" && <BetsView />}
       </div>
-      <p className="fin__sample">Sample data, changes are not saved.</p>
+      {tab !== "crypto" && (
+        <p className="fin__sample">Sample data, changes are not saved.</p>
+      )}
     </div>
   );
 }

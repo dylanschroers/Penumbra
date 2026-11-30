@@ -8,6 +8,31 @@ Last updated: 2026-11-18
 
 ## In review
 
+`feat/coinbase` (merged into main on 2026-11-30, not pushed): the
+Crypto tab reads your Coinbase account through a new gated server route,
+`GET /finances/coinbase`, with a view-only key named by
+`PENUMBRA_COINBASE_KEY_FILE` ([docs/FINANCES.md](docs/FINANCES.md) →
+Coinbase). The Crypto tab shows only Coinbase data: no sample coins, no hand
+entry, and no numbers at all until a snapshot loads; errors name the server
+address tried. Transfers move quantity with unknown cost instead of being
+trades. Checked end to end against the real account: a local Rust server with
+the key, the web app in headless Chromium, the Crypto tab showing BTC and ETH
+open and 8 closed coins, read-only Coinbase rows, Refresh, and the cached copy
+shown when the server is stopped. Server tests cover signing, mapping, the
+view-only refusal and the cache against a fake Coinbase.
+
+Security pass (docs/FINANCES.md → Security): the server refuses a key file
+others can read, the browser cache is tied to its server and wiped when a
+token is refused, and the rules for any future trading key are written down
+(also in AGENTS.md). Open: no Content Security Policy; no Coinbase IP allowlist
+yet; ZeroTier binding across a reboot unverified.
+
+Serverbox, 2026-11-30: production now listens on ZeroTier only and has the
+key mounted (backup `manual-20261130-200514-before-zerotier-bind.tar`,
+previous config in `deploy/*.bak-20261130`). It still runs release v0.2.2,
+which has no Coinbase route, so the Crypto tab says Coinbase is not set up
+until a release with this branch ships. Fees in Coinbase buys are unverified.
+
 `fix/sync-integrity` (in `../Penumbra-worktrees/sync-integrity`, not merged):
 
 - Task writes and their outbox entries are atomic.

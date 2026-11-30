@@ -11,6 +11,7 @@ use axum::{
 use crate::{
     agent, devices,
     error::{AppError, json_response},
+    finances,
     http::{body, cors},
     runtime,
     state::AppState,
@@ -27,6 +28,7 @@ pub fn router(state: AppState) -> Router {
         .route("/auth/devices/", delete(devices::revoke_empty))
         .route("/auth/devices/{id}", delete(devices::revoke))
         .route("/auth/devices/{id}/record", delete(devices::forget))
+        .route("/finances/coinbase", get(finances::coinbase))
         .route("/agent/status", get(agent::status))
         .route("/agent/usage", get(agent::usage))
         .route(

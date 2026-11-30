@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use crate::{
     agent::PendingCalls, clock::Clock, config::Config, db::Db, devices::store::Devices,
-    runtime::supervisor::Supervisor, sync::agent_tasks::AgentTasks,
+    finances::coinbase::Coinbase, runtime::supervisor::Supervisor, sync::agent_tasks::AgentTasks,
 };
 
 #[derive(Clone, Debug)]
@@ -22,6 +22,8 @@ pub struct AppState {
     pub supervisor: Option<Supervisor>,
     /// Serializes read-modify-write of the runtime settings.
     pub runtime_lock: Arc<tokio::sync::Mutex<()>>,
+    /// Set when `PENUMBRA_COINBASE_KEY_FILE` names a usable key.
+    pub coinbase: Option<Arc<Coinbase>>,
 }
 
 impl AppState {
@@ -41,6 +43,7 @@ impl AppState {
             time_zone_name,
             supervisor: None,
             runtime_lock: Arc::default(),
+            coinbase: None,
         }
     }
 }
