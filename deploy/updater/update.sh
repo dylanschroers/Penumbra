@@ -1,7 +1,9 @@
 #!/bin/sh
 # Deploys each new GitHub release's server image to one compose stack: backs
 # up the data volume, swaps the image, and rolls back if /health doesn't answer.
-set -eu
+# No `set -e`: busybox sh applies it inside functions called from `if`, which
+# would end the script before a rollback. Failures are handled where they occur.
+set -u
 
 : "${REPO:=dylanschroers/Penumbra}"
 : "${IMAGE:=ghcr.io/dylanschroers/penumbra-server}"
@@ -25,7 +27,7 @@ compose() {
     --env-file "$STACK_DIR/.env" --env-file "$RELEASE" "$@"
 }
 
-deployed() { sed -n 's/^PENUMBRA_SERVER_IMAGE=//p' "$RELEASE" 2>/dev/null; }
+deployed() { sed -n 's/^PENUMBRA_SERVER_IMAGE=//p' "$RELEASE" 2>/dev/null || true; }
 
 healthy() {
   want="$1"
@@ -46,7 +48,7 @@ healthy() {
 backup() {
   name="auto-$(date -u +%Y%m%d-%H%M%S)-$1.tar"
   docker run --rm -v "$DATA_VOLUME:/data:ro" -v "$BACKUP_DIR:/out" alpine \
-    tar cf "/out/$name" -C /data .
+    tar cf "/out/$name" -C /data . || return 1
   ls -1t "$BACKUP_DIR"/auto-*.tar 2>/dev/null | tail -n +"$((KEEP_BACKUPS + 1))" |
     while read -r old; do rm -f "$old"; done
   log "backed up to $name"
@@ -75,20 +77,23 @@ check_once() {
     # a failed first release has something to return to.
     previous=penumbra-server:local
     running=$(compose ps -q server)
-    [ -n "$running" ] && docker tag "$(docker inspect -f '{{.Image}}' "$running")" "$previous"
+    if [ -n "$running" ]; then
+      docker tag "$(docker inspect -f '{{.Image}}' "$running")" "$previous"
+    fi
   fi
   log "deploying $tag (was $previous)"
-  backup "$tag"
-  switch_to "$want"
-  if healthy "$want"; then
+  backup "$tag" || {
+    log "backup failed, not deploying $tag"
+    return 0
+  }
+  if switch_to "$want" && healthy "$want"; then
     rm -f "$FAILED"
     log "$tag is live"
     return 0
   fi
   log "$tag failed its health check, rolling back"
   echo "$tag" > "$FAILED"
-  switch_to "$previous"
-  if healthy "$previous"; then
+  if switch_to "$previous" && healthy "$previous"; then
     log "rolled back to $previous"
   else
     log "rollback to $previous is not healthy either"

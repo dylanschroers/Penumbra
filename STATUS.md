@@ -4,7 +4,7 @@ Current state of the work. Update the relevant entry before you finish a task:
 what landed, what's left, and what you could not verify. Delete entries once
 merged and cleaned up.
 
-Last updated: 2026-11-18
+Last updated: 2026-11-29
 
 ## In review
 
@@ -96,8 +96,15 @@ the same `BEGIN`/`COMMIT` route as migrations).
   loopback; devices record their last address, user agent, and origin;
   `penumbra-server enroll` issues the first token; the web app sends its
   token on sync and has a Devices module (status, details, add, revoke).
-  Checked headless against the Rust server. Not deployed: production still
-  serves sync without a token until the devices are enrolled.
+  Deployed; the Mac and the MSI are enrolled.
+- Releases (docs/RELEASES.md): a `v*` tag publishes the server image and
+  signed desktop builds. serverbox's watcher deployed v0.2.1 by itself with a
+  backup; the Mac app updated itself 0.2.0 to 0.2.1. The Linux AppImage
+  installs its own menu entry and icon from v0.2.2. Not verified: the MSI
+  taking an update, and the launch-time check (both from v0.2.2).
+- Failover phase 1: clients switch to the next server in an ordered list when
+  theirs stops answering, and return when it is back. Phases 2-4 (server
+  replication, the MSI as a full server, chat fallback) are not built.
 - Not in production: the Model Lab (to be rebuilt) and task projects.
 
 - Supervised mode with the real `llama-server` (b12627, Vulkan, RTX 2060) on

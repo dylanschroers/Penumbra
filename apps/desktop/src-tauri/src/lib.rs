@@ -2,6 +2,8 @@ mod agent_fs;
 mod db;
 mod dropper;
 mod fs;
+#[cfg(target_os = "linux")]
+mod launcher;
 mod paint;
 
 use std::io::{BufRead, BufReader};
@@ -77,6 +79,8 @@ pub fn run() {
             // Native persistence must come up before the webview asks for data;
             // unlike the sidecar this is not best-effort (see db.rs).
             db::open(app)?;
+            #[cfg(target_os = "linux")]
+            launcher::install_appimage_entry(&app.config().identifier);
             spawn_llm_sidecar(app.handle().clone());
             Ok(())
         })

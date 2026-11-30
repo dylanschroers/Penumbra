@@ -16,6 +16,7 @@ import { ModuleSlot, type ModuleView } from "./ModuleSlot";
 import { isMac, useIsFullscreen } from "./platform";
 import { ResizeHandles } from "./ResizeHandles";
 import { ServerStatus } from "./ServerStatus";
+import { Settings } from "./Settings";
 import {
   introduceModules,
   loadSession,
@@ -554,6 +555,8 @@ export function AppShell() {
         <p className="shell__hint">Click to begin</p>
       </div>
 
+      <UpdateNotice />
+
       {launched && (
         <>
           {/* The modules themselves. A flat, keyed list — opening or closing one
@@ -591,8 +594,8 @@ export function AppShell() {
             );
           })}
 
+          <Settings />
           <ServerStatus />
-          <UpdateNotice />
 
           <div className="shell__body">
             <FileSidebar

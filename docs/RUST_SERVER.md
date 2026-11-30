@@ -223,15 +223,18 @@ take over an existing server's volume and file owner.
 On serverbox, production is the `penumbra-prod` project in
 `/srv/penumbra/prod` on port 3000, bound to the ZeroTier address only
 (`PENUMBRA_BIND=10.144.68.30`), so it is never served in plain HTTP on the
-LAN. The Coinbase key is `deploy/secrets/coinbase.json` there (uid 1000, mode
-600, mounted read-only); `.env` points `PENUMBRA_COINBASE_KEY_FILE` at it. It
-runs over the Node server's old volume
-(`penumbra_penumbra-data`, uid 1000) with the same token setting. The Node
-containers (`penumbra-server-1`, `penumbra-llama-1`) are stopped, not removed.
-Rollback: `docker compose -f compose.rust.yaml stop` in
-`/srv/penumbra/prod/deploy`, then `docker start penumbra-server-1`; Node reads
-the Rust-written file. The pre-cutover data is in
-`/srv/penumbra/backups/penumbra_penumbra-data-20261128-161735.tar`.
+LAN, over the Node server's old volume (`penumbra_penumbra-data`, uid 1000).
+Since v0.2.0 it runs the released image named in `deploy/release.env`, and the
+`penumbra-prod-updater` project (`compose.updater.yaml`, settings in
+`updater.env`) deploys each new release; see docs/RELEASES.md. To pin a
+version by hand, stop the updater, set `PENUMBRA_SERVER_IMAGE` in
+`release.env`, and run
+`docker compose -f compose.rust.yaml --env-file .env --env-file release.env up -d --no-deps server`.
+The Coinbase key is `deploy/secrets/coinbase.json` there (uid 1000, mode 600,
+mounted read-only); `.env` points `PENUMBRA_COINBASE_KEY_FILE` at it. The
+stopped Node containers (`penumbra-server-1`, `penumbra-llama-1`) and the
+pre-cutover backup `/srv/penumbra/backups/penumbra_penumbra-data-20261128-161735.tar`
+are still there.
 
 ## Planned
 

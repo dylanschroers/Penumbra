@@ -17,8 +17,15 @@ typecheck and web tests, then:
 
 The app checks `releases/latest/download/latest.json` at launch and every 6 h,
 downloads a newer build in the background, and offers a restart
-(`apps/web/src/shell/UpdateNotice.tsx`). Updates install in place on macOS and
-for the AppImage; a .deb install does not update itself.
+(`apps/web/src/shell/UpdateNotice.tsx`). Settings → About shows the
+running version, the last check and its error if it failed, and a Check for
+updates button (`apps/web/src/shell/Settings.tsx`). Updates install silently on macOS and
+for the AppImage. A .deb install updates through `pkexec dpkg -i`, which asks
+for a password every time, so Linux machines should run the AppImage.
+
+An AppImage adds nothing to the desktop by itself, so on every launch the app
+writes `~/.local/share/applications/penumbra.desktop` and its icon, pointing at
+the AppImage's current path (`apps/desktop/src-tauri/src/launcher.rs`).
 
 Updates must be signed with the key whose public half is `plugins.updater.pubkey`
 in `tauri.conf.json`. The private half is the `TAURI_SIGNING_PRIVATE_KEY`

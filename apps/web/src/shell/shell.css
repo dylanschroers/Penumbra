@@ -1376,11 +1376,98 @@
   background: var(--bg);
 }
 
+.settings {
+  position: fixed;
+  top: 14px;
+  right: 54px;
+  z-index: 55;
+}
+
+.settings__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.settings__btn:hover,
+.settings__btn[aria-expanded="true"] {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+}
+
+.settings__menu {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  right: 0;
+  width: 300px;
+  max-height: min(70vh, 32rem);
+  overflow-y: auto;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+}
+
+.settings__title {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.settings__section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.settings__heading {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.settings__facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.3rem 0.75rem;
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.settings__facts dt {
+  color: var(--muted);
+}
+
+.settings__facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 /* ---- Desktop offsets (below the custom title bar) ----------------------- */
 
 /* Clear the bar: the fixed chrome pieces that used to hug the top edge drop
    below it on desktop. Kept last so they win at equal or higher specificity. */
 .shell--desktop .server-status {
+  top: 42px;
+}
+
+.shell--desktop .settings {
   top: 42px;
 }
 
@@ -1423,7 +1510,7 @@
 .shell--mac .titlebar {
   height: var(--topbar-height);
   left: 116px;
-  right: 44px;
+  right: 84px;
 }
 
 .shell--mac.shell--rail-wide .titlebar {
@@ -1435,13 +1522,18 @@
   z-index: 101;
 }
 
-.shell--mac .server-status {
+.shell--mac .server-status,
+.shell--mac .settings {
   top: var(--topbar-center);
   transform: translateY(-50%);
 }
 
 .shell--mac .server-status {
   right: var(--topbar-edge);
+}
+
+.shell--mac .settings {
+  right: calc(var(--topbar-edge) + var(--topbar-btn) + 4px);
 }
 
 .shell--mac .file-sidebar--collapsed .file-sidebar__iconbtn {
@@ -1456,6 +1548,7 @@
 }
 
 .shell--mac .server-status__btn,
+.shell--mac .settings__btn,
 .shell--mac .file-sidebar--collapsed .file-sidebar__iconbtn {
   width: var(--topbar-btn);
   height: var(--topbar-btn);
@@ -1465,6 +1558,7 @@
 }
 
 .shell--mac .server-status__btn:hover,
+.shell--mac .settings__btn:hover,
 .shell--mac .file-sidebar--collapsed .file-sidebar__iconbtn:hover {
   background: var(--surface);
   border-color: transparent;
