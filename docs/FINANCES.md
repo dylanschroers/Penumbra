@@ -112,22 +112,30 @@ What holds today, checked on 2026-11-30:
 - **In the browser.** The last snapshot is cached in localStorage for offline
   reading, tied to the server it came from, and wiped when that server
   refuses the device's token.
+- **On the network.** Production listens only on serverbox's ZeroTier address
+  (`10.144.68.30:3000`), whose traffic ZeroTier encrypts; the LAN address
+  `192.168.1.129` gets no answer. On serverbox the key is
+  `/srv/penumbra/prod/deploy/secrets/coinbase.json`, uid 1000 (the server's
+  user), mode 600, in a mode 700 directory, mounted read-only.
 
 Known gaps, most important first:
 
-1. **Production listens on the home LAN over plain HTTP.** Port 3000 is bound
-   to every interface on serverbox, including `192.168.1.129`, so device
-   tokens and finance data can cross the LAN unencrypted. ZeroTier traffic is
-   encrypted. Fix: `PENUMBRA_BIND=10.144.68.30` (ZeroTier only), or TLS.
-2. **Serverbox's `agent` account is in the `docker` group**, which is root
+1. **Serverbox's `agent` account is in the `docker` group**, which is root
    there, so it can read the key. Accepted for a view key; for a trade key, it
    argues for the Coinbase IP allowlist and a small dedicated portfolio.
-3. **No Content Security Policy** in the web app or desktop app. Injected
+2. **No Content Security Policy** in the web app or desktop app. Injected
    script could read the device token and the cached snapshot. Nothing renders
    outside content as HTML today.
-4. **The key has no IP allowlist on Coinbase yet.** Once the server holds it,
-   restrict the key to serverbox's public address so a copy is useless
-   elsewhere.
+3. **The key has no IP allowlist on Coinbase yet.** Serverbox reaches
+   Coinbase from the home address `67.80.95.47`, shared with every device at
+   home. Allowlisting it makes a copied key useless outside the home network;
+   if the ISP changes the address, the key stops working until the allowlist
+   is updated.
+4. **Two copies of the view key**: serverbox and the Mac
+   (`~/.penumbra/coinbase/`, for local testing).
+5. **Binding to the ZeroTier address after a reboot** is unverified: if
+   Docker starts the container before ZeroTier has its address, the bind can
+   fail. The `rust` test stack binds the same way.
 
 ### Before any key can trade
 
@@ -137,7 +145,7 @@ key, and nothing places an order until all of these exist:
 - **Coinbase side.** A trade-only key (never transfer), IP-allowlisted to
   serverbox, scoped to a separate portfolio that holds only what the bot may
   risk.
-- **Transport.** Gap 1 above is closed.
+- **Transport.** Only over ZeroTier or TLS, as production is now.
 - **Limits the server enforces**, set in server config, not by any client:
   allowed products, largest single order, most spent per day, most open
   orders, and a daily loss that stops trading.

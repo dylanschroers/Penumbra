@@ -8,7 +8,7 @@ Last updated: 2026-11-18
 
 ## In review
 
-`feat/coinbase` (in `../Penumbra-worktrees/coinbase`, not merged): the
+`feat/coinbase` (merged into main on 2026-11-30, not pushed): the
 Crypto tab reads your Coinbase account through a new gated server route,
 `GET /finances/coinbase`, with a view-only key named by
 `PENUMBRA_COINBASE_KEY_FILE` ([docs/FINANCES.md](docs/FINANCES.md) →
@@ -24,11 +24,14 @@ view-only refusal and the cache against a fake Coinbase.
 Security pass (docs/FINANCES.md → Security): the server refuses a key file
 others can read, the browser cache is tied to its server and wiped when a
 token is refused, and the rules for any future trading key are written down
-(also in AGENTS.md). Open: production listens on the LAN over plain HTTP; no
-Content Security Policy; no Coinbase IP allowlist yet.
+(also in AGENTS.md). Open: no Content Security Policy; no Coinbase IP allowlist
+yet; ZeroTier binding across a reboot unverified.
 
-Not done: not deployed to serverbox (the key isn't there and the prod
-container wasn't touched), and fees in Coinbase buys are unverified.
+Serverbox, 2026-11-30: production now listens on ZeroTier only and has the
+key mounted (backup `manual-20261130-200514-before-zerotier-bind.tar`,
+previous config in `deploy/*.bak-20261130`). It still runs release v0.2.2,
+which has no Coinbase route, so the Crypto tab says Coinbase is not set up
+until a release with this branch ships. Fees in Coinbase buys are unverified.
 
 `fix/sync-integrity` (in `../Penumbra-worktrees/sync-integrity`, not merged):
 

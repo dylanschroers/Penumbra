@@ -221,7 +221,11 @@ router key the two share. `PENUMBRA_DATA_VOLUME` and `PENUMBRA_USER` let it
 take over an existing server's volume and file owner.
 
 On serverbox, production is the `penumbra-prod` project in
-`/srv/penumbra/prod` on port 3000, over the Node server's old volume
+`/srv/penumbra/prod` on port 3000, bound to the ZeroTier address only
+(`PENUMBRA_BIND=10.144.68.30`), so it is never served in plain HTTP on the
+LAN. The Coinbase key is `deploy/secrets/coinbase.json` there (uid 1000, mode
+600, mounted read-only); `.env` points `PENUMBRA_COINBASE_KEY_FILE` at it. It
+runs over the Node server's old volume
 (`penumbra_penumbra-data`, uid 1000) with the same token setting. The Node
 containers (`penumbra-server-1`, `penumbra-llama-1`) are stopped, not removed.
 Rollback: `docker compose -f compose.rust.yaml stop` in

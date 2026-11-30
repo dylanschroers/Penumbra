@@ -11,6 +11,11 @@
 # PENUMBRA_SERVER_IMAGE runs a released image instead of building; the updater
 # (compose.updater.yaml) sets it in release.env.
 #
+# Secrets the server reads from files (the Coinbase key) go in
+# PENUMBRA_SECRETS_DIR (default ./secrets), mounted read-only at
+# /run/secrets/penumbra. Each file must be owned by PENUMBRA_USER, mode 600;
+# set PENUMBRA_COINBASE_KEY_FILE=/run/secrets/penumbra/<file> to use one.
+#
 # To take over an existing server's data, set PENUMBRA_DATA_VOLUME to its
 # volume and PENUMBRA_USER to the uid:gid that owns its files.
 name: penumbra-rust
@@ -31,8 +36,10 @@ services:
       PENUMBRA_LLAMA_KEY: ${LLAMA_KEY:?set LLAMA_KEY}
       PENUMBRA_AGENT_TOKEN: ${PENUMBRA_AGENT_TOKEN:-}
       PENUMBRA_ALLOWED_ORIGINS: ${PENUMBRA_ALLOWED_ORIGINS:-}
+      PENUMBRA_COINBASE_KEY_FILE: ${PENUMBRA_COINBASE_KEY_FILE:-}
     volumes:
       - penumbra-data:/data
+      - ${PENUMBRA_SECRETS_DIR:-./secrets}:/run/secrets/penumbra:ro
     depends_on:
       - llama
 
