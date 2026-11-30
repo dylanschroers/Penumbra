@@ -16,6 +16,7 @@ import { ModuleSlot, type ModuleView } from "./ModuleSlot";
 import { isMac, useIsFullscreen } from "./platform";
 import { ResizeHandles } from "./ResizeHandles";
 import { ServerStatus } from "./ServerStatus";
+import { Settings } from "./Settings";
 import {
   introduceModules,
   loadSession,
@@ -593,6 +594,7 @@ export function AppShell() {
             );
           })}
 
+          <Settings />
           <ServerStatus />
 
           <div className="shell__body">

@@ -366,7 +366,9 @@ export function HoldingsView({ kind }: { kind: AssetKind }) {
                       onClick={() => setEditing(t.id)}
                     >
                       <span className="fin__sub">{shortDate(t.date)}</span>
-                      <span className={`fin__trade-side fin__trade-side--${t.side}`}>
+                      <span
+                        className={`fin__trade-side fin__trade-side--${t.side}`}
+                      >
                         {t.side === "buy" ? "Buy" : "Sell"}
                       </span>
                       <span>

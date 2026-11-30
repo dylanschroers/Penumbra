@@ -17,7 +17,9 @@ typecheck and web tests, then:
 
 The app checks `releases/latest/download/latest.json` at launch and every 6 h,
 downloads a newer build in the background, and offers a restart
-(`apps/web/src/shell/UpdateNotice.tsx`). Updates install silently on macOS and
+(`apps/web/src/shell/UpdateNotice.tsx`). Settings → About shows the
+running version, the last check and its error if it failed, and a Check for
+updates button (`apps/web/src/shell/Settings.tsx`). Updates install silently on macOS and
 for the AppImage. A .deb install updates through `pkexec dpkg -i`, which asks
 for a password every time, so Linux machines should run the AppImage.
 
