@@ -1,5 +1,5 @@
 import { STORAGE_NAMESPACE } from "@penumbra/shared";
-import { ApiError, api } from "../../api";
+import { ApiError, api, getServerUrl } from "../../api";
 import { positions, type Trade } from "./holdings";
 
 /** What `GET /finances/coinbase` returns. Plane B: Coinbase holds the truth. */
@@ -49,9 +49,11 @@ export async function fetchCoinbase(refresh: boolean): Promise<Fetched> {
   } catch (error) {
     if (error instanceof ApiError && error.status === 404)
       return { kind: "off" };
+    if (error instanceof ApiError)
+      return { kind: "error", message: error.message };
     return {
       kind: "error",
-      message: error instanceof Error ? error.message : String(error),
+      message: `can't reach the server at ${getServerUrl()}`,
     };
   }
 }

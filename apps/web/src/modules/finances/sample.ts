@@ -93,9 +93,6 @@ export function sampleTransactions(today = new Date()): Transaction[] {
   return out;
 }
 
-/** Sample trades step aside once a real account is connected. */
-export const SAMPLE = "sample:";
-
 const daysAgo = (today: Date, n: number) =>
   new Date(today.getTime() - n * 86_400_000).toISOString().slice(0, 10);
 
@@ -119,19 +116,12 @@ const TRADES: [
   ["stock", 90, "NVDA", "sell", 10, 13220, 0, "Brokerage"],
   ["stock", 60, "SCHD", "buy", 40, 2788, 0, "Roth IRA"],
   ["stock", 25, "MSFT", "buy", 4, 43810, 0, "Brokerage"],
-  ["crypto", 330, "BTC", "buy", 0.05, 6_215_000, 1550, "Coinbase"],
-  ["crypto", 300, "ETH", "buy", 1.2, 318_000, 950, "Coinbase"],
-  ["crypto", 240, "SOL", "buy", 15, 14_250, 530, "Kraken"],
-  ["crypto", 200, "BTC", "buy", 0.03, 7_020_000, 1050, "Coinbase"],
-  ["crypto", 140, "ETH", "sell", 0.4, 362_500, 725, "Coinbase"],
-  ["crypto", 95, "SOL", "sell", 5, 18_840, 470, "Kraken"],
-  ["crypto", 40, "BTC", "buy", 0.012, 9_480_000, 570, "Coinbase"],
 ];
 
 export function sampleTrades(today = new Date()): Trade[] {
   return TRADES.map(
     ([kind, back, symbol, side, qty, priceCents, feeCents, account], i) => ({
-      id: `${SAMPLE}t${i}`,
+      id: `t${i}`,
       kind,
       date: daysAgo(today, back),
       symbol,
@@ -152,9 +142,6 @@ export const samplePrices: Record<string, number> = {
   MSFT: 42290,
   NVDA: 14630,
   SCHD: 2851,
-  BTC: 9_125_000,
-  ETH: 341_250,
-  SOL: 16_870,
 };
 
 const BETS: [

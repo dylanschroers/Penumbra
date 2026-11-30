@@ -12,7 +12,9 @@ Last updated: 2026-11-18
 Crypto tab reads your Coinbase account through a new gated server route,
 `GET /finances/coinbase`, with a view-only key named by
 `PENUMBRA_COINBASE_KEY_FILE` ([docs/FINANCES.md](docs/FINANCES.md) →
-Coinbase). Transfers now move quantity with unknown cost instead of being
+Coinbase). The Crypto tab shows only Coinbase data: no sample coins, no hand
+entry, and no numbers at all until a snapshot loads; errors name the server
+address tried. Transfers move quantity with unknown cost instead of being
 trades. Checked end to end against the real account: a local Rust server with
 the key, the web app in headless Chromium, the Crypto tab showing BTC and ETH
 open and 8 closed coins, read-only Coinbase rows, Refresh, and the cached copy

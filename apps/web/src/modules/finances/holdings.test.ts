@@ -168,15 +168,12 @@ describe("bets", () => {
 });
 
 describe("investment and bet samples", () => {
-  it("never sells more than was bought", () => {
-    for (const kind of ["stock", "crypto"] as const) {
-      const list = positions(
-        sampleTrades().filter((t) => t.kind === kind),
-        samplePrices,
-      );
-      expect(list.length).toBeGreaterThan(2);
-      for (const p of list) expect(p.qtyE8).toBeGreaterThanOrEqual(0);
-    }
+  it("never sells more than was bought, and has no crypto", () => {
+    const trades = sampleTrades();
+    expect(trades.some((t) => t.kind === "crypto")).toBe(false);
+    const list = positions(trades, samplePrices);
+    expect(list.length).toBeGreaterThan(2);
+    for (const p of list) expect(p.qtyE8).toBeGreaterThanOrEqual(0);
     expect(sampleBets().length).toBeGreaterThan(10);
   });
 });

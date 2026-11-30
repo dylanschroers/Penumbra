@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from "react";
+import { getServerUrl } from "../../api";
 import { asOfLabel, balanceGaps } from "./coinbase";
 import {
   type AssetKind,
@@ -15,7 +16,6 @@ import {
   type TradeSide,
 } from "./holdings";
 import { centsToInput, formatCents, parseCents } from "./model";
-import { SAMPLE } from "./sample";
 import { distinct, today, useFinancesState } from "./state";
 import {
   Datalist,
@@ -45,24 +45,25 @@ const SIDE_LABEL: Record<TradeSide, string> = {
 function usePortfolio(kind: AssetKind) {
   const { trades, prices, coinbase } = useFinancesState();
   const linked = kind === "crypto" ? coinbase.snapshot : null;
-  const own = trades.items.filter(
-    (t) => t.kind === kind && !(linked && t.id.startsWith(SAMPLE)),
-  );
-  const list = positions(
-    linked ? [...own, ...linked.trades] : own,
-    linked ? { ...prices, ...linked.prices } : prices,
-  );
+  const list =
+    kind === "crypto"
+      ? positions(linked?.trades ?? [], linked?.prices ?? {})
+      : positions(
+          trades.items.filter((t) => t.kind === kind),
+          prices,
+        );
   return { list, summary: summarize(list), linked };
 }
 
 function CoinbaseBar() {
   const { coinbase } = useFinancesState();
   const { snapshot, status } = coinbase;
-  if (status.kind === "off") return null;
   return (
     <p className="fin__linked">
       <span>
         Coinbase
+        {status.kind === "off" &&
+          ` · not set up on the server at ${getServerUrl()}`}
         {snapshot && ` · as of ${asOfLabel(snapshot.asOf)}`}
         {status.kind === "loading" && " · updating…"}
         {status.kind === "error" &&
@@ -81,7 +82,14 @@ function CoinbaseBar() {
 }
 
 export function HoldingsCompact({ kind }: { kind: AssetKind }) {
-  const { list, summary } = usePortfolio(kind);
+  const { list, summary, linked } = usePortfolio(kind);
+  if (kind === "crypto" && !linked)
+    return (
+      <>
+        <p className="fin__month-name">{TITLE[kind]}</p>
+        <p className="fin__sub">Coinbase isn't loaded.</p>
+      </>
+    );
   return (
     <>
       <p className="fin__month-name">{TITLE[kind]}</p>
@@ -474,23 +482,8 @@ export function HoldingsView({ kind }: { kind: AssetKind }) {
     );
   }
 
-  return (
+  const body = (
     <>
-      <header className="fin__head">
-        <h3 className="fin__month-name">{TITLE[kind]}</h3>
-        {!adding && (
-          <button
-            type="button"
-            className="fin__link"
-            onClick={() => setAdding(true)}
-          >
-            + Trade
-          </button>
-        )}
-      </header>
-
-      {kind === "crypto" && <CoinbaseBar />}
-
       <Stats
         items={[
           { label: "Value", value: formatCents(summary.valueCents) },
@@ -524,7 +517,9 @@ export function HoldingsView({ kind }: { kind: AssetKind }) {
 
       <section className="fin__list" aria-label="Positions">
         {open.length === 0 && closed.length === 0 && (
-          <p className="fin__empty">No trades yet.</p>
+          <p className="fin__empty">
+            {kind === "crypto" ? "No Coinbase history." : "No trades yet."}
+          </p>
         )}
         {open.length > 0 && (
           <div className="fin__day">
@@ -548,9 +543,36 @@ export function HoldingsView({ kind }: { kind: AssetKind }) {
       )}
       <p className="fin__sample">
         {linked
-          ? "Coinbase positions and prices come from your account and can't be edited here. Anything else is entered by hand."
+          ? "Everything here comes from your Coinbase account and can't be edited here."
           : "Prices are entered by hand: open a position to update its price."}
       </p>
+    </>
+  );
+
+  return (
+    <>
+      <header className="fin__head">
+        <h3 className="fin__month-name">{TITLE[kind]}</h3>
+        {kind === "stock" && !adding && (
+          <button
+            type="button"
+            className="fin__link"
+            onClick={() => setAdding(true)}
+          >
+            + Trade
+          </button>
+        )}
+      </header>
+
+      {kind === "crypto" && <CoinbaseBar />}
+
+      {kind === "crypto" && !linked ? (
+        <p className="fin__empty">
+          Nothing to show until Penumbra loads your Coinbase account.
+        </p>
+      ) : (
+        body
+      )}
     </>
   );
 }

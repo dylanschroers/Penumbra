@@ -82,12 +82,12 @@ Coinbase holds the truth, so nothing about it syncs between devices.
   realizes nothing. Unknown-cost units are left out of cost basis, unrealized
   gain and their share of realized gain, and a position shows how many it
   holds.
-- **In the tab.** Coinbase trades sit beside hand-entered ones, marked
-  Coinbase, and can't be edited. Coinbase prices replace hand prices. Sample
-  crypto trades are hidden once Coinbase answers. If Coinbase's balance and
-  its history disagree, the position says by how much. The browser keeps the
-  last snapshot and shows it, with its time, when the server can't be
-  reached.
+- **In the tab.** The Crypto tab shows only Coinbase: no sample data and no
+  hand entry, and nothing can be edited. Until a snapshot arrives it shows no
+  numbers, only why: the server it can't reach, or that the server has no
+  Coinbase key. If Coinbase's balance and its history disagree, the position
+  says by how much. The browser keeps the last snapshot and shows it, with its
+  time, when the server can't be reached.
 
 Checked against the real account on 2026-11-29 (v2 history from 2021, BTC and
 ETH held): balances match the history exactly for every coin.
