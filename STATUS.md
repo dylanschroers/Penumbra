@@ -94,6 +94,22 @@ against the Rust server; the supervised mode on macOS with a real binary.
 
 ## main
 
+Merged on 2026-11-29, not pushed:
+
+- Finances module on in-memory sample data, not saved or synced yet: a
+  Spending tab (month view, in/out/net, transactions by day, spend per
+  category, add and edit in place), Stocks and Crypto tabs (trades,
+  average-cost positions, hand-entered prices, realized and unrealized gain),
+  and a Bets tab (record, profit, ROI, win rate, open stake).
+- The Assistant is a regular module with a dock card and a desk window; the
+  fixed chat column is gone. Not verified in the desktop app, including the
+  macOS title bar's drag strip.
+- The file sidebar hides outside the desktop app.
+
+Checked in headless Chromium: every Finances tab (add, edit, delete, price
+update) at full and half width, the dock card, and the Assistant's first run,
+minimize and restore.
+
 Merged and pushed on 2026-11-12:
 
 - Paint: rotate the canvas or selection 90°.
@@ -125,8 +141,8 @@ The Model Lab is in main and works, but is parked: no new features.
 
 ## Next
 
-Pick finances or server management, write a one-page plan split into small
-slices, then build one slice per session.
+Finances is picked: the plan is [docs/FINANCES.md](docs/FINANCES.md). One
+slice per session, starting with slice 1 (sync more than one table).
 
 ## Known gaps
 

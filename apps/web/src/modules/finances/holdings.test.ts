@@ -1,0 +1,149 @@
+import { describe, expect, it } from "vitest";
+import {
+  type Bet,
+  betProfitCents,
+  impliedProbability,
+  parseOdds,
+  summarizeBets,
+  winProfitCents,
+} from "./bets";
+import {
+  formatQty,
+  parseQty,
+  positions,
+  QTY,
+  summarize,
+  type Trade,
+} from "./holdings";
+import { sampleBets, samplePrices, sampleTrades } from "./sample";
+
+const trade = (
+  date: string,
+  side: Trade["side"],
+  qty: number,
+  priceCents: number,
+  feeCents = 0,
+): Trade => ({
+  id: `${date}${side}${qty}`,
+  kind: "stock",
+  date,
+  symbol: "ABC",
+  side,
+  qtyE8: qty * QTY,
+  priceCents,
+  feeCents,
+  account: "",
+  notes: null,
+});
+
+const bet = (status: Bet["status"], odds: number, stakeCents = 10000): Bet => ({
+  id: `${status}${odds}`,
+  date: "2026-11-01",
+  sport: "",
+  event: "",
+  pick: "",
+  market: "",
+  book: "",
+  odds,
+  stakeCents,
+  status,
+  notes: null,
+});
+
+describe("holdings", () => {
+  it("uses average cost and realizes gains on a sale", () => {
+    const [p] = positions(
+      [
+        trade("2026-01-01", "buy", 10, 10000, 100),
+        trade("2026-02-01", "buy", 10, 20000, 100),
+        trade("2026-03-01", "sell", 5, 30000, 100),
+      ],
+      { ABC: 25000 },
+    );
+    expect(p?.qtyE8).toBe(15 * QTY);
+    expect(p?.avgCents).toBe(15010);
+    expect(p?.costCents).toBe(225150);
+    expect(p?.realizedCents).toBe(150000 - 100 - 75050);
+    expect(p?.valueCents).toBe(375000);
+    expect(p?.unrealizedCents).toBe(375000 - 225150);
+  });
+
+  it("orders trades by date even when entered out of order", () => {
+    const [p] = positions(
+      [
+        trade("2026-03-01", "sell", 10, 20000),
+        trade("2026-01-01", "buy", 10, 10000),
+      ],
+      {},
+    );
+    expect(p?.qtyE8).toBe(0);
+    expect(p?.realizedCents).toBe(100000);
+  });
+
+  it("counts cost for unpriced positions in the summary", () => {
+    const s = summarize(positions([trade("2026-01-01", "buy", 2, 5000)], {}));
+    expect(s).toMatchObject({ valueCents: 10000, unpriced: 1 });
+  });
+
+  it("parses and formats fractional quantities", () => {
+    expect(parseQty("0.5")).toBe(QTY / 2);
+    expect(parseQty("0.00000001")).toBe(1);
+    expect(parseQty("1.123456789")).toBeNull();
+    expect(parseQty("0")).toBeNull();
+    expect(formatQty(150_000_000)).toBe("1.5");
+    expect(formatQty(12 * QTY)).toBe("12");
+  });
+});
+
+describe("bets", () => {
+  it("pays American odds", () => {
+    expect(winProfitCents(-110, 11000)).toBe(10000);
+    expect(winProfitCents(150, 10000)).toBe(15000);
+    expect(betProfitCents(bet("lost", -110))).toBe(-10000);
+    expect(betProfitCents(bet("push", -110))).toBe(0);
+    expect(impliedProbability(100)).toBe(0.5);
+  });
+
+  it("summarizes record, ROI and exposure", () => {
+    const s = summarizeBets([
+      bet("won", 150),
+      bet("lost", -110),
+      bet("push", -110),
+      bet("pending", 200, 5000),
+    ]);
+    expect(s).toMatchObject({
+      won: 1,
+      lost: 1,
+      push: 1,
+      pending: 1,
+      profitCents: 5000,
+      settledStakeCents: 20000,
+      pendingStakeCents: 5000,
+      roi: 0.25,
+      winRate: 0.5,
+      avgOdds: 120,
+    });
+  });
+
+  it("parses odds", () => {
+    expect(parseOdds("-110")).toBe(-110);
+    expect(parseOdds("+150")).toBe(150);
+    expect(parseOdds("150")).toBe(150);
+    expect(parseOdds("99")).toBeNull();
+    expect(parseOdds("1.91")).toBeNull();
+  });
+});
+
+describe("investment and bet samples", () => {
+  it("never sells more than was bought", () => {
+    for (const kind of ["stock", "crypto"] as const) {
+      const list = positions(
+        sampleTrades().filter((t) => t.kind === kind),
+        samplePrices,
+      );
+      expect(list.length).toBeGreaterThan(2);
+      for (const p of list) expect(p.qtyE8).toBeGreaterThanOrEqual(0);
+    }
+    expect(sampleBets().length).toBeGreaterThan(10);
+  });
+});

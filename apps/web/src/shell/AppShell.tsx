@@ -6,7 +6,6 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { isFsAvailable } from "../fs/fsClient";
-import { AgentModule } from "../modules/agent/AgentModule";
 import { getModule, MODULES } from "../workspace/registry";
 import { isSplitView } from "../workspace/types";
 import { FileSidebar } from "./FileSidebar";
@@ -18,7 +17,9 @@ import { isMac, useIsFullscreen } from "./platform";
 import { ResizeHandles } from "./ResizeHandles";
 import { ServerStatus } from "./ServerStatus";
 import {
+  introduceModules,
   loadSession,
+  markIntroduced,
   type SnapZone,
   saveSession,
   type WindowPlacement,
@@ -39,17 +40,16 @@ import "./shell.css";
 //           to enter.
 //   app   → the same logo element eases up to settle in the top-middle (a CSS
 //           transition on its fixed position + scale — see .shell-logo), the
-//           intro text fades out, and the assistant/dock mount in: the chat card
-//           rises open from the vertical center.
+//           intro text fades out, and the dock and desk mount in.
 // The logo and intro are always mounted so the browser can transition the logo
 // between the two states; the app content mounts only once launched (mounting
-// the assistant early would start its status poll before the user enters).
+// modules early would start their polls before the user enters).
 //
 // The workspace centre is the *desk*: modules open there as windows that can be
 // dragged by their bar, snapped to the left/right half or maximized (Windows
 // style, with gaps), or left floating. Dragging a card out of the bottom dock
-// drops it onto the desk at the pointer's zone. The chat is the right column
-// and collapses to a slim tab on the screen edge.
+// drops it onto the desk at the pointer's zone. The assistant is a module like
+// the rest.
 //
 // The settled logo is the home button. Its two gestures:
 //   click → toggle the workspace like a window min/max button: if anything is
@@ -68,13 +68,8 @@ const HOLD_MS = 500;
 // win-close animation in shell.css).
 const CLOSE_MS = 200;
 
-// Modules the dock can offer. The assistant is the shell's spine, so it isn't a
-// dock card. A first-run dock is empty and the user adds modules from this set
-// via the dock's "+" card; after that it reopens with whatever was last open
-// (see loadSession).
-const ADDABLE_MODULE_IDS = MODULES.map((m) => m.id).filter(
-  (id) => id !== "agent",
-);
+const ADDABLE_MODULE_IDS = MODULES.map((m) => m.id);
+const INTRODUCED = ["agent"];
 
 // Caption for the dock-drag drop preview.
 const ZONE_LABEL: Record<SnapZone, string> = {
@@ -91,7 +86,9 @@ const ZONE_LABEL: Record<SnapZone, string> = {
 export function AppShell() {
   // Read once, lazily: both fields come out of the same record, and the loader
   // parses and validates.
-  const [restored] = useState(() => loadSession(ADDABLE_MODULE_IDS));
+  const [restored] = useState(() =>
+    introduceModules(loadSession(ADDABLE_MODULE_IDS), INTRODUCED),
+  );
 
   const [launched, setLaunched] = useState(false);
   // Modules currently open in the dock, restored from the last session.
@@ -108,13 +105,9 @@ export function AppShell() {
   // File rail collapsed state, owned here so the logo's minimize can close it.
   // Starts collapsed to a thin rail (its old internal default).
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
-  // Chat panel collapsed to a slim tab on the right edge, leaving the whole
-  // desk to the windows. Independent of the logo's minimize.
-  const [chatCollapsed, setChatCollapsed] = useState(false);
   const macDesktop = isFsAvailable && isMac;
   const fullscreen = useIsFullscreen(macDesktop);
-  // Workspace minimized: the panels collapse to their most compact form (rail
-  // closed, windows dropped to the dock, chat shrunk to just its input bar) but
+  // Workspace minimized: the rail closes and windows drop to the dock, but
   // everything stays mounted. The pre-minimize layout is snapshotted so a
   // restore brings back exactly what was last open.
   const [minimized, setMinimized] = useState(false);
@@ -157,13 +150,15 @@ export function AppShell() {
   // write — one per move event, each preceded by a full JSON.stringify. Only
   // where the window lands is worth storing, and `barDragging` is a dependency
   // so clearing it on release triggers exactly that one write.
+  useEffect(() => markIntroduced(INTRODUCED), []);
+
   useEffect(() => {
     if (barDragging) return;
     saveSession({ open: openModuleIds, windows });
   }, [openModuleIds, windows, barDragging]);
 
   // Free windows are positioned in desk pixels, so a desk that shrinks (the
-  // chat opening, the app window resizing) can strand them past the edge where
+  // rail opening, the app window resizing) can strand them past the edge where
   // the desk clips them. Pull them back inside whenever the desk resizes.
   //
   // biome-ignore lint/correctness/useExhaustiveDependencies: `launched` isn't read in the body, but the desk only mounts after launch — the effect must re-run then to find the node and attach the observer.
@@ -455,20 +450,11 @@ export function AppShell() {
 
   const minimized_ = launched && minimized;
   const dragged = draggingModule ? getModule(draggingModule) : null;
-  // The desk is "in use" while windows are up (or fading out), and also while a
-  // dock card is being dragged toward it, so the drop target has real width.
-  const deskActive =
-    launched &&
-    (windows.length > 0 || closing.length > 0 || draggingModule !== null);
   // What the dock shows as away: windowed now, or still fading closed.
   const activeIds = [...windows, ...closing].map((w) => w.id);
 
-  // Mirror the file rail's width with a spacer (see .shell__rail-spacer) so the
-  // chat stays centred on the viewport whether the rail is expanded or collapsed.
   // The rail is wide when it shows content: expanded on desktop, or the
-  // desktop-only notice on the web build. The mirror only applies when the chat
-  // is the only thing centre-stage; once the desk is active (shell--focused) the
-  // spacer collapses so the desk gets the full width instead of being squeezed.
+  // desktop-only notice on the web build.
   const railWide = !isFsAvailable || !sidebarCollapsed;
 
   function renderWindow(w: WindowPlacement, z: number, isClosing: boolean) {
@@ -524,8 +510,6 @@ export function AppShell() {
       className={`shell ${launched ? "shell--app" : "shell--intro"}${
         minimized_ ? " shell--min" : ""
       }${railWide ? " shell--rail-wide" : ""}${
-        deskActive ? " shell--focused" : ""
-      }${launched && chatCollapsed ? " shell--chat-min" : ""}${
         isFsAvailable ? " shell--desktop" : ""
       }${macDesktop ? " shell--mac" : ""}${
         fullscreen ? " shell--fullscreen" : ""
@@ -617,11 +601,7 @@ export function AppShell() {
               onCollapsedChange={setSidebarCollapsed}
             />
 
-            <div
-              className={`shell__stage${deskActive ? " shell__stage--focused" : ""}`}
-            >
-              {/* Both columns always render so grid-template-columns can animate
-                  the swap; the desk column collapses to 0fr when idle. */}
+            <div className="shell__stage">
               <section className="shell__desk" ref={deskRef}>
                 {windows.map((w, i) => renderWindow(w, 10 + i, false))}
                 {closing.map((w) => renderWindow(w, 9, true))}
@@ -669,49 +649,8 @@ export function AppShell() {
                   </div>
                 )}
               </section>
-
-              <section className="shell__assistant">
-                <div className="assistant-card">
-                  <AgentModule />
-                </div>
-              </section>
             </div>
-
-            {/* Balances the file rail so the stage — and the centred chat —
-                stays centred on the viewport regardless of the rail's width. */}
-            <div className="shell__rail-spacer" aria-hidden="true" />
           </div>
-
-          {/* Chat toggle, part of the fixed top-right cluster beside the
-              server-status dot. Lives outside the collapsing column so it
-              survives every workspace state (minimized included). */}
-          <button
-            type="button"
-            className={`shell__chat-toggle${
-              chatCollapsed ? "" : " shell__chat-toggle--open"
-            }`}
-            onClick={() => setChatCollapsed((c) => !c)}
-            aria-pressed={!chatCollapsed}
-            aria-label={
-              chatCollapsed ? "Open chat panel" : "Collapse chat panel"
-            }
-            title={chatCollapsed ? "Open chat" : "Collapse chat"}
-          >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 16 16"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M2 3.5A1.5 1.5 0 0 1 3.5 2h9A1.5 1.5 0 0 1 14 3.5v6a1.5 1.5 0 0 1-1.5 1.5H8l-3.5 3v-3h-1A1.5 1.5 0 0 1 2 9.5v-6Z"
-                stroke="currentColor"
-                strokeWidth="1.3"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
 
           <ModuleDock
             openIds={openModuleIds}
