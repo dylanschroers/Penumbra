@@ -63,10 +63,14 @@ function useCoinbase() {
       setSnapshot(result.snapshot);
       writeCache(result.snapshot);
       setStatus({ kind: "ready" });
-    } else if (result.kind === "off") {
+    } else if (result.kind === "off" || result.kind === "denied") {
       setSnapshot(null);
       writeCache(null);
-      setStatus({ kind: "off" });
+      setStatus(
+        result.kind === "off"
+          ? { kind: "off" }
+          : { kind: "error", message: result.message },
+      );
     } else setStatus(result);
   }, []);
   useEffect(() => {

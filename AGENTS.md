@@ -85,8 +85,13 @@ Tests you wrote for your own change don't count as proof on their own.
 - **Eval pinning.** `AGENT_POLICY`, `AGENT_SYSTEM`, and `evalCases` are pinned
   to recorded benchmark suites. Changing them means bumping the suite id
   (docs/EVAL.md).
-- **Auth.** `/agent/*`, `/lab/*`, `/compute/*` stay behind `requireAuth`. Don't
-  add ungated actuator routes.
+- **Auth.** `/agent/*`, `/lab/*`, `/compute/*`, `/finances/*` stay behind
+  `requireAuth`. Don't add ungated actuator routes.
+- **Finance keys** live only on the server, in a file the server refuses if
+  other users can read it. Never in env values, the database, sync, logs, a
+  client, or the repo. No key that can withdraw or transfer, ever. No key that
+  can trade until every item under "Before any key can trade" in
+  docs/FINANCES.md is built. The assistant never gets a tool that trades.
 
 ## Style
 

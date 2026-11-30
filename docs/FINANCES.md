@@ -92,6 +92,63 @@ Coinbase holds the truth, so nothing about it syncs between devices.
 Checked against the real account on 2026-11-29 (v2 history from 2021, BTC and
 ETH held): balances match the history exactly for every coin.
 
+### Security
+
+What holds today, checked on 2026-11-30:
+
+- **The key.** Read from a file the server refuses if group or others can
+  read it (like ssh); its text is wiped from memory after parsing. Only the
+  path is in the environment, so `docker inspect` shows no key. On the Mac it
+  is in `~/.penumbra/coinbase/` (mode 700), outside the synced folder.
+- **What it can do.** View only: the server checks with Coinbase before its
+  first read and refuses a key that can trade or transfer.
+- **On the wire to Coinbase.** TLS. Each request carries an ES256 token bound
+  to that method and path, valid two minutes, so a captured token can't be
+  replayed elsewhere or later.
+- **Who can read it from Penumbra.** Only callers that pass the gate: a valid
+  device token, or the agent secret. Production sets the secret, so loopback
+  gets no free pass there, and trusts no forwarding headers. Device tokens are
+  stored hashed and can be revoked.
+- **In the browser.** The last snapshot is cached in localStorage for offline
+  reading, tied to the server it came from, and wiped when that server
+  refuses the device's token.
+
+Known gaps, most important first:
+
+1. **Production listens on the home LAN over plain HTTP.** Port 3000 is bound
+   to every interface on serverbox, including `192.168.1.129`, so device
+   tokens and finance data can cross the LAN unencrypted. ZeroTier traffic is
+   encrypted. Fix: `PENUMBRA_BIND=10.144.68.30` (ZeroTier only), or TLS.
+2. **Serverbox's `agent` account is in the `docker` group**, which is root
+   there, so it can read the key. Accepted for a view key; for a trade key, it
+   argues for the Coinbase IP allowlist and a small dedicated portfolio.
+3. **No Content Security Policy** in the web app or desktop app. Injected
+   script could read the device token and the cached snapshot. Nothing renders
+   outside content as HTML today.
+4. **The key has no IP allowlist on Coinbase yet.** Once the server holds it,
+   restrict the key to serverbox's public address so a copy is useless
+   elsewhere.
+
+### Before any key can trade
+
+A trading key gets its own file and permission check, separate from the view
+key, and nothing places an order until all of these exist:
+
+- **Coinbase side.** A trade-only key (never transfer), IP-allowlisted to
+  serverbox, scoped to a separate portfolio that holds only what the bot may
+  risk.
+- **Transport.** Gap 1 above is closed.
+- **Limits the server enforces**, set in server config, not by any client:
+  allowed products, largest single order, most spent per day, most open
+  orders, and a daily loss that stops trading.
+- **A kill switch** that stops all trading at once, and a dry-run mode that is
+  the default.
+- **An audit log.** Every order intent, decision, and Coinbase reply in an
+  append-only table, with a client order id so a retry can't double-order.
+- **Who can change the rules.** Not an ordinary device token: changing limits
+  or strategy needs a separate credential, and the assistant has no trading
+  tool at all, so a prompt injection can't place or loosen an order.
+
 ### Planned for Coinbase
 
 - Check one buy against its Coinbase receipt to see whether the USD value

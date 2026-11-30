@@ -21,6 +21,12 @@ open and 8 closed coins, read-only Coinbase rows, Refresh, and the cached copy
 shown when the server is stopped. Server tests cover signing, mapping, the
 view-only refusal and the cache against a fake Coinbase.
 
+Security pass (docs/FINANCES.md → Security): the server refuses a key file
+others can read, the browser cache is tied to its server and wiped when a
+token is refused, and the rules for any future trading key are written down
+(also in AGENTS.md). Open: production listens on the LAN over plain HTTP; no
+Content Security Policy; no Coinbase IP allowlist yet.
+
 Not done: not deployed to serverbox (the key isn't there and the prod
 container wasn't touched), and fees in Coinbase buys are unverified.
 

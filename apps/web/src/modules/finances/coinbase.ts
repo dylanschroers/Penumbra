@@ -19,10 +19,14 @@ export type CoinbaseStatus =
 
 const CACHE_KEY = `${STORAGE_NAMESPACE}.finances.coinbase.v1`;
 
+/** The last snapshot, only if it came from the server in use now. */
 export function readCache(): CoinbaseSnapshot | null {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
-    return raw ? (JSON.parse(raw) as CoinbaseSnapshot) : null;
+    const cached = raw
+      ? (JSON.parse(raw) as { server?: string; snapshot?: CoinbaseSnapshot })
+      : null;
+    return cached?.server === getServerUrl() ? (cached.snapshot ?? null) : null;
   } catch {
     return null;
   }
@@ -30,7 +34,11 @@ export function readCache(): CoinbaseSnapshot | null {
 
 export function writeCache(snapshot: CoinbaseSnapshot | null): void {
   try {
-    if (snapshot) localStorage.setItem(CACHE_KEY, JSON.stringify(snapshot));
+    if (snapshot)
+      localStorage.setItem(
+        CACHE_KEY,
+        JSON.stringify({ server: getServerUrl(), snapshot }),
+      );
     else localStorage.removeItem(CACHE_KEY);
   } catch {}
 }
@@ -38,6 +46,7 @@ export function writeCache(snapshot: CoinbaseSnapshot | null): void {
 export type Fetched =
   | { kind: "ready"; snapshot: CoinbaseSnapshot }
   | { kind: "off" }
+  | { kind: "denied"; message: string }
   | { kind: "error"; message: string };
 
 export async function fetchCoinbase(refresh: boolean): Promise<Fetched> {
@@ -49,6 +58,11 @@ export async function fetchCoinbase(refresh: boolean): Promise<Fetched> {
   } catch (error) {
     if (error instanceof ApiError && error.status === 404)
       return { kind: "off" };
+    if (
+      error instanceof ApiError &&
+      (error.status === 401 || error.status === 403)
+    )
+      return { kind: "denied", message: error.message };
     if (error instanceof ApiError)
       return { kind: "error", message: error.message };
     return {

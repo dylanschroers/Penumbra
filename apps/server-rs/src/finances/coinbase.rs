@@ -15,6 +15,7 @@ use futures_util::{StreamExt as _, stream};
 use p256::{
     SecretKey,
     ecdsa::{Signature, SigningKey, signature::Signer as _},
+    elliptic_curve::zeroize::Zeroizing,
 };
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -61,6 +62,29 @@ impl fmt::Debug for Coinbase {
     }
 }
 
+/// Like ssh with a private key: a key other users can read is refused.
+#[cfg(unix)]
+fn refuse_shared(path: &Path) -> Result<(), CoinbaseError> {
+    use std::os::unix::fs::PermissionsExt as _;
+    let mode = std::fs::metadata(path)
+        .map_err(|error| CoinbaseError::KeyFile(format!("{}: {error}", path.display())))?
+        .permissions()
+        .mode();
+    if mode & 0o077 != 0 {
+        return Err(CoinbaseError::KeyFile(format!(
+            "{} can be read by other users (mode {:o}); chmod 600 it",
+            path.display(),
+            mode & 0o777
+        )));
+    }
+    Ok(())
+}
+
+#[cfg(not(unix))]
+fn refuse_shared(_: &Path) -> Result<(), CoinbaseError> {
+    Ok(())
+}
+
 #[derive(serde::Deserialize)]
 struct KeyFile {
     name: String,
@@ -84,9 +108,12 @@ impl Coinbase {
     /// The JSON file Coinbase hands out: `{ "name", "privateKey" }`, with an
     /// ECDSA key in SEC1 PEM.
     pub fn from_file(path: &Path, http: reqwest::Client) -> Result<Self, CoinbaseError> {
-        let text = std::fs::read_to_string(path)
-            .map_err(|error| CoinbaseError::KeyFile(format!("{}: {error}", path.display())))?;
-        let file: KeyFile = serde_json::from_str(&text)
+        refuse_shared(path)?;
+        let text = Zeroizing::new(
+            std::fs::read_to_string(path)
+                .map_err(|error| CoinbaseError::KeyFile(format!("{}: {error}", path.display())))?,
+        );
+        let file: KeyFile = serde_json::from_str(text.as_str())
             .map_err(|_| CoinbaseError::KeyFile("expected JSON with name and privateKey".into()))?;
         let secret = SecretKey::from_sec1_pem(&file.private_key).map_err(|_| {
             CoinbaseError::KeyFile("privateKey is not an ECDSA (EC PRIVATE KEY) key".into())
@@ -482,6 +509,28 @@ mod tests {
             BASE_URL.into(),
             crate::state::http_client(),
         )
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn refuses_a_key_file_others_can_read() {
+        use std::os::unix::fs::PermissionsExt as _;
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("key.json");
+        let pem = SecretKey::from_slice(&[7; 32])
+            .unwrap()
+            .to_sec1_pem(p256::pkcs8::LineEnding::LF)
+            .unwrap();
+        std::fs::write(
+            &path,
+            json!({ "name": "organizations/o/apiKeys/k", "privateKey": pem.as_str() }).to_string(),
+        )
+        .unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
+        let error = Coinbase::from_file(&path, crate::state::http_client()).unwrap_err();
+        assert!(error.to_string().contains("chmod 600"), "{error}");
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).unwrap();
+        assert!(Coinbase::from_file(&path, crate::state::http_client()).is_ok());
     }
 
     #[test]
