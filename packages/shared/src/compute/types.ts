@@ -17,17 +17,6 @@ export const targetState = z.enum([
   "stopped",
 ]);
 
-export const availableModel = z.object({
-  id: z.string(),
-  label: z.string(),
-  format: z.string(),
-  sizeBytes: z.number(),
-  requiresVariant: z.boolean(),
-  loaded: z.boolean(),
-});
-
-export type AvailableModel = z.infer<typeof availableModel>;
-
 export const computeTarget = z.object({
   id: targetId,
   label: z.string(),

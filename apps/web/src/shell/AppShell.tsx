@@ -194,8 +194,8 @@ export function AppShell() {
   //            into it, so the module keeps its state on the trip.
   //
   // Either way a module mounts once. Rendering <Component /> in both places
-  // instead would mount two independent copies — two Model Labs polling /lab/*
-  // on their own timers, each holding half of the user's form.
+  // instead would mount two independent copies, each polling on its own timer
+  // and holding half of the user's state.
   const hosts = useRef(new Map<string, HTMLDivElement>());
 
   function moduleHost(id: string, view: ModuleView): HTMLDivElement {

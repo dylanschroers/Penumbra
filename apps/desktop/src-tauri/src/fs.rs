@@ -1,22 +1,12 @@
-// Native filesystem access for the desktop file-manager sidebar. The webview
-// calls fs_list over IPC (apps/web/src/fs/fsClient.ts); the reply is a plain
-// JSON value, the same hand-built shape db.rs uses for rows, so no serde derive
-// is needed. Read-only by design: this lists a directory, it never mutates disk.
+// Filesystem access for the desktop file sidebar (apps/web/src/fs/fsClient.ts).
 
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 use tauri::Manager;
 
-/// Render a path for the webview, stripping Windows' extended-length prefix.
-///
-/// `canonicalize` on Windows returns a verbatim path — `\\?\F:\dir\file`, or
-/// `\\?\UNC\server\share` for a network path. That prefix is an OS escape hatch
-/// for the 260-char limit, not a form other tools accept: it leaks into the UI,
-/// and anything that hands the path to another process gets it rejected (the
-/// Studio host refuses `\\?\...` as a dataset path). Every path we return
-/// crosses to JS, so normalize here rather than at each call site. No-op off
-/// Windows, where canonicalize adds no prefix.
+/// Strips Windows' `\\?\` extended-length prefix that `canonicalize` adds,
+/// which other tools reject. No-op elsewhere.
 pub(crate) fn display_path(p: &Path) -> String {
     let s = p.to_string_lossy().into_owned();
     #[cfg(windows)]
@@ -118,80 +108,6 @@ pub fn fs_move(from: String, to_dir: String) -> Result<Value, String> {
 
     std::fs::rename(&from, &dest).map_err(|e| e.to_string())?;
     Ok(json!({ "path": display_path(&dest) }))
-}
-
-/// Read at most `max_bytes` from the start of a file, for previewing a dataset
-/// without slurping a multi-gigabyte file into the webview. Returns
-/// `{ content, truncated }`: the decoded head (UTF-8, lossy so a byte cut mid
-/// multi-byte char can't error), and whether the file is larger than what was
-/// read — the caller uses `truncated: false` to know a record count is exact.
-///
-/// Read-only, like `fs_list`. A directory or unreadable path is a clear error
-/// rather than a panic.
-#[tauri::command]
-pub fn fs_read_head(path: String, max_bytes: usize) -> Result<Value, String> {
-    use std::io::Read;
-
-    let file_path = PathBuf::from(&path)
-        .canonicalize()
-        .map_err(|e| e.to_string())?;
-    let meta = std::fs::metadata(&file_path).map_err(|e| e.to_string())?;
-    if meta.is_dir() {
-        return Err("path is a directory".into());
-    }
-
-    let mut file = std::fs::File::open(&file_path).map_err(|e| e.to_string())?;
-    // Read one byte past the cap so a file that exactly fills the buffer still
-    // reports truncated=false only when it truly ends there.
-    let mut buf = vec![0u8; max_bytes];
-    let mut read = 0usize;
-    while read < max_bytes {
-        let n = file.read(&mut buf[read..]).map_err(|e| e.to_string())?;
-        if n == 0 {
-            break; // EOF
-        }
-        read += n;
-    }
-    buf.truncate(read);
-
-    Ok(json!({
-        "content": String::from_utf8_lossy(&buf),
-        "truncated": (read as u64) < meta.len(),
-    }))
-}
-
-/// Read `length` bytes from `offset` in a file, returned as raw bytes (an
-/// ArrayBuffer on the JS side — no base64 bloat). The uploader pulls a large
-/// file across in chunks this way, so a multi-gigabyte model never has to sit in
-/// the webview whole. A short (or empty) result means end of file.
-///
-/// Read-only, like the rest of this module.
-#[tauri::command]
-pub fn fs_read_chunk(
-    path: String,
-    offset: u64,
-    length: usize,
-) -> Result<tauri::ipc::Response, String> {
-    use std::io::{Read, Seek, SeekFrom};
-
-    let file_path = PathBuf::from(&path)
-        .canonicalize()
-        .map_err(|e| e.to_string())?;
-    let mut file = std::fs::File::open(&file_path).map_err(|e| e.to_string())?;
-    file.seek(SeekFrom::Start(offset))
-        .map_err(|e| e.to_string())?;
-
-    let mut buf = vec![0u8; length];
-    let mut read = 0usize;
-    while read < length {
-        let n = file.read(&mut buf[read..]).map_err(|e| e.to_string())?;
-        if n == 0 {
-            break; // EOF
-        }
-        read += n;
-    }
-    buf.truncate(read);
-    Ok(tauri::ipc::Response::new(buf))
 }
 
 #[cfg(all(test, windows))]

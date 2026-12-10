@@ -16,9 +16,7 @@ import {
 import { FailoverServers } from "./FailoverServers";
 import { RecentServers } from "./RecentServers";
 
-// The dot shows whether the last sync round reached the server. Sync is
-// ungated, so green means the address is right, not that the bearer works for
-// /agent/*, /lab/*, /compute/*; that's why the token field sits here too.
+// The dot shows whether the last sync round reached the server.
 
 const STATUS_LABEL: Record<SyncStatus, string> = {
   pending: "Connecting…",
@@ -133,7 +131,6 @@ export function ServerStatus() {
               Connect
             </button>
           </form>
-          {/* A remote server with no PENUMBRA_AGENT_TOKEN serves loopback only, so sync goes green while the Lab and chat are refused. A server with a shared secret requires it from its own machine too. */}
           <p className="server-status__hint">
             {devices.context?.requiresToken
               ? "This server is set up with a shared secret, so every client needs a token, this one included. Use that server's PENUMBRA_AGENT_TOKEN, or a device token issued from it."

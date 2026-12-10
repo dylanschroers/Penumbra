@@ -371,10 +371,6 @@
   font-size: 0.75rem;
 }
 
-.fin__out {
-  color: var(--danger);
-}
-
 .fin__tx--two {
   align-items: center;
 }

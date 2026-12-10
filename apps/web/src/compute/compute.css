@@ -1,4 +1,4 @@
-/* Shared by the chat and Lab pills; scoped to .ct. */
+/* The chat's models panel; scoped to .ct. */
 
 .ct {
   display: flex;
@@ -93,22 +93,6 @@
   color: var(--muted);
 }
 
-.ct__models-row {
-  display: flex;
-  gap: 0.35rem;
-}
-
-.ct__models-row input {
-  flex: 1;
-  min-width: 0;
-}
-
-.ct__models-note {
-  margin: 0;
-  font-size: 0.72rem;
-  color: var(--muted);
-}
-
 .ct__form {
   display: flex;
   flex-direction: column;
@@ -143,22 +127,6 @@
   font-size: 0.72rem;
   font-weight: 600;
   color: var(--muted);
-}
-
-.ct__role {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.76rem;
-}
-
-.ct__role-name {
-  min-width: 6rem;
-}
-
-.ct__fallback {
-  font-size: 0.7rem;
-  color: #b45309;
 }
 
 .ct__dot--not_openai {

@@ -8,7 +8,7 @@ import type { Runtime } from "./useRuntime";
 import "./compute.css";
 
 // The chat pill's panel on the Rust server: endpoints, their models, and which
-// one chat uses. Keys are write-only, as in the Studio panel.
+// one chat uses. Keys are write-only.
 
 const REACH_LABEL: Record<RuntimeEndpoint["state"], string> = {
   ready: "ready",

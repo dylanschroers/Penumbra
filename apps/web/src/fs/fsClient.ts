@@ -44,25 +44,3 @@ export async function moveEntry(from: string, toDir: string): Promise<string> {
   const { path } = await invoke<{ path: string }>("fs_move", { from, toDir });
   return path;
 }
-
-export interface FileHead {
-  content: string;
-  truncated: boolean;
-}
-
-/** `truncated` is false only when the whole file fit. */
-export function readHead(path: string, maxBytes: number): Promise<FileHead> {
-  return invoke<FileHead>("fs_read_head", { path, maxBytes });
-}
-
-/**
- * A short or empty result means end of file. Lets uploads stream without
- * holding the file in memory.
- */
-export function readChunk(
-  path: string,
-  offset: number,
-  length: number,
-): Promise<ArrayBuffer> {
-  return invoke<ArrayBuffer>("fs_read_chunk", { path, offset, length });
-}

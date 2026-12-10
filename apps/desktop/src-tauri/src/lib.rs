@@ -71,8 +71,6 @@ pub fn run() {
             dropper::dropper_pick,
             fs::fs_list,
             fs::fs_move,
-            fs::fs_read_head,
-            fs::fs_read_chunk,
             paint::paint_save_png
         ])
         .setup(|app| {

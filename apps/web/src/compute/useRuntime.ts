@@ -7,8 +7,7 @@ import type {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api } from "../api";
 
-// The Rust server's llama.cpp compute API. A server without it (Node) answers
-// 404, and the chat pill falls back to the Studio targets panel.
+// The server's llama.cpp compute API.
 
 const POLL_MS = 5000;
 const BUSY_POLL_MS = 1000;

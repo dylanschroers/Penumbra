@@ -1,6 +1,5 @@
-// Everything goes through the Penumbra server, never Studio. Address and
-// bearer are read per request from ./serverAddress so the status pill's
-// changes apply everywhere.
+// Everything goes through the Penumbra server. Address and bearer are read per
+// request from ./serverAddress so the status pill's changes apply everywhere.
 
 import { authHeaders, getServerUrl } from "./serverAddress";
 
