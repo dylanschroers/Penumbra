@@ -1,6 +1,5 @@
-# The Rust server: lint, test, release build, then the black-box conformance
-# suite against that binary. The suite also runs the Node server, which stays
-# the reference until cutover.
+# The Rust server: lint, test, then the black-box conformance suite against
+# its release binary.
 
 name: Rust server
 
@@ -8,7 +7,6 @@ on:
   push:
     paths:
       - "apps/server-rs/**"
-      - "apps/server/**"
       - "packages/conformance/**"
       - "packages/shared/**"
       - "contracts/**"
@@ -41,8 +39,6 @@ jobs:
         working-directory: apps/server-rs
       - run: cargo test --locked
         working-directory: apps/server-rs
-      - run: cargo build --locked --release
-        working-directory: apps/server-rs
 
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
@@ -50,7 +46,4 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-
       - run: pnpm conformance
-        env:
-          PENUMBRA_SERVER_CMD: apps/server-rs/target/release/penumbra-server

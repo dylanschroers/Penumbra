@@ -28,11 +28,6 @@ afterAll(async () => {
   for (const dir of scratch) rmSync(dir, { recursive: true, force: true });
 });
 
-const probe = await startServer({ env: { PENUMBRA_LAB: "off" } });
-const supported =
-  (await probe.request("GET", "/compute/runtime")).status !== 404;
-await probe.stop();
-
 async function router(options: { loadMs?: number; modelsMax?: number } = {}) {
   const fake = createRouter({
     models: ["broken", "qwen-a", "qwen-b"],
@@ -45,7 +40,7 @@ async function router(options: { loadMs?: number; modelsMax?: number } = {}) {
 
 function server(env: Record<string, string>): Promise<TestServer> {
   return startServer({
-    env: { PENUMBRA_LAB: "off", PENUMBRA_AGENT_TOKEN: TOKEN, ...env },
+    env: { PENUMBRA_AGENT_TOKEN: TOKEN, ...env },
   });
 }
 
@@ -94,7 +89,7 @@ async function agentStatus(app: TestServer): Promise<AgentStatus> {
 
 const USER = { messages: [{ role: "user", content: "hi" }] };
 
-describe.skipIf(!supported)("compute runtime: external router", () => {
+describe("compute runtime: external router", () => {
   it("gates every route", async () => {
     const { url } = await router();
     const app = await server({ PENUMBRA_LLAMA_URL: url });
@@ -339,7 +334,7 @@ describe.skipIf(!supported)("compute runtime: external router", () => {
   });
 });
 
-describe.skipIf(!supported)("compute runtime: remote endpoints", () => {
+describe("compute runtime: remote endpoints", () => {
   it("adds, edits and removes a remote, never returning its key", async () => {
     const upstream = await startUpstream({
       body: { data: [{ id: "big-model" }, { id: "small-model" }] },
@@ -543,7 +538,7 @@ async function supervised(extra: Record<string, string> = {}) {
   return { app, port, ready };
 }
 
-describe.skipIf(!supported)("compute runtime: supervised llama-server", () => {
+describe("compute runtime: supervised llama-server", () => {
   it("starts the router, restarts it after a crash, and stops it", async () => {
     const { app, port, ready } = await supervised();
     const first = await ready();

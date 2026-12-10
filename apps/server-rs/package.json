@@ -1,0 +1,7 @@
+{
+  "name": "@penumbra/server-rs",
+  "private": true,
+  "scripts": {
+    "dev": "cargo run"
+  }
+}

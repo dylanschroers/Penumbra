@@ -4,11 +4,11 @@
 // Real client stores and the real server merge over simulated rounds that
 // mirror SyncClient.syncNow. Fetch, timers, and status are not covered here.
 
-import { createTaskSyncStore, type TaskSyncStore } from "@penumbra/server/sync";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DbApi } from "../db/api";
 import { createTestDb } from "../db/testing";
+import { createTaskSyncStore, type TaskSyncStore } from "./serverStore";
 
 function makeServer(): TaskSyncStore {
   return createTaskSyncStore(new Database(":memory:"));

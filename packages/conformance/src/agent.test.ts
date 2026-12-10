@@ -56,7 +56,7 @@ async function agentServer(
   if (settings) seedSettings(dbPath, settings);
   return startServer({
     dbPath,
-    env: { PENUMBRA_LAB: "off", UNSLOTH_BASE_URL: upstream.url, ...env },
+    env: { UNSLOTH_BASE_URL: upstream.url, ...env },
   });
 }
 

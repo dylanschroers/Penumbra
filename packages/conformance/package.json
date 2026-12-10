@@ -6,20 +6,17 @@
   "type": "module",
   "scripts": {
     "contracts": "tsx src/write-contracts.ts",
+    "conformance": "vitest run",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run src/contracts.test.ts"
   },
   "dependencies": {
     "@penumbra/shared": "workspace:*"
   },
   "devDependencies": {
-    "@fastify/proxy-addr": "5.1.0",
-    "@penumbra/server": "workspace:*",
     "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^22.10.5",
     "better-sqlite3": "^12.11.1",
-    "fast-querystring": "1.1.2",
-    "secure-json-parse": "4.1.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
     "vitest": "^4.1.10"

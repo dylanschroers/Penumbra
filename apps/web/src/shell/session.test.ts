@@ -8,7 +8,7 @@ import {
   saveSession,
 } from "./session";
 
-const ALLOWED = ["tasks", "lab", "weather"];
+const ALLOWED = ["tasks", "finances", "weather"];
 
 const win = (id: string, zone: SnapZone | null = "center", rect = {}) => ({
   id,
@@ -27,16 +27,19 @@ describe("shell session", () => {
 
   it("round-trips the open set and the windows", () => {
     const windows = [
-      win("lab", "left"),
+      win("finances", "left"),
       win("tasks", null, { x: 40, y: 60, w: 500, h: 400 }),
     ];
-    saveSession({ open: ["tasks", "lab"], windows });
-    expect(loadSession(ALLOWED)).toEqual({ open: ["tasks", "lab"], windows });
+    saveSession({ open: ["tasks", "finances"], windows });
+    expect(loadSession(ALLOWED)).toEqual({
+      open: ["tasks", "finances"],
+      windows,
+    });
   });
 
   it("preserves dock order", () => {
-    saveSession({ open: ["weather", "tasks", "lab"], windows: [] });
-    expect(loadSession(ALLOWED).open).toEqual(["weather", "tasks", "lab"]);
+    saveSession({ open: ["weather", "tasks", "finances"], windows: [] });
+    expect(loadSession(ALLOWED).open).toEqual(["weather", "tasks", "finances"]);
   });
 
   it("starts empty when nothing is stored", () => {
@@ -57,7 +60,7 @@ describe("shell session", () => {
   });
 
   it("refuses a window for a module that isn't open", () => {
-    saveSession({ open: ["tasks"], windows: [win("lab")] });
+    saveSession({ open: ["tasks"], windows: [win("finances")] });
     expect(loadSession(ALLOWED)).toEqual({ open: ["tasks"], windows: [] });
   });
 

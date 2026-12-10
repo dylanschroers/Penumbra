@@ -1,7 +1,9 @@
 export * from "./runtime";
 export {
   type AssignInput,
+  type AvailableModel,
   assignInput,
+  availableModel,
   type ComputeRole,
   type ComputeState,
   type ComputeTarget,

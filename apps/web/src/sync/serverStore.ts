@@ -1,7 +1,6 @@
-// The merge authority: LWW resolution and `rev` assignment (docs/SYNC.md).
-// Raw better-sqlite3, not Drizzle, to avoid a second peer-resolved drizzle-orm
-// copy clashing with the client's. DDL mirrors the client's 0000/0001
-// migrations.
+// Test-only copy of the server's merge rules (LWW and `rev`), for
+// convergence.test.ts. The real server is apps/server-rs/src/sync; conformance
+// checks it over HTTP.
 
 import { randomUUID } from "node:crypto";
 import type { SyncTask } from "@penumbra/shared";

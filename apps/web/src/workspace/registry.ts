@@ -8,7 +8,6 @@ import {
   FinancesExpanded,
   FinancesProvider,
 } from "../modules/finances/FinancesModule";
-import { LabModule } from "../modules/lab/LabModule";
 import {
   TasksCompact,
   TasksExpanded,
@@ -51,7 +50,6 @@ export const MODULES: ModuleDefinition[] = [
     Expanded: FinancesExpanded,
   },
   { id: "weather", title: "Weather", Component: WeatherModule },
-  { id: "lab", title: "Model Lab", Component: LabModule },
   { id: "agent", title: "Assistant", Component: AgentModule },
   { id: "devices", title: "Devices", Component: DevicesModule },
 ];

@@ -10,14 +10,13 @@ const ROOT = resolve(import.meta.dirname, "../../..");
 const STARTUP_TIMEOUT_MS = 20_000;
 const STOP_TIMEOUT_MS = 3_000;
 
-export const REFERENCE_COMMAND = [
-  process.execPath,
-  join(ROOT, "apps/server/dist/main.js"),
+const DEFAULT_COMMAND = [
+  join(ROOT, "apps/server-rs/target/release/penumbra-server"),
 ];
 
 export function targetCommand(): string[] {
   const raw = process.env.PENUMBRA_SERVER_CMD?.trim();
-  if (!raw) return REFERENCE_COMMAND;
+  if (!raw) return DEFAULT_COMMAND;
   return raw
     .split(/\s+/)
     .map((part, index) =>

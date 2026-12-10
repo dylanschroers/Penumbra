@@ -1,21 +1,9 @@
-# Allowlist: the server image needs only the workspace manifests, the server,
-# and the shared package. Everything else (the desktop app's ~1.2 GB of models
-# and binaries, Rust targets, local databases) stays out of the build context.
+# The server image needs only the Rust server and the generated contracts.
 *
-!package.json
-!pnpm-lock.yaml
-!pnpm-workspace.yaml
-!tsconfig.base.json
-!apps/*/package.json
-!packages/*/package.json
-!apps/server/
-!packages/shared/
 !apps/server-rs/
 !contracts/
 
-**/node_modules
 **/target
-**/dist
 **/*.db
 **/*.db-*
 **/.env

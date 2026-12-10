@@ -11,7 +11,7 @@
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "conformance": "pnpm --filter @penumbra/server build && pnpm --filter @penumbra/conformance test",
+    "conformance": "cargo build --locked --release --manifest-path apps/server-rs/Cargo.toml && pnpm --filter @penumbra/conformance conformance",
     "contracts": "pnpm --filter @penumbra/conformance contracts",
     "lint": "biome check .",
     "format": "biome check --write .",

@@ -9,18 +9,9 @@ import {
   temporaryDbPath,
 } from "./harness";
 
-// The Rust server gates every route but /health and records where each device
-// connects from. Node leaves sync and /auth/context open, so this suite skips
-// a server without /compute/runtime.
-
 const REMOTE = { "x-forwarded-for": "203.0.113.9" };
 const TRUST = { PENUMBRA_TRUST_PROXY: "1" };
 const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
-
-const probe = await startServer();
-const supported =
-  (await probe.request("GET", "/compute/runtime")).status !== 404;
-await probe.stop();
 
 interface Listed {
   id: string;
@@ -42,7 +33,7 @@ async function enrol(server: TestServer, label = "Phone") {
 
 const row = () => syncRow({ updatedAt: "2026-02-01T00:00:00.000Z" });
 
-describe.skipIf(!supported)("access: every route but /health", () => {
+describe("access: every route but /health", () => {
   it("refuses a remote caller everywhere except /health", async () => {
     const server = await startServer({ env: TRUST });
     expect(
@@ -108,7 +99,7 @@ describe.skipIf(!supported)("access: every route but /health", () => {
   });
 });
 
-describe.skipIf(!supported)("access: device details", () => {
+describe("access: device details", () => {
   it("records where a device connects from and marks the caller", async () => {
     const server = await startServer({ env: TRUST });
     const mac = await enrol(server, "MacBook");
@@ -165,7 +156,7 @@ describe.skipIf(!supported)("access: device details", () => {
   });
 });
 
-describe.skipIf(!supported)("access: removing a device record", () => {
+describe("access: removing a device record", () => {
   it("removes only a revoked device", async () => {
     const server = await startServer({ env: TRUST });
     const { device, token } = await enrol(server);
@@ -190,7 +181,7 @@ describe.skipIf(!supported)("access: removing a device record", () => {
   });
 });
 
-describe.skipIf(!supported)("access: enrolling from the command line", () => {
+describe("access: enrolling from the command line", () => {
   it("issues a token the running server accepts", async () => {
     const dbPath = temporaryDbPath();
     const server = await startServer({ dbPath, env: TRUST });

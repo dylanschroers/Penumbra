@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { SUITES } from "../lab";
-import { agentTools, labTools } from "../tools";
+import { agentTools } from "../tools";
 import { type EvalCase, evalCases } from "./cases";
-import { labEvalCases } from "./labCases";
 import { type CaseOutcome, scoreCase, summarize } from "./scoring";
 import { toJsonl, toTrainingExamples } from "./trainset";
 
@@ -27,68 +25,6 @@ describe("cases", () => {
 
   it("keeps negative cases in the set, since false positives are the risk", () => {
     expect(evalCases.filter((c) => c.tool === null).length).toBeGreaterThan(0);
-  });
-
-  // Pinned: a lab utterance here would change what past penumbra-tools-v2
-  // scores mean.
-  it("keeps lab utterances out of the pinned base set", () => {
-    const lab = new Set(labTools.map((t) => t.name));
-    for (const c of evalCases) {
-      if (c.tool !== null) expect(lab.has(c.tool)).toBe(false);
-    }
-  });
-});
-
-describe("lab cases", () => {
-  const serverNames = new Set([...agentTools, ...labTools].map((t) => t.name));
-
-  it("only expects tools the server tier actually advertises", () => {
-    for (const c of labEvalCases) {
-      if (c.tool !== null) expect(serverNames).toContain(c.tool);
-    }
-  });
-
-  it("covers every lab tool with at least one case", () => {
-    const covered = new Set(labEvalCases.map((c) => c.tool));
-    for (const tool of labTools) expect(covered).toContain(tool.name);
-  });
-
-  it("keeps crossovers into the base tools", () => {
-    const base = new Set(agentTools.map((t) => t.name));
-    const crossovers = labEvalCases.filter(
-      (c) => c.tool !== null && base.has(c.tool),
-    );
-    expect(crossovers.length).toBeGreaterThanOrEqual(3);
-  });
-
-  it("keeps negatives drawn from the lab's own subject matter", () => {
-    expect(labEvalCases.filter((c) => c.tool === null).length).toBeGreaterThan(
-      2,
-    );
-  });
-});
-
-// Chat endpoints return no loglikelihoods, so multiple-choice tasks fail
-// outright.
-describe("general suite", () => {
-  const general = SUITES.find((s) => s.kind === "general");
-
-  it("names only leaderboard-prefixed or known-generative tasks", () => {
-    for (const task of general?.tasks ?? []) {
-      expect(task === "gsm8k" || task.startsWith("leaderboard_")).toBe(true);
-    }
-  });
-
-  it("excludes the multiple-choice tasks a chat endpoint cannot serve", () => {
-    const loglikelihoodOnly = [
-      "leaderboard_mmlu_pro",
-      "leaderboard_bbh",
-      "leaderboard_gpqa",
-      "leaderboard_musr",
-    ];
-    for (const task of loglikelihoodOnly) {
-      expect(general?.tasks).not.toContain(task);
-    }
   });
 });
 

@@ -4,7 +4,6 @@ import { z } from "zod";
 
 export const targetId = z.enum(["local", "colab"]);
 
-/** Training is chosen per run (`finetuneRequest.provider`), not assigned here. */
 export const computeRole = z.enum(["chat", "benchmark"]);
 
 /**
@@ -17,6 +16,17 @@ export const targetState = z.enum([
   "not_studio",
   "stopped",
 ]);
+
+export const availableModel = z.object({
+  id: z.string(),
+  label: z.string(),
+  format: z.string(),
+  sizeBytes: z.number(),
+  requiresVariant: z.boolean(),
+  loaded: z.boolean(),
+});
+
+export type AvailableModel = z.infer<typeof availableModel>;
 
 export const computeTarget = z.object({
   id: targetId,

@@ -42,15 +42,5 @@ apps/desktop/src-tauri/models/*
 # local record of a specific machine and model; regenerate rather than commit.
 bench/
 
-# Local Python venv for lm-evaluation-harness (docs/EVAL.md). Not committed:
-# it is a machine-local tool install, not part of the app.
-.venv-lmeval/
-
 # Machine-specific local Cargo linker override (see comment in the file)
 apps/desktop/src-tauri/.cargo/config.toml
-
-# Unsloth writes a compiled-kernel cache to its working directory; the "Launch
-# Studio" button (apps/server/src/compute/studioLauncher.ts) starts it with the
-# server's cwd, so this can land under the repo. It is a regenerated build
-# artifact, never source.
-unsloth_compiled_cache/

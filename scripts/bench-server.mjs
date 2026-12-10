@@ -16,7 +16,7 @@ const separator = args.indexOf("--");
 const options = separator === -1 ? args : args.slice(0, separator);
 const command =
   separator === -1
-    ? [process.execPath, "apps/server/dist/main.js"]
+    ? ["apps/server-rs/target/release/penumbra-server"]
     : args.slice(separator + 1);
 const port = Number(options[0] ?? 3194);
 if (options.length > 1 || !Number.isInteger(port) || command.length === 0) {
