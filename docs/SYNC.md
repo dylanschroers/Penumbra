@@ -1,7 +1,7 @@
 # Penumbra: Sync engine (Plane A)
 
 How owned data (today: tasks) reconciles across devices. Read before touching
-`apps/web/src/sync`, `apps/server/src/sync`, or the sync columns in
+`apps/web/src/sync`, `apps/server-rs/src/sync`, or the sync columns in
 `packages/shared`. A custom pull/push over REST, chosen over PowerSync or
 ElectricSQL because one user with last-write-wins does not justify an extra
 service.
@@ -47,10 +47,11 @@ client's, so both directions need a nudge:
 
 ### The rev trap
 
-`pull` selects `WHERE rev > ?`, and revs are assigned only in `applyPush`. A
+`pull` selects `WHERE rev > ?`, and revs are assigned only by the push. A
 server write that inserts directly leaves `rev` NULL and the row is invisible to
 every client forever, with no error. Every server write goes through
-`TaskSyncStore.push()` (`apps/server/src/store/tasks.ts`).
+`sync::store::push` (`apps/server-rs/src/sync/store.rs`); the agent's writes
+do so through `sync/agent_tasks.rs`.
 
 Also: `pull` returns tombstones, so `list_tasks` must filter to live rows; and
 the server stamps the same `"local"` `userId` the client does until auth exists.
@@ -75,7 +76,7 @@ be past anything the new database will issue (deaf client), and rows acked by
 the old database are never re-offered (stranded rows).
 
 So the server mints an `instance_id` in its `meta` table when the database is
-created (`apps/server/src/sync/store.ts`) and returns it as `serverId` on every
+created (`apps/server-rs/src/sync/store.rs`) and returns it as `serverId` on every
 response. The client keeps the last one in `_sync_meta`. On an unfamiliar id,
 including first sync, `adoptServer` nulls every local `rev`, re-enqueues every
 row including tombstones, stores the id, and runs another push+pull. A restored

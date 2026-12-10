@@ -89,5 +89,5 @@ export function composeSystem(persona?: string, extra?: string): string {
   return [AGENT_POLICY, extra?.trim(), tail].filter(Boolean).join(" ");
 }
 
-/** Benchmarks are pinned to this: lab_scores doesn't record the prompt. */
+/** Pinned: recorded benchmark runs don't store the prompt (docs/EVAL.md). */
 export const AGENT_SYSTEM = composeSystem();

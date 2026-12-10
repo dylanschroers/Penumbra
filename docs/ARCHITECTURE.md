@@ -29,17 +29,16 @@ Present tense means it exists in the repo; future work is under
 ```
 packages/shared/src/   seam between server and clients
   schema/ validation/  Drizzle tables, Zod schemas, sync wire format
-  tools/               tool contracts (agentTools, labTools)
-  engine/              OpenAiEngine, ResolvingEngine, engine types
-  eval/ lab/           eval cases + scoring, Model Lab wire types + suites
+  tools/               tool contracts (agentTools)
+  engine/              OpenAiEngine, engine types
+  eval/                eval cases, scoring, trainset
   compute/ devices/ identity/ net/
 packages/conformance/  black-box server tests, generated server contracts
-apps/server-rs/src/    Rust replacement in progress: sync, devices (docs/RUST_SERVER.md)
-apps/server/src/       Fastify: sync/, store/, agent/, lab/, compute/, devices/, http/
+apps/server-rs/src/    the server (docs/SERVER.md)
 apps/web/src/
   shell/               launcher, desk windowing, dock, file sidebar, status pill
   workspace/           module registry
-  modules/             tasks, weather, color (Paint), agent, lab
+  modules/             tasks, finances, weather, color (Paint), agent, devices
   db/                  DbApi, migrations, OPFS worker + Tauri backends
   sync/ engine/ agent/ sync client, engine selection, client tool bindings
   fs/ compute/ devices/ color/
@@ -47,7 +46,7 @@ apps/desktop/src-tauri/src/
   db.rs fs.rs          native SQLite, filesystem commands
   dropper.rs paint.rs  screen color sampling, PNG save
   lib.rs               app setup, llama-server sidecar
-scripts/               fetch-assets, tool-eval
+scripts/               fetch-assets, tool-eval, bench-server
 ```
 
 ## The tool registry
@@ -58,9 +57,7 @@ derived from it (`toToolSpec`), the client and server registries validate every
 model-emitted call against it, and the eval harness imports the same contracts,
 so all three read one source.
 
-`agentTools` is bound by both tiers. `labTools` (the six Model Lab tools) is
-bound by the server only, since it needs the job store and a Studio on that host.
-The `permission` field (`read | write | act`) is not enforced yet; it is the hook
+`agentTools` is bound by both tiers. The `permission` field (`read | write | act`) is not enforced yet; it is the hook
 for autonomous-mode scopes and an audit log.
 
 ## The web shell
@@ -85,31 +82,27 @@ for autonomous-mode scopes and an audit log.
 2. **Sync workspace layout** through the shared schema.
 3. **Server modules**: identity/auth (needed before sync faces the internet),
    integrations, notifications, audit log, background worker.
-4. **Postgres**, contained to `apps/server/src/db.ts` and a second dialect in
-   `packages/shared`.
-5. **Mobile** against the same API.
+4. **Mobile** against the same API.
 
 ## Security & privacy
 
 - Owned data lives on your devices and your own server.
 - Tier 0 inference is fully local. The Server provider sends the conversation to
-  your server, and from there to the gateway's upstream providers when
-  `PENUMBRA_GATEWAY_*` is set. Without a gateway it goes only to the Studio
-  target assigned to chat (your machine, or a Colab you started).
+  your server, and from there to the endpoint assigned to chat: your own
+  llama.cpp router or remote, or a gateway's upstream providers when
+  `PENUMBRA_GATEWAY_*` is set.
 - `get_weather` sends the place name (never the conversation) to Open-Meteo's
   geocoder, then the resulting coordinates to its forecast API. No tool holds a
   third-party credential.
-- **Sync has no auth.** Localhost or a trusted LAN only.
-- **CORS is an allowlist** (`http/cors.ts`): the app's origins plus
+- **CORS is an allowlist** (`src/http/cors.rs`): the app's origins plus
   `PENUMBRA_ALLOWED_ORIGINS`. Reflecting origins would let any visited page
   drive the actuator routes over loopback.
-- **Actuator routes are gated** (`http/auth.ts`): `/agent/*`, `/lab/*`,
-  `/compute/*` take a per-device token (stored as SHA-256, shown once) or
-  `PENUMBRA_AGENT_TOKEN`; with neither, loopback only. Device admin is offered
-  in the UI only to loopback callers. Behind a proxy, `PENUMBRA_TRUST_PROXY` is
-  required or every request reads as loopback.
-- **Studio keys never leave the server.** They are unscoped admin keys; clients
-  only learn whether a target has one.
+- **Every route but `/health` is gated** (`src/http/auth.rs`): a per-device
+  token (stored as SHA-256, shown once) or `PENUMBRA_AGENT_TOKEN`; with
+  neither, loopback only. Behind a proxy, `PENUMBRA_TRUST_PROXY` is required or
+  every request reads as loopback.
+- **Model keys never leave the server.** Clients only learn whether an
+  endpoint has one.
 - **The sidebar's filesystem commands are unscoped; the agent's are not.**
   `fs_*` accept any absolute path and only trusted app code calls them. The
   agent's file tools use `agent_fs_*` (`src-tauri/src/agent_fs.rs`), which

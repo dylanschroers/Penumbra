@@ -13,11 +13,9 @@ is configured by `{ baseURL, model, apiKey? }`. No vendor SDKs, no LangChain.
   (Apache-2.0, so it can be redistributed) and runs it in a `llama-server`
   sidecar with thinking off. Offline. Binds `agentTools` with a 4-step budget,
   but is only reliable on single-step requests.
-- **Tier 1, server.** The server runs the tool loop with `agentTools` plus
-  `labTools`, 8-step budget. Chat goes to a model gateway when
-  `PENUMBRA_GATEWAY_URL` and `PENUMBRA_GATEWAY_MODEL` are set, else to the
-  Studio target assigned to chat. With both, `ResolvingEngine` takes the first
-  that reports ready at the start of each turn, so Studio is the fallback.
+- **Tier 1, server.** The server runs the tool loop with `agentTools`, 8-step
+  budget, on the endpoint assigned to chat: a llama.cpp router, a remote, a
+  gateway, or Unsloth Studio ([SERVER.md](SERVER.md#compute)).
 - **Cloud (planned).** Listed in the provider selector but disabled.
 
 The user picks **Local**, **Server**, or **Cloud** in the chat header.
@@ -40,8 +38,8 @@ Readiness is `stopped | unauthorized | no_model | ready`.
 - **`OpenAiEngine`** (shared) holds the tool loop. It is bounded and
   non-streaming.
 - **`LocalEngine`** (`apps/web/src/engine`): Tier 0, bound to the browser store.
-- **`UnslothEngine`** and **`GatewayEngine`** (`apps/server/src/agent`): Tier 1,
-  bound to the server store, with a bearer header.
+- **The server's engine** (`apps/server-rs/src/agent/engine.rs`): Tier 1, the
+  same loop in Rust, bound to the server store, with a bearer header.
 - **`RemoteEngine`** (`apps/web/src/engine`): the transport to `/agent/*` over
   SSE. It flushes sync before a turn and requests sync after every tool event
   ([SYNC.md](SYNC.md) → Server-side writes).
@@ -63,13 +61,18 @@ tools.
 **Abort**: a client disconnect cancels the in-flight model call and stops the
 loop, but writes already made stand. There is no rollback.
 
-### Unsloth is on the seam
+### Unsloth Studio is on the seam
 
 Studio serves `/v1/chat/completions` and `/v1/models` with OpenAI tool
-semantics, so `UnslothEngine` is the same request plus a bearer. Two things the
-seam does not imply are in [MODEL_LAB.md](MODEL_LAB.md) → What Studio
-guarantees: `/v1/models` lists unloaded models, and `enable_tools` /
-`mcp_enabled` must never be sent.
+semantics, so it is the same request plus a bearer. Three things the seam does
+not imply:
+
+- `sk-unsloth-*` is an unscoped admin key. With no key set, omit the header; an
+  empty bearer is rejected.
+- `/v1/models` may list unloaded models with `loaded: true|false`; status
+  prefers a loaded entry.
+- Never send `enable_tools` or `mcp_enabled`: either makes Studio run its own
+  tool loop and silently drop Penumbra's tools.
 
 ## Local model delivery
 

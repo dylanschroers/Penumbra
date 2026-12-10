@@ -6,8 +6,8 @@ doing anything, then read [STATUS.md](STATUS.md).
 ## What this is
 
 Penumbra is a local-first platform for managing projects and personal tasks:
-a web and Tauri desktop client with full local SQLite, a Fastify sync/agent
-server, and modules (tasks, assistant, weather, Paint, Model Lab).
+a web and Tauri desktop client with full local SQLite, a Rust sync/agent
+server, and modules (tasks, assistant, finances, weather, Paint, devices).
 Overview: [README.md](README.md). Design: [docs/](docs/).
 
 ## Priorities
@@ -17,8 +17,8 @@ Overview: [README.md](README.md). Design: [docs/](docs/).
 2. Next big feature: finances (docs/FINANCES.md), built in small slices
    that are each useful on their own.
 
-Parked, don't extend unless asked: the Model Lab, and `feat/claude-loop`
-(agents managing other agents). Fix bugs in them only if they block something
+Parked, don't extend unless asked: `feat/claude-loop` (agents managing other
+agents). Fix bugs in them only if they block something
 else.
 
 Spend tokens on the product, not on agent tooling. Read only what the task
@@ -38,12 +38,12 @@ needs.
 
 ```bash
 pnpm install          # Node 20+, pnpm 9 (corepack enable)
-pnpm dev              # web :5173 + server :3000
+pnpm dev              # web :5173 + Rust server :3000
 pnpm desktop          # Tauri app; needs Rust and `pnpm fetch-assets` once
 pnpm lint             # biome; `pnpm format` fixes
 pnpm typecheck
 pnpm test
-pnpm conformance      # black-box server tests; PENUMBRA_SERVER_CMD picks the server
+pnpm conformance      # builds the release server, runs the black-box suite against it
 pnpm contracts        # regenerate contracts/server.json from packages/shared
 pnpm tool-eval        # tool-calling eval against a local model
 cargo check --locked  # in apps/desktop/src-tauri, for any desktop Rust change
@@ -51,8 +51,8 @@ cargo clippy --locked --all-targets -- -D warnings && cargo test --locked  # in 
 ```
 
 CI runs lint, typecheck, test, build, `cargo check`, and for `apps/server-rs`
-fmt, clippy, tests, and conformance against the release binary
-([docs/RUST_SERVER.md](docs/RUST_SERVER.md)).
+fmt, clippy, tests, and conformance ([docs/SERVER.md](docs/SERVER.md)).
+`scripts/` isn't typechecked by CI; check a script you change by running it.
 
 ## Definition of done
 
@@ -76,17 +76,17 @@ Tests you wrote for your own change don't count as proof on their own.
 - **Storage identity.** Never rename anything in
   `packages/shared/src/identity/index.ts`, the localStorage keys, or the Tauri
   bundle `identifier`. Renaming orphans user data with no error.
-- **Server task writes** go through `TaskSyncStore.push()`. A direct insert
+- **Server task writes** go through `sync::store::push`. A direct insert
   leaves `rev` NULL and the row never syncs (docs/SYNC.md → The rev trap).
-- **Studio keys never reach a client.** Clients talk only to the Penumbra
+- **Model keys never reach a client.** Clients talk only to the Penumbra
   server.
 - **Tool contracts** live once in `packages/shared/src/tools`; both tiers bind
   them. Keep tools few and shallow: the small model degrades as tools are added.
-- **Eval pinning.** `AGENT_POLICY`, `AGENT_SYSTEM`, and `evalCases` are pinned
-  to recorded benchmark suites. Changing them means bumping the suite id
+- **Eval pinning.** Changing `AGENT_POLICY`, `AGENT_SYSTEM`, or `evalCases`
+  makes past eval rows incomparable; say so in the next run's label
   (docs/EVAL.md).
-- **Auth.** `/agent/*`, `/lab/*`, `/compute/*`, `/finances/*` stay behind
-  `requireAuth`. Don't add ungated actuator routes.
+- **Auth.** Every route but `/health` stays behind the gate
+  (`apps/server-rs/src/http/auth.rs`). Don't add ungated routes.
 - **Finance keys** live only on the server, in a file the server refuses if
   other users can read it. Never in env values, the database, sync, logs, a
   client, or the repo. No key that can withdraw or transfer, ever. No key that

@@ -5,7 +5,7 @@ holds a full database, works with no network, and syncs when it reconnects. A
 built-in assistant works across the modules, on a small model bundled with the
 desktop app or a larger one through your own server.
 
-![The Penumbra workspace: Model Lab, Tasks, and Weather open as floating windows over a dock, with the assistant panel on the right](docs/images/workspace.png)
+![The Penumbra workspace: modules open as floating windows over a dock](docs/images/workspace.png)
 
 ## Modules
 
@@ -14,7 +14,8 @@ desktop app or a larger one through your own server.
 | **Tasks** | Priorities, due dates, done state. Synced across devices. | Nothing |
 | **Assistant** | Tool-calling chat over your data, on the embedded model or your server. On desktop it can also work in folders you share from the sidebar, with each change approved. | Nothing (embedded), a server for Tier 1 |
 | **Weather** | Current conditions and a three-day forecast, also an agent tool. | Network |
-| **Model Lab** | Fine-tune, export, and benchmark models on a GPU host you run. | A server plus Unsloth Studio |
+| **Finances** | Spending, stocks and bets (in memory for now, not saved), and crypto read from Coinbase through the server. | A server with a view-only key, for crypto |
+| **Devices** | The devices enrolled with your server: last seen, details, add, revoke. | A server |
 | **Paint** | MS Paint style drawing with undo, PNG save, copy/paste, and a screen color picker. | Nothing (screen sampling needs the desktop app or a Chromium browser) |
 
 Modules open as windows on the desk: drag, snap, dock, or collapse the desk down
@@ -30,12 +31,11 @@ to just the assistant. `Ctrl`/`Cmd` `+`/`-`/`0` scales the UI.
           └────────────────┬─────────────────┘
                            │   REST delta sync, last-write-wins
                            ▼
-                  Penumbra server  (Fastify + better-sqlite3)
-                  sync · agent turns · Model Lab jobs · device tokens
+                  Penumbra server  (Rust, SQLite)
+                  sync · agent turns · device tokens · Coinbase
                            │
                            ▼
-          chat: model gateway (optional), falling back to Studio
-          Unsloth Studio targets: local | colab, for chat and benchmarks
+          chat: llama.cpp router, a remote, or a model gateway
 ```
 
 Each client reads and writes its own SQLite database; the server only
@@ -50,7 +50,7 @@ app also needs a stable Rust toolchain and the platform webview.
 pnpm install
 ```
 
-Web on `:5173` and server on `:3000`:
+Web on `:5173` and the Rust server on `:3000`:
 
 ```bash
 pnpm dev
@@ -60,7 +60,7 @@ Either half alone:
 
 ```bash
 pnpm --filter @penumbra/web dev
-pnpm --filter @penumbra/server dev
+cargo run --manifest-path apps/server-rs/Cargo.toml
 ```
 
 Desktop app with hot reload:
@@ -81,8 +81,8 @@ pnpm fetch-assets
 `apps/desktop/src-tauri/tauri.conf.json` is pinned to `["deb"]`; widen it for
 other platforms.
 
-To run the server in Docker beside a GPU llama-server, see
-`deploy/compose.yaml`.
+To run the server in Docker beside a GPU llama.cpp router, see
+`deploy/compose.rust.yaml`.
 
 To use a server on another machine, enter its address in the status pill top
 right. To change the build-time default, set `VITE_SERVER_URL` in
@@ -90,44 +90,20 @@ right. To change the build-time default, set `VITE_SERVER_URL` in
 
 ### Configuration
 
-Server settings go in `apps/server/.env` (see `.env.example`). None are required
-to run locally.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `PORT` | `3000` | HTTP port. |
-| `DB_PATH` | `server.db` | SQLite file. |
-| `UNSLOTH_BASE_URL` / `UNSLOTH_API_KEY` | `http://127.0.0.1:8888` / none | The local Studio's address and bearer. Values set in the compute panel outrank these. |
-| `UNSLOTH_MODEL` | `unsloth` | Model id sent in Tier 1 chat requests. Studio ignores it and serves whatever is loaded. |
-| `PENUMBRA_GATEWAY_URL` / `_MODEL` / `_KEY` / `_LABEL` | none / none / none / `Gateway` | An OpenAI-compatible gateway (e.g. GoModel). With URL and model set, chat tries it first and falls back to Studio. |
-| `UNSLOTH_LAUNCH_CMD` / `UNSLOTH_STOP_CMD` | `unsloth studio` / `unsloth studio stop` | What the panel's Launch and Stop buttons run. Empty hides the button. |
-| `LM_EVAL_BIN` | `lm_eval` | The lm_eval executable, e.g. inside a venv. |
-| `BENCHMARK_STALL_MS` | `300000` | How long a benchmark may print nothing before it is killed. |
-| `PENUMBRA_AGENT_TOKEN` | none | Shared-secret bearer for the gated routes. |
-| `PENUMBRA_ALLOWED_ORIGINS` | app origins only | Extra browser origins allowed to call the server. |
-| `PENUMBRA_TRUST_PROXY` | off | The reverse proxy in front, if any. Required behind one: see below. |
-| `PENUMBRA_LAB` | on | `off` removes the Model Lab routes, its agent tools, and its prompt policy. |
-| `PENUMBRA_UPLOAD_DIR` | `~/.penumbra/uploads` | Where uploaded models and datasets land. |
-
-## Access control
-
-`/sync/tasks` has no auth: run the server on localhost or a trusted LAN.
-`/agent/*`, `/lab/*`, and `/compute/*` run models with write tools, spawn jobs,
-and write files, so they are gated.
-
-They accept a **per-device token** (add one from the Devices section of the
-status pill on the server's own machine; revocable one at a time) or the shared
-`PENUMBRA_AGENT_TOKEN`. With neither set they serve loopback only. Behind a
-reverse proxy every request looks like loopback, so set `PENUMBRA_TRUST_PROXY`
-there or anyone who can reach the proxy can enrol a device.
+Server settings are environment variables, listed in
+[SERVER.md](docs/SERVER.md#configuration). None are required locally. Every
+route but `/health` needs a device token, the shared secret, or a loopback
+caller ([SERVER.md](docs/SERVER.md#access)).
 
 ## Docs
 
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md): layout, data planes, security.
 - [SYNC.md](docs/SYNC.md): delta sync and its traps.
+- [SERVER.md](docs/SERVER.md): routes, access, compute, configuration.
 - [AGENT_DESIGN.md](docs/AGENT_DESIGN.md): model tiers, the engine seam, small-model limits.
-- [MODEL_LAB.md](docs/MODEL_LAB.md): fine-tuning, export, benchmarking, compute targets.
-- [EVAL.md](docs/EVAL.md): the tool-calling eval and benchmark suites.
+- [EVAL.md](docs/EVAL.md): the tool-calling eval.
+- [FINANCES.md](docs/FINANCES.md): the Finances module and its rules for keys.
+- [RELEASES.md](docs/RELEASES.md): tagging a release and how everything updates.
 
 ## License
 

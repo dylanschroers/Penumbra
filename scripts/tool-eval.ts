@@ -3,15 +3,11 @@
 // scoring live in @penumbra/shared.
 //
 // Usage: pnpm tool-eval                (needs an OpenAI-compatible server)
-//   LLM_URL=http://127.0.0.1:8080      llama-server (Tier 0) or Studio (Tier 1)
+//   LLM_URL=http://127.0.0.1:8080      any OpenAI-compatible server
 //   MODEL=qwen3-1.7b
-//   API_KEY=sk-unsloth-…               when the server wants one
+//   API_KEY=…                          when the server wants one
 //   LABEL=baseline                     names the run in the benchmark log
 //   BENCH_DIR=bench                    where results and trainsets are written
-//   TIER=0 | 1                         which tool set to advertise (default 0)
-//
-// Run TIER=1 after touching the tool set: it also scores the base cases, which
-// shows what the extra tools cost.
 
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -19,11 +15,7 @@ import {
   AGENT_SYSTEM,
   agentTools,
   type CaseOutcome,
-  composeSystem,
   evalCases,
-  LAB_POLICY,
-  labEvalCases,
-  labTools,
   scoreCase,
   summarize,
   toJsonl,
@@ -38,14 +30,10 @@ const MODEL = process.env.MODEL ?? "qwen3-1.7b";
 const API_KEY = process.env.API_KEY;
 const LABEL = process.env.LABEL;
 const BENCH_DIR = process.env.BENCH_DIR ?? "bench";
-const TIER = process.env.TIER === "1" ? 1 : 0;
 
-// The Tier 1 prompt is composed the way main.ts composes it.
-const tools = (TIER === 1 ? [...agentTools, ...labTools] : agentTools).map(
-  toToolSpec,
-);
-const system = TIER === 1 ? composeSystem(undefined, LAB_POLICY) : AGENT_SYSTEM;
-const cases = TIER === 1 ? [...evalCases, ...labEvalCases] : evalCases;
+const tools = agentTools.map(toToolSpec);
+const system = AGENT_SYSTEM;
+const cases = evalCases;
 
 async function ask(text: string): Promise<CaseOutcome> {
   const t0 = Date.now();
@@ -169,15 +157,9 @@ const main = async (): Promise<void> => {
     `Latency                 : avg ${summary.latency.avg}ms, max ${summary.latency.max}ms`,
   );
 
-  // Append, never overwrite: the trend is the point. The tier is in the label
-  // because Tier 0 and Tier 1 rows aren't comparable.
+  // Append, never overwrite: the trend is the point.
   mkdirSync(BENCH_DIR, { recursive: true });
-  const tierTag = `tier${TIER}`;
-  const record = toRecord(
-    summary,
-    MODEL,
-    LABEL ? `${LABEL} (${tierTag})` : tierTag,
-  );
+  const record = toRecord(summary, MODEL, LABEL ?? "unlabeled");
   appendFileSync(
     join(BENCH_DIR, "results.jsonl"),
     `${JSON.stringify(record)}\n`,
