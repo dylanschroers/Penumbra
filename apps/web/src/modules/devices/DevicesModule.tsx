@@ -2,12 +2,15 @@ import type { Device } from "@penumbra/shared";
 import { type FormEvent, useState } from "react";
 import { getServerUrl } from "../../api";
 import { ago, client, type Presence, presence } from "./describe";
-import { type DeviceList, useDeviceList } from "./useDeviceList";
+import { EventsView } from "./EventsView";
+import { NetworkView } from "./NetworkView";
+import { FleetGlance, OverviewView } from "./OverviewView";
+import { type Tab, useDevicesState } from "./state";
+import { SampleNote } from "./ui";
+import type { DeviceList } from "./useDeviceList";
 import "./devices.css";
 
-// Every device holding a token for this server: who is online, from where, on
-// what, and controls to add or revoke one. Any enrolled device can manage the
-// rest.
+export { DevicesProvider } from "./state";
 
 const PRESENCE_LABEL: Record<Presence, string> = {
   online: "online",
@@ -132,8 +135,13 @@ function AddDevice({ list }: { list: DeviceList }) {
   );
 }
 
-export function DevicesModule() {
-  const list = useDeviceList();
+/**
+ * Every client holding a token for this server: who is online, from where, on
+ * what, and controls to add or revoke one. Any enrolled client can manage the
+ * rest.
+ */
+function ClientsView() {
+  const list = useDevicesState().tokens;
   const [showRevoked, setShowRevoked] = useState(false);
   const active = list.devices.filter((d) => !d.revokedAt);
   const revoked = list.devices.filter((d) => d.revokedAt);
@@ -215,6 +223,54 @@ export function DevicesModule() {
       {list.access === "ok" && list.error && (
         <p className="dm__error">{list.error}</p>
       )}
+    </div>
+  );
+}
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: "overview", label: "Overview" },
+  { id: "network", label: "Network" },
+  { id: "events", label: "Events" },
+  { id: "clients", label: "Clients" },
+];
+
+export function DevicesCompact() {
+  return (
+    <div className="fl fl--compact">
+      <FleetGlance />
+    </div>
+  );
+}
+
+export function DevicesExpanded() {
+  const { tab, setTab, fleet } = useDevicesState();
+  const open = fleet.events.filter((e) => !e.acknowledgedAt).length;
+  return (
+    <div className="fl">
+      <div className="fl__tabs" role="tablist" aria-label="Devices">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.id}
+            className="fl__tab"
+            onClick={() => setTab(t.id)}
+          >
+            {t.label}
+            {t.id === "events" && open > 0 && (
+              <span className="fl__tab-count">{open}</span>
+            )}
+          </button>
+        ))}
+      </div>
+      <div className="fl__panel" role="tabpanel">
+        {tab === "overview" && <OverviewView />}
+        {tab === "network" && <NetworkView />}
+        {tab === "events" && <EventsView />}
+        {tab === "clients" && <ClientsView />}
+      </div>
+      {tab !== "clients" && <SampleNote />}
     </div>
   );
 }
