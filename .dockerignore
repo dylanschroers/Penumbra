@@ -1,7 +1,9 @@
-# The server image needs only the Rust server and the generated contracts.
+# The server image needs only the Rust server, its shared crates and the
+# generated contracts.
 *
 !apps/server-rs/
 !contracts/
+!crates/
 
 **/target
 **/*.db

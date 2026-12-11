@@ -27,6 +27,10 @@ pub enum AppError {
     BadDeviceLabel,
     #[error("device not found")]
     DeviceNotFound,
+    #[error("invalid enrolment code")]
+    InvalidCode,
+    #[error("agent not found")]
+    AgentNotFound,
     #[error("device still active")]
     DeviceActive,
     #[error("invalid access token")]
@@ -130,6 +134,17 @@ impl AppError {
             Self::DeviceNotFound => (
                 StatusCode::NOT_FOUND,
                 reason("not_found", "No device with that id still has access."),
+            ),
+            Self::InvalidCode => (
+                StatusCode::UNAUTHORIZED,
+                reason(
+                    "unauthorized",
+                    "That enrolment code is unknown, used or expired. Make a new one.",
+                ),
+            ),
+            Self::AgentNotFound => (
+                StatusCode::NOT_FOUND,
+                reason("not_found", "No Umbra agent with that id still has access."),
             ),
             Self::DeviceActive => (StatusCode::CONFLICT, reason("conflict", "Revoke it first.")),
             Self::InvalidToken => (

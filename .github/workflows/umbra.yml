@@ -1,4 +1,5 @@
-# Umbra's agent: lint and test on each platform it collects from.
+# Umbra's agent and its protocol crate: lint and test on each platform the
+# agent collects from.
 
 name: Umbra agent
 
@@ -6,6 +7,7 @@ on:
   push:
     paths:
       - "apps/umbra/**"
+      - "crates/umbra-proto/**"
       - ".github/workflows/umbra.yml"
   workflow_dispatch:
 
@@ -33,9 +35,18 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: apps/umbra
+          workspaces: |
+            apps/umbra
+            crates/umbra-proto
 
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
       - run: cargo run --locked --quiet -- snapshot --pretty
+
+      - run: cargo fmt --check
+        working-directory: crates/umbra-proto
+      - run: cargo clippy --locked --all-targets -- -D warnings
+        working-directory: crates/umbra-proto
+      - run: cargo test --locked
+        working-directory: crates/umbra-proto

@@ -46,6 +46,9 @@ describe("access: every route but /health", () => {
       ["GET", "/auth/devices"],
       ["GET", "/agent/status"],
       ["GET", "/compute/runtime"],
+      ["GET", "/umbra/fleet"],
+      ["POST", "/umbra/codes", {}],
+      ["DELETE", "/umbra/agents/any"],
     ];
     for (const [method, path, json] of routes) {
       const response = await server.request(method, path, {

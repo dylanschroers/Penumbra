@@ -4,9 +4,13 @@ const USAGE: &str = "\
 Usage: umbra <command>
 
 Commands:
-  snapshot [--pretty]  Print this machine's state as JSON
-  version              Print the agent version
-  help                 Print this help
+  snapshot [--pretty]                   Print this machine's state as JSON
+  enroll <server> <code> [--allow-http] Join a Penumbra server with a code from it
+  run [--once]                          Report to the server until stopped, or once
+  version                               Print the agent version
+  help                                  Print this help
+
+State lives in UMBRA_STATE_DIR, else $STATE_DIRECTORY, else a per-OS default.
 ";
 
 fn main() -> ExitCode {
@@ -15,6 +19,10 @@ fn main() -> ExitCode {
     match args.as_slice() {
         ["snapshot"] => print_snapshot(false),
         ["snapshot", "--pretty"] => print_snapshot(true),
+        ["enroll", server, code] => enroll(server, code, false),
+        ["enroll", server, code, "--allow-http"] => enroll(server, code, true),
+        ["run"] => run(false),
+        ["run", "--once"] => run(true),
         ["version" | "--version" | "-V"] => print_out(&format!("umbra {}\n", umbra::VERSION)),
         ["help" | "--help" | "-h"] => print_out(USAGE),
         _ => {
@@ -22,6 +30,96 @@ fn main() -> ExitCode {
             ExitCode::from(2)
         }
     }
+}
+
+fn fail(message: &str) -> ExitCode {
+    eprintln!("umbra: {message}");
+    ExitCode::FAILURE
+}
+
+fn state_dir() -> std::path::PathBuf {
+    umbra::state::dir(|key| std::env::var(key).ok())
+}
+
+fn enroll(server: &str, code: &str, allow_http: bool) -> ExitCode {
+    let dir = state_dir();
+    match umbra::state::load(&dir) {
+        Ok(Some(existing)) => {
+            return fail(&format!(
+                "already enrolled with {} as {}. Remove {} to enroll again.",
+                existing.server,
+                existing.agent_id,
+                dir.join("agent.json").display()
+            ));
+        }
+        Ok(None) => {}
+        Err(error) => return fail(&format!("could not read state: {error}")),
+    }
+    let base = match umbra::client::check_url(server, allow_http) {
+        Ok(base) => base,
+        Err(message) => return fail(&message),
+    };
+    let http = match umbra::client::Http::new(base.clone()) {
+        Ok(http) => http,
+        Err(message) => return fail(&message),
+    };
+    let request = umbra_proto::wire::EnrollRequest {
+        code: code.to_owned(),
+        hostname: umbra::collect().inventory.hostname,
+    };
+    let reply = match http.enroll(&request) {
+        Ok(reply) => reply,
+        Err(error) => return fail(&format!("enrolment failed: {error}")),
+    };
+    let state = umbra::state::State {
+        server: base,
+        agent_id: reply.agent_id,
+        token: reply.token,
+        seq: 0,
+        allow_http,
+    };
+    if let Err(error) = umbra::state::save(&dir, &state) {
+        return fail(&format!("enrolled, but could not save state: {error}"));
+    }
+    print_out(&format!(
+        "Enrolled as {} with {}. Start reporting with `umbra run`.\n",
+        state.agent_id, state.server
+    ))
+}
+
+fn run(once: bool) -> ExitCode {
+    let dir = state_dir();
+    let mut state = match umbra::state::load(&dir) {
+        Ok(Some(state)) => state,
+        Ok(None) => return fail("not enrolled: run `umbra enroll <server> <code>` first"),
+        Err(error) => return fail(&format!("could not read state: {error}")),
+    };
+    let base = match umbra::client::check_url(&state.server, state.allow_http) {
+        Ok(base) => base,
+        Err(message) => return fail(&message),
+    };
+    let http = match umbra::client::Http::new(base) {
+        Ok(http) => http,
+        Err(message) => return fail(&message),
+    };
+    if once {
+        let mut save = |state: &umbra::state::State| umbra::state::save(&dir, state);
+        return match umbra::run::tick(&http, &mut state, umbra::collect(), &mut save) {
+            umbra::run::Outcome::Sent { .. } => ExitCode::SUCCESS,
+            umbra::run::Outcome::Failed => ExitCode::FAILURE,
+            umbra::run::Outcome::Refused(reason) => {
+                fail(&format!("the server refused this agent: {reason}"))
+            }
+        };
+    }
+    let reason = umbra::run::run(
+        &http,
+        &mut state,
+        umbra::collect,
+        |state| umbra::state::save(&dir, state),
+        std::thread::sleep,
+    );
+    fail(&format!("the server refused this agent: {reason}"))
 }
 
 fn print_snapshot(pretty: bool) -> ExitCode {

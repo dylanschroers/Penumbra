@@ -8,10 +8,16 @@ publish = false
 description = "Umbra's on-device agent: reads system state for the Penumbra server"
 
 [dependencies]
+umbra-proto = { path = "../../crates/umbra-proto" }
+reqwest = { version = "0.13.5", default-features = false, features = ["blocking", "json", "rustls-no-provider"] }
+rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 sysinfo = { version = "0.38.4", default-features = false, features = ["disk", "network", "system"] }
 time = { version = "0.3.55", features = ["formatting", "macros"] }
+
+[dev-dependencies]
+tempfile = "3.27.0"
 
 [lints.rust]
 unsafe_code = "forbid"

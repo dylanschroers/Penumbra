@@ -46,7 +46,7 @@ fn inventory(system: &System) -> Inventory {
     Inventory {
         hostname: System::host_name().unwrap_or_default(),
         os: Os {
-            family: shape::os_family(std::env::consts::OS).to_owned(),
+            family: shape::os_family(std::env::consts::OS),
             name: System::name().unwrap_or_default(),
             version: System::os_version().unwrap_or_default(),
             kernel: System::kernel_version(),

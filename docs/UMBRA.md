@@ -8,8 +8,8 @@ The agent's collectors exist (slice 1); the rest is [Planned](#planned).
 ## The agent
 
 `apps/umbra` is a standalone Rust crate (its own `Cargo.lock`, toolchain and
-lints, as `apps/server-rs`). It only reads: it starts no process and writes
-nothing.
+lints, as `apps/server-rs`). It only reads the machine: it starts no process
+and writes nothing but its own state file.
 
 ```bash
 cd apps/umbra
@@ -17,7 +17,8 @@ cargo run -- snapshot --pretty   # this machine as JSON
 cargo test                       # shaping rules, plus a real read of this machine
 ```
 
-`umbra snapshot` prints one JSON object (`src/snapshot.rs`, `schema` 1):
+`umbra snapshot` prints one JSON object (`crates/umbra-proto/src/snapshot.rs`,
+`schema` 1):
 
 - **`inventory`**, what rarely changes: hostname, OS (`family` is `linux`,
   `macos` or `windows`), arch, CPU model and cores, boot time, and addresses.
@@ -27,8 +28,7 @@ cargo test                       # shaping rules, plus a real read of this machi
 - **`collectedAt`**, the agent's clock, with milliseconds, in UTC.
 
 Field names follow the Devices module's fleet contract (`host` and `reading`
-in `packages/shared/src/fleet`, on `feat/fleet-contract`), so the server can
-pass them through.
+in `packages/shared/src/fleet`), so the server can pass them through.
 
 What it leaves out or how it labels things (`src/shape.rs`):
 
@@ -47,6 +47,66 @@ What it leaves out or how it labels things (`src/shape.rs`):
 Checked on the MacBook Air (macOS 13, M1). CI runs the tests and a snapshot on
 Linux and macOS (`.github/workflows/umbra.yml`); it has not yet run on the
 fleet's Linux hosts.
+
+## Enrolment and reporting
+
+Built for slice 2. `crates/umbra-proto` holds every message; the agent and
+`apps/server-rs` build against it by path, so a change there is a change to
+both.
+
+```bash
+# on the server machine (or any enrolled client): a code good for 10 minutes
+curl -X POST localhost:8787/umbra/codes -H 'content-type: application/json' \
+  -d '{"kind":"laptop"}'
+# on the machine to watch
+umbra enroll https://server:8787 ABCDE-FGHJK
+umbra run            # or `umbra run --once`
+```
+
+Server routes (`apps/server-rs/src/umbra`):
+
+| Route | Gate | Does |
+|---|---|---|
+| `POST /umbra/codes` `{kind?}` | main gate | One-time code, 10 minutes, Crockford base32. `kind` is a fleet host kind, default `server` |
+| `POST /umbra/enroll` `{code, hostname}` | the code | Spends the code, returns `{agentId, token, config}`. The token starts `umb_` and is shown once |
+| `POST /umbra/ingest` `{seq, snapshot}` | `umb_` token only | Keeps the snapshot if `seq` is above the last one, replies `{acked, config}` |
+| `GET /umbra/fleet` | main gate | The fleet contract: one host per agent that has reported. Links, checks and events are empty until later slices |
+| `DELETE /umbra/agents/{id}` | main gate | Revokes the agent's token |
+
+- **Storage.** `umbra.db` beside the main database (`PENUMBRA_UMBRA_DB` to
+  move it): codes and tokens as SHA-256 only, one row per agent with its
+  latest snapshot.
+- **Tokens stay apart.** The main gate rejects `umb_` tokens and ingest
+  rejects `pen_` tokens, loopback and the server secret, so an agent on the
+  server host gets no extra trust.
+- **Ingest checks the contract's bounds**: `used` never above `total`,
+  `cpuPct` 0 to 100, real IPs and ISO times, capped text and list lengths.
+- **The agent** keeps `agent.json` (server, agent id, token, last `seq`, mode
+  0600) in `UMBRA_STATE_DIR`, else `$STATE_DIRECTORY`, else
+  `/var/lib/umbra`, `~/Library/Application Support/umbra` or
+  `%ProgramData%\umbra`. It saves `seq` before each send, so a crash never
+  reuses one. It reports at the interval the server returns (at least 10 s),
+  backs off from 5 s to 5 minutes on network or server errors, and exits when
+  the server refuses its token.
+- **Plain HTTP is refused** unless `enroll --allow-http`, meant for a server
+  reached over ZeroTier, which encrypts the path.
+
+Checked end to end in `packages/conformance/src/umbra.test.ts`: the release
+agent binary enrolls with the release server, reports twice, appears in
+`GET /umbra/fleet` (parsed with the shared zod schema), and exits once
+revoked.
+
+Not built yet from slice 2:
+
+- **TLS and certificate pinning.** The server still speaks plain HTTP, so for
+  now agents need `--allow-http` over ZeroTier.
+- **A spool.** The server keeps only the latest state, so a failed report is
+  replaced by the next fresh one rather than queued. The spool lands with
+  metric history (slice 5), when old readings have somewhere to go.
+- **`umbra-hub`.** Server logic lives in `apps/server-rs/src/umbra` with its
+  own database thread; it moves to its own crate if a relay ever needs it.
+- **Service units** (systemd, launchd) and the Devices module reading
+  `/umbra/fleet` instead of its sample fleet.
 
 ## Planned
 
@@ -133,13 +193,13 @@ Each is useful on its own.
 | # | Slice | Needs |
 |---|---|---|
 | 1 | Agent collectors (system, inventory) and `umbra snapshot` printing JSON | Built, see [The agent](#the-agent) |
-| 2 | `umbra-proto`, TLS in `server-rs`, enrolment, ingest, spool, monitored hosts in the Devices module (online, last seen, OS, uptime, CPU, memory, disk) | 1 |
+| 2 | `umbra-proto`, TLS in `server-rs`, enrolment, ingest, spool, monitored hosts in the Devices module (online, last seen, OS, uptime, CPU, memory, disk) | Enrolment and ingest built, see [Enrolment and reporting](#enrolment-and-reporting) |
 | 3 | Security events: new listening ports, users or admins, `authorized_keys` and sudoers changes, SSH failure bursts, unexpected reboots and kernel panics | 2 |
 | 4 | Sensor on `netscan-core`: LAN host list, OUI vendors, new and unmanaged device events | 2, NetScanner split |
 | 5 | Metric history and charts | 2 |
 | 6 | Alerts out (ntfy or webhook): offline, disk thresholds | 3 |
 
-Slice 2 is next.
+Slice 2 is in progress.
 
 Later, unscheduled: cross-device correlation, reachability probes between
 agents, per-device baselines, Proxmox API, OSV matching of package lists,

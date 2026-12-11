@@ -5,7 +5,7 @@ use std::net::IpAddr;
 
 use time::{OffsetDateTime, format_description::FormatItem, macros::format_description};
 
-use crate::snapshot::{Address, Disk, Network};
+use crate::snapshot::{Address, Disk, Network, OsFamily};
 
 /// One disk as the OS lists it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -107,13 +107,14 @@ pub fn network(iface: &str, ip: IpAddr) -> Network {
     }
 }
 
-/// `std::env::consts::OS` as the fleet contract names it.
+/// `std::env::consts::OS` as the fleet contract names it. Umbra builds only
+/// for these three.
 #[must_use]
-pub fn os_family(os: &str) -> &str {
+pub fn os_family(os: &str) -> OsFamily {
     match os {
-        "macos" => "macos",
-        "windows" => "windows",
-        _ => "linux",
+        "macos" => OsFamily::Macos,
+        "windows" => OsFamily::Windows,
+        _ => OsFamily::Linux,
     }
 }
 
@@ -266,8 +267,8 @@ mod tests {
 
     #[test]
     fn names_os_families() {
-        assert_eq!(os_family("macos"), "macos");
-        assert_eq!(os_family("linux"), "linux");
-        assert_eq!(os_family("windows"), "windows");
+        assert_eq!(os_family("macos"), OsFamily::Macos);
+        assert_eq!(os_family("linux"), OsFamily::Linux);
+        assert_eq!(os_family("windows"), OsFamily::Windows);
     }
 }

@@ -3,6 +3,7 @@ use std::sync::Arc;
 use crate::{
     agent::PendingCalls, clock::Clock, config::Config, db::Db, devices::store::Devices,
     finances::coinbase::Coinbase, runtime::supervisor::Supervisor, sync::agent_tasks::AgentTasks,
+    umbra::store::Umbra,
 };
 
 #[derive(Clone, Debug)]
@@ -24,6 +25,8 @@ pub struct AppState {
     pub runtime_lock: Arc<tokio::sync::Mutex<()>>,
     /// Set when `PENUMBRA_COINBASE_KEY_FILE` names a usable key.
     pub coinbase: Option<Arc<Coinbase>>,
+    /// Set when `umbra.db` is open.
+    pub umbra: Option<Umbra>,
 }
 
 impl AppState {
@@ -44,6 +47,7 @@ impl AppState {
             supervisor: None,
             runtime_lock: Arc::default(),
             coinbase: None,
+            umbra: None,
         }
     }
 }
