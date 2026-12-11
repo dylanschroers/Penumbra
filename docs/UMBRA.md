@@ -105,8 +105,12 @@ Not built yet from slice 2:
   metric history (slice 5), when old readings have somewhere to go.
 - **`umbra-hub`.** Server logic lives in `apps/server-rs/src/umbra` with its
   own database thread; it moves to its own crate if a relay ever needs it.
-- **Service units** (systemd, launchd) and the Devices module reading
-  `/umbra/fleet` instead of its sample fleet.
+- **Service units** (systemd, launchd).
+
+The Devices module polls `/umbra/fleet` every 15 s and parses it with the
+shared schema. A server without Umbra answers 404, so the module draws its
+labelled sample fleet; a live fleet with no hosts says how to enroll one. On
+a live fleet the Clients tab assigns the real device tokens.
 
 ## Planned
 

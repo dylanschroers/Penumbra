@@ -13,11 +13,12 @@ import {
 } from "react";
 import { sampleClients, sampleFleet } from "./sample";
 import { type DeviceList, useDeviceList } from "./useDeviceList";
+import { type FleetSource, useFleet } from "./useFleet";
 import { orderEvents } from "./view";
 
-// The fleet is sample data until Umbra serves /umbra/fleet; it is rebuilt
-// against the clock so it never goes stale on screen. Acknowledgements last
-// until reload. The Clients tab uses the real token list.
+// The fleet comes from /umbra/fleet. A server without Umbra gets the sample
+// fleet, rebuilt against the clock so it never goes stale on screen, and
+// labelled as such. Acknowledgements last until reload.
 
 const TICK_MS = 15_000;
 
@@ -28,6 +29,9 @@ interface DevicesState {
   setTab: (tab: Tab) => void;
   now: number;
   fleet: Fleet;
+  source: FleetSource;
+  /** The last poll failed; `fleet` is what was there before. */
+  fleetError: string | null;
   clients: ClientAssignment;
   selected: string | null;
   select: (hostId: string | null) => void;
@@ -51,19 +55,22 @@ export function DevicesProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(id);
   }, []);
 
+  const feed = useFleet(now);
   const fleet = useMemo(() => {
-    const base = sampleFleet(now);
+    const base = feed.live ?? sampleFleet(now);
     const events = base.events.map((e) =>
       acked[e.id] && !e.acknowledgedAt
         ? { ...e, acknowledgedAt: acked[e.id] ?? null }
         : e,
     );
     return { ...base, events: orderEvents(events) };
-  }, [now, acked]);
+  }, [now, acked, feed.live]);
 
+  const live = feed.source === "live";
   const clients = useMemo(
-    () => assignClients(fleet.hosts, sampleClients(now)),
-    [fleet, now],
+    () =>
+      assignClients(fleet.hosts, live ? tokens.devices : sampleClients(now)),
+    [fleet, now, live, tokens.devices],
   );
 
   const value: DevicesState = {
@@ -71,6 +78,8 @@ export function DevicesProvider({ children }: { children: ReactNode }) {
     setTab,
     now,
     fleet,
+    source: feed.source,
+    fleetError: feed.error,
     clients,
     selected,
     select,

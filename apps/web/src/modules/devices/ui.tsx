@@ -45,7 +45,18 @@ export function Meter({
 export function SampleNote() {
   return (
     <p className="fl__sample">
-      Sample fleet. Live data arrives with the Umbra agent.
+      Sample fleet: this server has no Umbra yet. Live data arrives once it
+      does.
+    </p>
+  );
+}
+
+export function NoAgentsNote() {
+  return (
+    <p className="fl__sample">
+      No machine reports yet. Make a code with <code>POST /umbra/codes</code>,
+      then run <code>umbra enroll &lt;server&gt; &lt;code&gt;</code> on the
+      machine.
     </p>
   );
 }

@@ -31,7 +31,23 @@ const tokens = vi.hoisted(() => ({
 }));
 
 vi.mock("./useDeviceList", () => ({ useDeviceList: () => tokens }));
-vi.mock("../../api", () => ({ getServerUrl: () => "http://server" }));
+const server = vi.hoisted(() => {
+  class ApiError extends Error {
+    constructor(
+      message: string,
+      readonly status: number,
+    ) {
+      super(message);
+    }
+  }
+  return { ApiError, api: vi.fn() };
+});
+
+vi.mock("../../api", () => ({
+  getServerUrl: () => "http://server",
+  ApiError: server.ApiError,
+  api: server.api,
+}));
 
 const hosts = sampleFleet(Date.now()).hosts;
 
@@ -57,6 +73,7 @@ const click = async (el: Element | null | undefined) => {
 };
 
 beforeEach(() => {
+  server.api.mockRejectedValue(new server.ApiError("Route not found", 404));
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -133,5 +150,51 @@ describe("Devices split view", () => {
     expect(container.textContent).toContain("Real laptop token");
     expect(container.textContent).toContain("Add device");
     expect(container.textContent).not.toContain("Sample fleet");
+  });
+
+  it("draws the server's fleet when it has Umbra, with the real tokens", async () => {
+    const live = sampleFleet(Date.now());
+    const only = live.hosts[0];
+    if (!only) throw new Error("sample has hosts");
+    server.api.mockResolvedValue({
+      ...live,
+      hosts: [{ ...only, name: "live-box" }],
+      links: [],
+      checks: [],
+      events: [],
+    });
+    await mount(
+      <DevicesProvider>
+        <DevicesExpanded />
+      </DevicesProvider>,
+    );
+    expect(server.api).toHaveBeenCalledWith("/umbra/fleet");
+    expect(container.textContent).toContain("live-box");
+    expect(container.textContent).not.toContain("Sample fleet");
+  });
+
+  it("says how to enroll when Umbra has no machines yet", async () => {
+    server.api.mockResolvedValue({
+      generatedAt: new Date().toISOString(),
+      hosts: [],
+      links: [],
+      checks: [],
+      events: [],
+    });
+    await mount(
+      <DevicesProvider>
+        <DevicesExpanded />
+      </DevicesProvider>,
+    );
+    expect(container.textContent).toContain("No machine reports yet");
+  });
+
+  it("keeps the sample, labelled, when the server has no Umbra", async () => {
+    await mount(
+      <DevicesProvider>
+        <DevicesExpanded />
+      </DevicesProvider>,
+    );
+    expect(container.textContent).toContain("Sample fleet");
   });
 });
