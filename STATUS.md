@@ -33,6 +33,14 @@ Not verified: the MSI desktop app taking an update or syncing to serverbox
 Finances, one slice per session ([docs/FINANCES.md](docs/FINANCES.md)): the
 Spending, Stocks and Bets tabs still hold data in memory only.
 
+Then, in order:
+1. Devices module visualization (fleet monitoring view).
+2. Umbra: on-device and network monitoring that feeds the Devices module.
+3. Mutation testing, important: `cargo-mutants` on apps/server-rs with
+   conformance as the test command, then Stryker on the TS packages. Rust
+   has ~20 unit tests, so server behavior rests almost entirely on
+   conformance; surviving mutants show where it doesn't really check.
+
 ## Known gaps
 
 - No end-to-end smoke test; "runs in the app" is checked by hand.
