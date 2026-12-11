@@ -23,7 +23,7 @@ Not verified: the MSI desktop app taking an update or syncing to serverbox
 | `chore/lean` | Removes the Node server and the Model Lab, dead code they left, and docs that described them | Ready for review. Lint, typecheck, tests, conformance (248, none skipped) and `cargo check` pass. |
 | `feat/rust-server` | The MSI runs the server natively with systemd and self-updates; releases publish only after every platform builds | 3 commits ahead of main, pushed, not merged. The MSI already runs it. |
 | `feat/trading` | Coinbase candle seeding, backtester, and a Paper tab in Finances; no keys, no orders | 5 commits, not pushed. Test stack on serverbox (:3300, :3301). The default EMA strategy loses to fees in backtest. |
-| `docs/umbra` | Plan for Umbra, the fleet monitor feeding the Devices module | Plan only; needs a rebase onto main. |
+| `feat/umbra-agent` | Umbra slice 1: `apps/umbra`, a read-only agent whose `umbra snapshot` prints system and inventory JSON in the fleet contract's names; carries the Umbra plan (docs/UMBRA.md) forward from `docs/umbra` | Ready for review, not merged. fmt, clippy and tests pass on macOS; the snapshot was checked on the MacBook Air. Not verified on Linux: no Linux target here; the new CI workflow runs it on ubuntu once pushed. Supersedes `docs/umbra`, which can be deleted after merge. |
 | `feat/voice` | Speech in and out for the assistant | Benchmarks only: fully local misses latency on an 8 GB M1, so the model stays on a GPU host. |
 | `feat/claude-loop` | `claude -p` for planning and review, free models for bulk work | Parked. Far behind main. |
 | `feat/task-projects` | Task projects and completion times | Pre-rewrite history; needs porting to Rust. |
@@ -36,6 +36,8 @@ Spending, Stocks and Bets tabs still hold data in memory only.
 Then, in order:
 1. Devices module visualization (fleet monitoring view).
 2. Umbra: on-device and network monitoring that feeds the Devices module.
+   Slice 1 (agent collectors) is on `feat/umbra-agent`; slice 2 (enrolment,
+   ingest, TLS) is next.
 3. Mutation testing, important: `cargo-mutants` on apps/server-rs with
    conformance as the test command, then Stryker on the TS packages. Rust
    has ~20 unit tests, so server behavior rests almost entirely on

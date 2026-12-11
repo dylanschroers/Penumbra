@@ -1,0 +1,150 @@
+# Penumbra: Umbra
+
+Umbra is a device and network monitor. A small agent runs on each machine and
+pushes system, security, and network state to the Penumbra server; the
+client's Devices module shows it beside the client devices it lists today.
+The agent's collectors exist (slice 1); the rest is [Planned](#planned).
+
+## The agent
+
+`apps/umbra` is a standalone Rust crate (its own `Cargo.lock`, toolchain and
+lints, as `apps/server-rs`). It only reads: it starts no process and writes
+nothing.
+
+```bash
+cd apps/umbra
+cargo run -- snapshot --pretty   # this machine as JSON
+cargo test                       # shaping rules, plus a real read of this machine
+```
+
+`umbra snapshot` prints one JSON object (`src/snapshot.rs`, `schema` 1):
+
+- **`inventory`**, what rarely changes: hostname, OS (`family` is `linux`,
+  `macos` or `windows`), arch, CPU model and cores, boot time, and addresses.
+- **`reading`**, what changes every collection: `cpuPct` (over about 200 ms),
+  `load1` (not on Windows), `mem`, `swap`, and `disks`, all in bytes with
+  `used` never above `total`.
+- **`collectedAt`**, the agent's clock, with milliseconds, in UTC.
+
+Field names follow the Devices module's fleet contract (`host` and `reading`
+in `packages/shared/src/fleet`, on `feat/fleet-contract`), so the server can
+pass them through.
+
+What it leaves out or how it labels things (`src/shape.rs`):
+
+- **Disks.** Pseudo and mirror file systems (tmpfs, squashfs, overlay and
+  the like), mounts under `/System/Volumes/`, `/snap/` and
+  `/var/lib/docker/`, and empty ones. Volumes sharing one pool of space (APFS
+  volumes in a container, btrfs subvolumes) report the same total and free
+  space, so only the shortest mount of each pool is kept. `used` is total
+  minus available, as `df` shows it.
+- **Addresses.** Loopback, link-local and unspecified addresses are dropped.
+  `zerotier` is by interface name (`zt*` on Linux, `feth*` on macOS), `lan` is
+  a private IPv4 or unique-local IPv6 address, anything else is `other`.
+  Temporary IPv6 addresses rotate, so they will change the inventory hash
+  about daily.
+
+Checked on the MacBook Air (macOS 13, M1). CI runs the tests and a snapshot on
+Linux and macOS (`.github/workflows/umbra.yml`); it has not yet run on the
+fleet's Linux hosts.
+
+## Planned
+
+### Shape
+
+```text
+ agent (each device)                    Penumbra server (Rust)       client
+ collectors -> spool -> uploader  --->  /umbra/enroll, /umbra/ingest  ---> Devices module
+ (sensor role: LAN discovery)    <---   config in each ingest reply
+                                        umbra-hub crate, umbra.db
+```
+
+### Decisions
+
+- **Outbound push only.** Agents open no ports and work behind NAT. The server
+  steers intervals and collectors through the config it returns on each
+  ingest; there is no server-to-agent channel.
+- **Plane B data.** The device holds the truth and the server caches it.
+  Telemetry never goes through task sync, the outbox, or `rev`. The UI shows
+  staleness ("last seen 4m ago") and never acts on stale data.
+- **Separate `umbra.db`.** Telemetry writes far more often than tasks; its own
+  file keeps retention and VACUUM apart from task data.
+- **Agent tokens are separate.** An `umbra_agents` table and an `umb_` prefix,
+  built like the device tokens (32 random bytes, SHA-256, revocation). They
+  are valid on `/umbra/ingest` only, so a compromised device can't sync tasks
+  or call `/agent`. Enrolment: the client mints a short-lived one-time code
+  behind the server's gate (`http/auth.rs`); `umbra enroll <server> <code>`
+  exchanges it for the token and pins the server's certificate fingerprint.
+- **TLS in `server-rs`.** It serves plain HTTP today, with no TLS in the
+  binary or its compose stack. Slice 2 adds a rustls listener with a
+  self-signed certificate made on first start, so enrolment has something to
+  pin. The agent refuses plain `http://` unless started with an explicit flag
+  for a server reached only over an encrypted overlay such as ZeroTier.
+- **Ingest has its own gate.** Every route but `/health` passes the server's
+  gate (a device token, the secret, or loopback). Umbra read routes and code
+  minting use it unchanged. `/umbra/enroll` and `/umbra/ingest` bypass it and
+  take only the one-time code or an `umb_` token: never loopback, never a
+  device token, and the main gate never accepts an `umb_` token. An agent on
+  the server host must not inherit loopback trust.
+- **No trust in agent clocks.** Rows store the agent's time and the server's
+  receive time; ordering uses receive time and a per-agent `seq`, which also
+  makes retries idempotent.
+- **Read-only agent, no remote exec.** Runs as a dedicated `umbra` user (in
+  `adm` on Linux for auth logs), with `CAP_NET_RAW` only for the sensor role.
+  Collectors that need root report "unavailable".
+- **Relay-ready protocol.** A future site relay forwards agent batches
+  unchanged (agent id and `seq` intact) and adds its own identity. Server
+  logic lives in its own `umbra-hub` crate so it can later run as a separate
+  binary. No relay is built until a real multi-site setup needs one.
+- **Sensor is mostly passive.** Passive capture always on, ARP sweeps on a
+  slow interval, port scans only on demand or against newly seen hosts.
+
+### Code
+
+| Piece | Where | Source |
+|---|---|---|
+| `umbra-proto` | `crates/umbra-proto` | New: enrol and ingest types, batch envelope, `seq`/ack |
+| Agent | `apps/umbra` | New: collectors, scheduler, SQLite spool, uploader, `enroll`, systemd and launchd units |
+| `umbra-hub` | `crates/umbra-hub`, mounted in `apps/server-rs` | New: enrol, ingest, latest state, snapshot diff to events, rollups, retention, read API |
+| Read API contract | `packages/shared` (zod) | Existing convention, checked by `packages/conformance` |
+| Devices module | `apps/web/src/modules/devices` | Existing: client tokens with presence and details. Umbra adds monitored hosts to it |
+| LAN discovery | `netscan-core`, pinned git dependency | Extracted from NetScanner: `packet/`, `passive/`, `device.rs` `on_link`, capture checks, `scanner/` |
+
+The agent and `server-rs` share `umbra-proto` by path.
+
+NetScanner (`dylanschroers/NetScanner`) is split into the `netscan-core`
+library and its TUI on the `refactor/core-split` branch. Slice 4 adds a merged
+host record (ARP MAC, DHCP hostname, DNS names, first and last seen) and a
+continuous mode to the core. It is IPv4 only.
+
+### Storage
+
+- Latest state: one row per agent.
+- Inventory snapshots: sent only when their hash changes; the server diffs
+  consecutive snapshots into events.
+- Metrics: a narrow table; raw for 24 h, 5-minute rollups for 30 days, hourly
+  for a year.
+- Events: append-only, with kind, severity, device, seen time, acknowledged.
+
+### Slices
+
+Each is useful on its own.
+
+| # | Slice | Needs |
+|---|---|---|
+| 1 | Agent collectors (system, inventory) and `umbra snapshot` printing JSON | Built, see [The agent](#the-agent) |
+| 2 | `umbra-proto`, TLS in `server-rs`, enrolment, ingest, spool, monitored hosts in the Devices module (online, last seen, OS, uptime, CPU, memory, disk) | 1 |
+| 3 | Security events: new listening ports, users or admins, `authorized_keys` and sudoers changes, SSH failure bursts, unexpected reboots and kernel panics | 2 |
+| 4 | Sensor on `netscan-core`: LAN host list, OUI vendors, new and unmanaged device events | 2, NetScanner split |
+| 5 | Metric history and charts | 2 |
+| 6 | Alerts out (ntfy or webhook): offline, disk thresholds | 3 |
+
+Slice 2 is next.
+
+Later, unscheduled: cross-device correlation, reachability probes between
+agents, per-device baselines, Proxmox API, OSV matching of package lists,
+Windows, signed agent updates, one read-only assistant tool (adding it bumps
+the eval suite, see [EVAL.md](EVAL.md)).
+
+Not planned: remote shell or actions, full packet capture or IDS, log
+shipping.

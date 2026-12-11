@@ -35,6 +35,7 @@ packages/shared/src/   seam between server and clients
   compute/ devices/ identity/ net/
 packages/conformance/  black-box server tests, generated server contracts
 apps/server-rs/src/    the server (docs/SERVER.md)
+apps/umbra/src/        Umbra's on-device agent (docs/UMBRA.md)
 apps/web/src/
   shell/               launcher, desk windowing, dock, file sidebar, status pill
   workspace/           module registry
