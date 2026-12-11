@@ -22,6 +22,7 @@ Not verified: the MSI desktop app taking an update or syncing to serverbox
 |---|---|---|
 | `chore/lean` | Removes the Node server and the Model Lab, dead code they left, and docs that described them | Ready for review. Lint, typecheck, tests, conformance (248, none skipped) and `cargo check` pass. |
 | `feat/finance-sync` | Sync handles any number of tables (`/sync/<table>`, tasks unchanged on the wire), and the Spending tab is a synced `transactions` table (FINANCES.md slices 1 and 2) | Ready for review, not merged. Lint, typecheck, tests, clippy, `cargo test` and conformance (280, none skipped) pass. Checked headless in the web app: add, edit and delete survive reload. Not verified: a transaction syncing between two real devices (covered by conformance and unit tests only), and the Tauri desktop app. |
+| `feat/finance-holdings` | On top of `feat/finance-sync`: the Stocks and Bets tabs store synced `trades`, `prices` and `bets` tables instead of sample data, and their forms check the shared schemas | Ready for review, not merged; merge after `feat/finance-sync`. Lint, typecheck, tests (421 web), clippy, `cargo test` and conformance (326) pass. A component test drives the real module against a real database: a trade, its price and a bet are stored and survive a remount. Not verified: in a browser (the headless dev server was blocked this session) and between two devices. |
 | `feat/rust-server` | The MSI runs the server natively with systemd and self-updates; releases publish only after every platform builds | 3 commits ahead of main, pushed, not merged. The MSI already runs it. |
 | `feat/trading` | Coinbase candle seeding, backtester, and a Paper tab in Finances; no keys, no orders | 5 commits, not pushed. Test stack on serverbox (:3300, :3301). The default EMA strategy loses to fees in backtest. |
 | `docs/umbra` | Plan for Umbra, the fleet monitor feeding the Devices module | Plan only; needs a rebase onto main. |
@@ -32,8 +33,8 @@ Not verified: the MSI desktop app taking an update or syncing to serverbox
 ## Next
 
 Finances, one slice per session ([docs/FINANCES.md](docs/FINANCES.md)):
-Spending syncs on `feat/finance-sync`; the Stocks and Bets tabs still hold
-data in memory only.
+Spending syncs on `feat/finance-sync`; stocks, prices and bets on
+`feat/finance-holdings`. Every finance tab now keeps its data.
 
 Then, in order:
 1. Devices module visualization (fleet monitoring view).

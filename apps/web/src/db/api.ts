@@ -3,24 +3,35 @@
 // (./tauriExec.ts) on desktop.
 
 import {
+  type BetInput,
+  type BetRow,
+  betInput,
+  bets,
   createTaskInput,
   LOCAL_USER_ID,
   type NewTaskRow,
-  type NewTransactionRow,
   nextUpdatedAt,
+  type PriceInput,
+  type PriceRow,
+  priceInput,
+  prices,
   type SyncRowOf,
   type SyncTableName,
   syncTableNames,
   type TaskRow,
+  type TradeInput,
+  type TradeRow,
   type TransactionInput,
   type TransactionRow,
   tasks,
+  tradeInput,
+  trades,
   transactionInput,
   transactions,
   type UpdateTaskInput,
   updateTaskInput,
 } from "@penumbra/shared";
-import { desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { drizzle } from "drizzle-orm/sqlite-proxy";
 import type { z } from "zod";
@@ -138,6 +149,64 @@ export function createDbApi(exec: RawExec) {
     return true;
   }
 
+  /** Inserts a new owned row and queues it, in one transaction. */
+  async function insertOwned<Row>(
+    name: SyncTableName,
+    values: Record<string, unknown>,
+    id: string = crypto.randomUUID(),
+  ): Promise<Row> {
+    const synced = syncedTables[name];
+    const now = new Date().toISOString();
+    return transaction(async (db) => {
+      const [created] = await db
+        .insert(synced.table)
+        .values({
+          ...values,
+          id,
+          userId: LOCAL_USER_ID,
+          createdAt: now,
+          updatedAt: now,
+        } as never)
+        .returning();
+      await enqueue(db, name, id);
+      return created as Row;
+    });
+  }
+
+  /** Replaces the given fields and revives a deleted row, bumping `updatedAt` past the stored one. */
+  async function updateOwned<Row>(
+    name: SyncTableName,
+    id: string,
+    values: Record<string, unknown>,
+  ): Promise<Row> {
+    const synced = syncedTables[name];
+    return transaction(async (db) => {
+      const updatedAt = await nextStamp(db, synced, id);
+      if (!updatedAt) throw new Error(`${name} row not found: ${id}`);
+      const [updated] = await db
+        .update(synced.table)
+        .set({ ...values, updatedAt, deletedAt: null } as never)
+        .where(eq(synced.id, id))
+        .returning();
+      await enqueue(db, name, id);
+      return updated as Row;
+    });
+  }
+
+  /** Soft delete: the tombstone syncs. */
+  async function deleteOwned(name: SyncTableName, id: string): Promise<void> {
+    const synced = syncedTables[name];
+    await transaction(async (db) => {
+      const stamp = await nextStamp(db, synced, id);
+      if (!stamp) return;
+      await db
+        .update(synced.table)
+        .set({ deletedAt: stamp, updatedAt: stamp } as never)
+        .where(eq(synced.id, id));
+      await enqueue(db, name, id);
+    });
+  }
+
   return {
     async listTasks(): Promise<TaskRow[]> {
       const db = await ready;
@@ -210,22 +279,9 @@ export function createDbApi(exec: RawExec) {
 
     async createTransaction(input: TransactionInput): Promise<TransactionRow> {
       const data = transactionInput.parse(input);
-      const now = new Date().toISOString();
-      const row: NewTransactionRow = {
-        id: crypto.randomUUID(),
-        userId: LOCAL_USER_ID,
-        date: data.date,
-        amountCents: data.amountCents,
-        payee: data.payee,
-        category: data.category,
+      return insertOwned("transactions", {
+        ...data,
         notes: data.notes ?? null,
-        createdAt: now,
-        updatedAt: now,
-      };
-      return transaction(async (db) => {
-        const [created] = await db.insert(transactions).values(row).returning();
-        await enqueue(db, "transactions", row.id);
-        return created!;
       });
     },
 
@@ -235,37 +291,80 @@ export function createDbApi(exec: RawExec) {
       input: TransactionInput,
     ): Promise<TransactionRow> {
       const data = transactionInput.parse(input);
-      return transaction(async (db) => {
-        const updatedAt = await nextStamp(db, syncedTables.transactions, id);
-        if (!updatedAt) throw new Error(`Transaction not found: ${id}`);
-        const [updated] = await db
-          .update(transactions)
-          .set({
-            date: data.date,
-            amountCents: data.amountCents,
-            payee: data.payee,
-            category: data.category,
-            notes: data.notes ?? null,
-            updatedAt,
-          })
-          .where(eq(transactions.id, id))
-          .returning();
-        await enqueue(db, "transactions", id);
-        return updated!;
+      return updateOwned("transactions", id, {
+        ...data,
+        notes: data.notes ?? null,
       });
     },
 
-    /** Soft delete: the tombstone syncs. */
     async deleteTransaction(id: string): Promise<void> {
-      await transaction(async (db) => {
-        const stamp = await nextStamp(db, syncedTables.transactions, id);
-        if (!stamp) return;
-        await db
-          .update(transactions)
-          .set({ deletedAt: stamp, updatedAt: stamp })
-          .where(eq(transactions.id, id));
-        await enqueue(db, "transactions", id);
-      });
+      await deleteOwned("transactions", id);
+    },
+
+    /** Live trades, oldest first: positions replay them in order. */
+    async listTrades(): Promise<TradeRow[]> {
+      const db = await ready;
+      return db
+        .select()
+        .from(trades)
+        .where(isNull(trades.deletedAt))
+        .orderBy(asc(trades.date), asc(trades.createdAt));
+    },
+
+    async createTrade(input: TradeInput): Promise<TradeRow> {
+      const data = tradeInput.parse(input);
+      return insertOwned("trades", { ...data, notes: data.notes ?? null });
+    },
+
+    async updateTrade(id: string, input: TradeInput): Promise<TradeRow> {
+      const data = tradeInput.parse(input);
+      return updateOwned("trades", id, { ...data, notes: data.notes ?? null });
+    },
+
+    async deleteTrade(id: string): Promise<void> {
+      await deleteOwned("trades", id);
+    },
+
+    async listPrices(): Promise<PriceRow[]> {
+      const db = await ready;
+      return db.select().from(prices).where(isNull(prices.deletedAt));
+    },
+
+    /** One row per symbol: creates it, or replaces its price. */
+    async setPrice(input: PriceInput): Promise<PriceRow> {
+      const { symbol, priceCents } = priceInput.parse(input);
+      const db = await ready;
+      const [existing] = await db
+        .select({ id: prices.id })
+        .from(prices)
+        .where(eq(prices.id, symbol));
+      return existing
+        ? updateOwned("prices", symbol, { priceCents })
+        : insertOwned("prices", { priceCents }, symbol);
+    },
+
+    /** Live bets, oldest first. */
+    async listBets(): Promise<BetRow[]> {
+      const db = await ready;
+      return db
+        .select()
+        .from(bets)
+        .where(isNull(bets.deletedAt))
+        .orderBy(asc(bets.date), asc(bets.createdAt));
+    },
+
+    async createBet(input: BetInput): Promise<BetRow> {
+      const data = betInput.parse(input);
+      return insertOwned("bets", { ...data, notes: data.notes ?? null });
+    },
+
+    async updateBet(id: string, input: BetInput): Promise<BetRow> {
+      const data = betInput.parse(input);
+      return updateOwned("bets", id, { ...data, notes: data.notes ?? null });
+    },
+
+    async deleteBet(id: string): Promise<void> {
+      await deleteOwned("bets", id);
     },
 
     async getCursor(name: SyncTableName): Promise<number> {

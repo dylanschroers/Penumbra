@@ -11,7 +11,12 @@ use axum::{
 use crate::{
     agent, devices,
     error::{AppError, json_response},
-    finances::{self, transactions::SyncTransaction},
+    finances::{
+        self,
+        bets::SyncBet,
+        holdings::{SyncPrice, SyncTrade},
+        transactions::SyncTransaction,
+    },
     http::{body, cors},
     runtime,
     state::AppState,
@@ -29,6 +34,18 @@ pub fn router(state: AppState) -> Router {
         .route(
             "/sync/transactions",
             get(sync::pull::<SyncTransaction>).post(sync::push::<SyncTransaction>),
+        )
+        .route(
+            "/sync/trades",
+            get(sync::pull::<SyncTrade>).post(sync::push::<SyncTrade>),
+        )
+        .route(
+            "/sync/prices",
+            get(sync::pull::<SyncPrice>).post(sync::push::<SyncPrice>),
+        )
+        .route(
+            "/sync/bets",
+            get(sync::pull::<SyncBet>).post(sync::push::<SyncBet>),
         )
         .route("/auth/context", get(devices::context))
         .route("/auth/devices", get(devices::list).post(devices::issue))
@@ -84,6 +101,9 @@ pub fn is_known(method: &Method, path: &str) -> bool {
                 path,
                 "/sync/tasks"
                     | "/sync/transactions"
+                    | "/sync/trades"
+                    | "/sync/prices"
+                    | "/sync/bets"
                     | "/auth/devices"
                     | "/agent/chat"
                     | "/agent/tool-result"

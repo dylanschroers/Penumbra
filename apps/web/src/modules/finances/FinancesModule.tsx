@@ -49,9 +49,6 @@ export function FinancesExpanded() {
         )}
         {tab === "bets" && <BetsView />}
       </div>
-      {(tab === "stock" || tab === "bets") && (
-        <p className="fin__sample">Sample data, changes are not saved.</p>
-      )}
     </div>
   );
 }

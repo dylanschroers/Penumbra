@@ -1,8 +1,11 @@
 import {
+  bets,
+  prices,
   type SyncRowOf,
   type SyncTableName,
   syncTableNames,
   tasks,
+  trades,
   transactions,
 } from "@penumbra/shared";
 import { getTableColumns } from "drizzle-orm";
@@ -12,6 +15,9 @@ import type { AnySQLiteColumn, SQLiteTable } from "drizzle-orm/sqlite-core";
 const localTables = {
   tasks,
   transactions,
+  trades,
+  prices,
+  bets,
 } as const satisfies Record<SyncTableName, SQLiteTable>;
 
 export interface SyncedTable {

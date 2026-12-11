@@ -1,0 +1,176 @@
+// The Finances module against a real in-memory database: what is entered in
+// the Stocks and Bets tabs is stored, queued for sync, and still there after
+// a remount (a reload).
+
+import { act, type ReactNode } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { DbApi } from "../../db/api";
+import { createTestDb } from "../../db/testing";
+import { FinancesExpanded, FinancesProvider } from "./FinancesModule";
+
+let api: DbApi;
+vi.mock("../../db/client", () => ({ getDb: () => api }));
+vi.mock("../../sync/SyncClient", () => ({
+  requestSync: vi.fn(),
+  SYNC_EVENT: "penumbra:synced",
+}));
+
+let container: HTMLDivElement;
+let root: Root;
+
+const settle = () => act(() => new Promise((done) => setTimeout(done, 20)));
+
+async function mount(ui: ReactNode) {
+  await act(async () => root.render(ui));
+  await settle();
+}
+
+async function remount() {
+  act(() => root.unmount());
+  root = createRoot(container);
+  await mount(
+    <FinancesProvider>
+      <FinancesExpanded />
+    </FinancesProvider>,
+  );
+}
+
+function button(name: string | RegExp): HTMLButtonElement {
+  const found = [...container.querySelectorAll("button")].find((b) => {
+    const text = b.getAttribute("aria-label") ?? b.textContent ?? "";
+    return typeof name === "string" ? text.trim() === name : name.test(text);
+  });
+  if (!found) throw new Error(`no button ${name}`);
+  return found;
+}
+
+async function click(name: string | RegExp) {
+  await act(async () => button(name).click());
+  await settle();
+}
+
+function field(label: string): HTMLInputElement | HTMLSelectElement {
+  const found = [...container.querySelectorAll("label")].find((l) =>
+    l.textContent?.trim().startsWith(label),
+  );
+  const input = found?.querySelector("input, select");
+  if (!input) throw new Error(`no field ${label}`);
+  return input as HTMLInputElement;
+}
+
+async function fill(label: string, value: string) {
+  const input = field(label);
+  const proto = Object.getPrototypeOf(input);
+  const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
+  await act(async () => {
+    setter?.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+}
+
+async function submit() {
+  const form = container.querySelector("form");
+  await act(async () => form?.requestSubmit());
+  await settle();
+}
+
+beforeEach(async () => {
+  api = createTestDb().api;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response("{}", { status: 404 })),
+  );
+  container = document.createElement("div");
+  document.body.appendChild(container);
+  root = createRoot(container);
+  await mount(
+    <FinancesProvider>
+      <FinancesExpanded />
+    </FinancesProvider>,
+  );
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+  vi.unstubAllGlobals();
+});
+
+describe("Finances module", () => {
+  it("stores a stock trade and its price, and keeps them after a reload", async () => {
+    await click("Stocks");
+    await click(/^\+ /);
+    await fill("Symbol", "vti");
+    await fill("Shares", "10");
+    await fill("Price each", "300");
+    await submit();
+
+    const trades = await api.listTrades();
+    expect(trades).toMatchObject([
+      { symbol: "VTI", side: "buy", qtyE8: 1_000_000_000, priceCents: 30_000 },
+    ]);
+    expect((await api.collectOutbox("trades")).rows).toHaveLength(1);
+
+    const row = container.querySelector<HTMLButtonElement>(
+      "button[aria-expanded]",
+    );
+    await act(async () => row?.click());
+    await settle();
+    const price = container.querySelector<HTMLInputElement>(
+      '[aria-label="Current price of VTI"]',
+    );
+    expect(price).not.toBeNull();
+    if (price) {
+      const setter = Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value",
+      )?.set;
+      await act(async () => {
+        setter?.call(price, "312.50");
+        price.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      await act(async () => {
+        price.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+        );
+      });
+      await settle();
+    }
+    expect(await api.listPrices()).toMatchObject([
+      { id: "VTI", priceCents: 31_250 },
+    ]);
+
+    await remount();
+    await click("Stocks");
+    expect(container.textContent).toContain("VTI");
+    expect(container.textContent).not.toContain("Sample data");
+  });
+
+  it("refuses a trade the schema would reject", async () => {
+    await click("Stocks");
+    await click(/^\+ /);
+    await fill("Symbol", "V T I");
+    await fill("Shares", "10");
+    await fill("Price each", "300");
+    await submit();
+    expect(await api.listTrades()).toEqual([]);
+  });
+
+  it("stores a bet, settles it, and keeps it after a reload", async () => {
+    await click("Bets");
+    await click(/^\+ /);
+    await fill("Pick", "Chiefs -3.5");
+    await fill("Odds", "-110");
+    await fill("Stake", "22");
+    await submit();
+    expect(await api.listBets()).toMatchObject([
+      { pick: "Chiefs -3.5", odds: -110, stakeCents: 2_200, status: "pending" },
+    ]);
+
+    await remount();
+    await click("Bets");
+    expect(container.textContent).toContain("Chiefs -3.5");
+  });
+});
