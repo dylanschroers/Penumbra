@@ -294,7 +294,7 @@ export function sampleFleet(now: number): Fleet {
         hostId: "mac",
         kind: "link_degraded",
         severity: "warn",
-        summary: "mac to msi: 3% loss, 41 ms",
+        summary: "MacBook Air to djs-msi: 3% loss, 41 ms",
         detail: { toHostId: "msi", lossPct: 3, latencyMs: 41 },
       },
       m(18),

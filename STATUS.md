@@ -20,7 +20,7 @@ Not verified: the MSI desktop app taking an update or syncing to serverbox
 
 | Branch | What | State |
 |---|---|---|
-| `feat/fleet-contract` | Devices visualization step 1: the fleet read contract (`packages/shared/src/fleet`) and a sample fleet in the Devices module | Contract, derive functions, sample and tests done. No UI or server yet. |
+| `feat/fleet-contract` | Devices fleet view: the read contract (`packages/shared/src/fleet`), a sample fleet, and Overview, Network, Events and Clients tabs with a dock summary | Done on sample data; Clients is the real token list. Not merged. |
 | `feat/rust-server` | The MSI runs the server natively with systemd and self-updates; releases publish only after every platform builds | 3 commits ahead of main, pushed, not merged. The MSI already runs it. |
 | `feat/trading` | Coinbase candle seeding, backtester, and a Paper tab in Finances; no keys, no orders | 5 commits, not pushed. Test stack on serverbox (:3300, :3301). The default EMA strategy loses to fees in backtest. |
 | `docs/umbra` | Plan for Umbra, the fleet monitor feeding the Devices module | Plan only; needs a rebase onto main. |
@@ -34,10 +34,10 @@ Finances, one slice per session ([docs/FINANCES.md](docs/FINANCES.md)): the
 Spending, Stocks and Bets tabs still hold data in memory only.
 
 Then, in order:
-1. Devices module visualization (fleet monitoring view). Step 1, the
-   contract and sample fleet, is on `feat/fleet-contract`. Step 2 builds the
-   Overview, Network, Events and Clients views on the sample. When Umbra
-   lands, conformance must `.parse` its responses with these schemas.
+1. Devices module visualization: done on `feat/fleet-contract`, drawing a
+   sample fleet. Metric history charts wait for real data. When Umbra lands,
+   swap `sampleFleet` in `modules/devices/state.tsx` for `GET /umbra/fleet`
+   and have conformance `.parse` the response with the fleet schemas.
 2. Umbra: on-device and network monitoring that feeds the Devices module.
 3. Mutation testing, important: `cargo-mutants` on apps/server-rs with
    conformance as the test command, then Stryker on the TS packages. Rust
