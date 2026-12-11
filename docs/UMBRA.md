@@ -56,10 +56,10 @@ both.
 
 ```bash
 # on the server machine (or any enrolled client): a code good for 10 minutes
-curl -X POST localhost:8787/umbra/codes -H 'content-type: application/json' \
+curl -X POST localhost:3000/umbra/codes -H 'content-type: application/json' \
   -d '{"kind":"laptop"}'
 # on the machine to watch
-umbra enroll https://server:8787 ABCDE-FGHJK
+umbra enroll https://server:3000 ABCDE-FGHJK
 umbra run            # or `umbra run --once`
 ```
 
