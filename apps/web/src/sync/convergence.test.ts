@@ -17,15 +17,15 @@ function makeServer(): TaskSyncStore {
 /** Mirrors SyncClient.syncNow. */
 async function sync(client: DbApi, server: TaskSyncStore): Promise<void> {
   const drainPush = async () => {
-    const { seqs, rows } = await client.collectOutbox();
+    const { seqs, rows } = await client.collectOutbox("tasks");
     if (rows.length) {
       server.push(rows);
       await client.clearOutbox(seqs);
     }
   };
   const pull = async (): Promise<string> => {
-    const { rows, serverId } = server.pull(await client.getCursor());
-    if (rows.length) await client.applyServerRows(rows);
+    const { rows, serverId } = server.pull(await client.getCursor("tasks"));
+    if (rows.length) await client.applyServerRows("tasks", rows);
     return serverId;
   };
 

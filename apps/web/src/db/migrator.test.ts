@@ -26,10 +26,17 @@ describe("runMigrations", () => {
       "0001_workable_giant_man.sql",
       "0002_outbox.sql",
       "0003_sync_meta.sql",
+      "0004_outbox_table.sql",
+      "0005_transactions.sql",
     ]);
     const tables = tableNames(db);
     expect(tables).toEqual(
-      expect.arrayContaining(["tasks", "_outbox", "_sync_meta"]),
+      expect.arrayContaining([
+        "tasks",
+        "transactions",
+        "_outbox",
+        "_sync_meta",
+      ]),
     );
   });
 
@@ -59,7 +66,11 @@ describe("runMigrations", () => {
     expect(tables).not.toContain("_sync_meta");
 
     injectFault = false;
-    expect(await runMigrations(faulty)).toEqual(["0003_sync_meta.sql"]);
+    expect(await runMigrations(faulty)).toEqual([
+      "0003_sync_meta.sql",
+      "0004_outbox_table.sql",
+      "0005_transactions.sql",
+    ]);
     expect(tableNames(db)).toContain("_sync_meta");
   });
 });

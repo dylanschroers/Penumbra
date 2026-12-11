@@ -1,6 +1,6 @@
 # Penumbra: Sync engine (Plane A)
 
-How owned data (today: tasks) reconciles across devices. Read before touching
+How owned data (tasks and finance transactions) reconciles across devices. Read before touching
 `apps/web/src/sync`, `apps/server-rs/src/sync`, or the sync columns in
 `packages/shared`. A custom pull/push over REST, chosen over PowerSync or
 ElectricSQL because one user with last-write-wins does not justify an extra
@@ -8,7 +8,7 @@ service.
 
 ## The model
 
-Every owned row carries two sync columns (`packages/shared/src/schema/tasks.ts`):
+Every owned row carries two sync columns (e.g. `packages/shared/src/schema/tasks.ts`):
 
 - **`deletedAt`**: soft-delete tombstone, so deletes propagate.
 - **`rev`**: server-assigned, monotonically increasing; the pull cursor. `null`
@@ -18,13 +18,23 @@ The server is the merge authority.
 
 ## A sync round
 
-`SyncClient.ts` runs **push, then pull**:
+`SyncClient.ts` runs **push, then pull**, each over every synced table in
+turn (`syncTables` in `packages/shared/src/validation/sync.ts`):
 
-1. **Push**: drain the client-only `_outbox` table and `POST /sync/tasks` with
-   the full rows. On `2xx`, clear only the outbox seqs that were sent, so a
-   mutation that landed mid-push survives to the next round.
-2. **Pull**: `GET /sync/tasks?since=<MAX(rev)>` and apply with LWW. Pushing
+1. **Push**: drain that table's entries from the client-only `_outbox` and
+   `POST /sync/<table>` with the full rows. On `2xx`, clear only the outbox
+   seqs that were sent, so a mutation that landed mid-push survives to the
+   next round.
+2. **Pull**: `GET /sync/<table>?since=<MAX(rev)>` and apply with LWW. Pushing
    first means the pull returns the server `rev` for rows just pushed.
+
+Each table has its own `rev` sequence and so its own cursor. `_outbox` rows
+name their table in `table_name`; rows from before that column are tasks.
+
+A server from before a table existed answers 404 for its route. The client
+skips that table, keeping its rows in the outbox, and the round still counts
+as connected. A 404 for tasks fails the round: every server has tasks, so it
+means a wrong address, and failover needs to see it.
 
 Triggers: startup, every 15s, the `online` event, and 800ms after a local edit.
 Only the tab that owns the store runs it.
@@ -85,8 +95,18 @@ the old database, so that device re-seeds those rows.
 
 ## Limitations
 
-- **No auth** on `/sync/*`. Before it faces the internet, add per-device tokens
-  or the Identity module.
 - **Single user.** Rows carry `userId` but nothing scopes requests yet.
-- **Tasks only.** Another table adopts sync by adding the two columns and an
-  endpoint pair.
+  `/sync/*` passes the server's gate like every route but `/health`.
+- **Last-write-wins only.** No table merges fields or keeps history.
+
+## Adding a table
+
+1. `packages/shared`: a drizzle table with `id`, `updatedAt`, `deletedAt` and
+   `rev`, a zod row schema, and an entry in `syncTables`.
+2. `apps/web`: a migration (`drizzle-kit generate`, then rename the file into
+   run order and match its journal tag) and an entry in `localTables`
+   (`src/sync/tables.ts`).
+3. `apps/server-rs`: the `CREATE TABLE` and its `rev` index in `db.rs`, an
+   impl of `sync::model::SyncRow` that mirrors the zod schema, the route in
+   `routes.rs`, and the path in `routes::is_known`.
+4. Conformance tests that push, pull and reject what the zod schema rejects.

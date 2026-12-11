@@ -76,7 +76,7 @@ describe("a task write and its outbox entry", () => {
     await expect(api.updateTask(task.id, { title: "after" })).rejects.toThrow();
 
     expect((await api.listTasks())[0]?.title).toBe("before");
-    expect((await api.collectOutbox()).seqs).toHaveLength(1);
+    expect((await api.collectOutbox("tasks")).seqs).toHaveLength(1);
   });
 
   it("rolls back a delete when the outbox insert fails", async () => {
@@ -118,16 +118,16 @@ describe("a task write and its outbox entry", () => {
 
     expect(results.map((r) => r.status)).toEqual(["rejected", "fulfilled"]);
     expect((await api.listTasks()).map((t) => t.title)).toEqual(["survives"]);
-    expect((await api.collectOutbox()).rows.map((r) => r.title)).toEqual([
-      "survives",
-    ]);
+    expect((await api.collectOutbox("tasks")).rows.map((r) => r.title)).toEqual(
+      ["survives"],
+    );
   });
 });
 
 describe("adopting a new server", () => {
   it("changes nothing unless every step succeeds", async () => {
     const { api, failNext } = harness();
-    await api.applyServerRows([
+    await api.applyServerRows("tasks", [
       {
         id: "1",
         userId: "local",
@@ -146,8 +146,8 @@ describe("adopting a new server", () => {
 
     await expect(api.adoptServer("new-server")).rejects.toThrow();
 
-    expect(await api.getCursor()).toBe(4);
-    expect((await api.collectOutbox()).seqs).toHaveLength(0);
+    expect(await api.getCursor("tasks")).toBe(4);
+    expect((await api.collectOutbox("tasks")).seqs).toHaveLength(0);
     expect(await api.getServerId()).toBeNull();
   });
 });

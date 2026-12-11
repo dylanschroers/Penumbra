@@ -1,7 +1,11 @@
 // Push then pull, on startup, every 15s, on `online`, and debounced after a
 // local edit. See docs/SYNC.md.
 
-import type { PullTasksResult } from "@penumbra/shared";
+import {
+  type SyncRowOf,
+  type SyncTableName,
+  syncTableNames,
+} from "@penumbra/shared";
 import { getDb } from "../db/client";
 import {
   authHeaders,
@@ -51,29 +55,64 @@ let syncing = false; // a round is in flight (prevents overlap)
 let inFlight: Promise<void> | null = null; // that round, for awaiting it
 let debounce: ReturnType<typeof setTimeout> | undefined;
 
-async function pushOnce(): Promise<void> {
+interface PullResult<Name extends SyncTableName> {
+  rows: SyncRowOf<Name>[];
+  serverId: string;
+}
+
+/**
+ * A server from before a table existed answers 404 for its route: that table's
+ * rows wait in the outbox until the server is upgraded, and the rest still
+ * sync. Every server has tasks, so a 404 there means a wrong address and fails
+ * the round, which failover relies on.
+ */
+function notOnServer(name: SyncTableName, res: Response): boolean {
+  return res.status === 404 && name !== "tasks";
+}
+
+async function pushTable(name: SyncTableName): Promise<void> {
   const db = getDb();
-  const { seqs, rows } = await db.collectOutbox();
+  const { seqs, rows } = await db.collectOutbox(name);
   if (rows.length === 0) return;
-  const res = await fetch(`${getServerUrl()}/sync/tasks`, {
+  const res = await fetch(`${getServerUrl()}/sync/${name}`, {
     method: "POST",
     headers: { "content-type": "application/json", ...authHeaders() },
     body: JSON.stringify({ rows }),
   });
-  if (!res.ok) throw new Error(`push failed: ${res.status}`);
+  if (notOnServer(name, res)) return;
+  if (!res.ok) throw new Error(`push ${name} failed: ${res.status}`);
   // Clear only the collected seqs: a mutation that landed mid-push survives.
   await db.clearOutbox(seqs);
 }
 
-async function pullOnce(): Promise<{ changed: boolean; serverId: string }> {
+async function pullTable(
+  name: SyncTableName,
+): Promise<{ changed: boolean; serverId: string | null }> {
   const db = getDb();
-  const cursor = await db.getCursor();
-  const res = await fetch(`${getServerUrl()}/sync/tasks?since=${cursor}`, {
+  const cursor = await db.getCursor(name);
+  const res = await fetch(`${getServerUrl()}/sync/${name}?since=${cursor}`, {
     headers: authHeaders(),
   });
-  if (!res.ok) throw new Error(`pull failed: ${res.status}`);
-  const { rows, serverId } = (await res.json()) as PullTasksResult;
-  const changed = rows.length > 0 && (await db.applyServerRows(rows)) > 0;
+  if (notOnServer(name, res)) return { changed: false, serverId: null };
+  if (!res.ok) throw new Error(`pull ${name} failed: ${res.status}`);
+  const { rows, serverId } = (await res.json()) as PullResult<typeof name>;
+  const changed = rows.length > 0 && (await db.applyServerRows(name, rows)) > 0;
+  return { changed, serverId };
+}
+
+async function pushOnce(): Promise<void> {
+  for (const name of syncTableNames) await pushTable(name);
+}
+
+/** Every table's serverId names the same database. */
+async function pullOnce(): Promise<{ changed: boolean; serverId: string }> {
+  let changed = false;
+  let serverId = "";
+  for (const name of syncTableNames) {
+    const result = await pullTable(name);
+    changed = result.changed || changed;
+    serverId ||= result.serverId ?? "";
+  }
   return { changed, serverId };
 }
 

@@ -11,18 +11,25 @@ use axum::{
 use crate::{
     agent, devices,
     error::{AppError, json_response},
-    finances,
+    finances::{self, transactions::SyncTransaction},
     http::{body, cors},
     runtime,
     state::AppState,
-    sync,
+    sync::{self, model::SyncTask},
 };
 
 pub fn router(state: AppState) -> Router {
     let origins = Arc::new(state.config.origins.clone());
     Router::new()
         .route("/health", get(health))
-        .route("/sync/tasks", get(sync::pull).post(sync::push))
+        .route(
+            "/sync/tasks",
+            get(sync::pull::<SyncTask>).post(sync::push::<SyncTask>),
+        )
+        .route(
+            "/sync/transactions",
+            get(sync::pull::<SyncTransaction>).post(sync::push::<SyncTransaction>),
+        )
         .route("/auth/context", get(devices::context))
         .route("/auth/devices", get(devices::list).post(devices::issue))
         .route("/auth/devices/", delete(devices::revoke_empty))
@@ -76,6 +83,7 @@ pub fn is_known(method: &Method, path: &str) -> bool {
             matches!(
                 path,
                 "/sync/tasks"
+                    | "/sync/transactions"
                     | "/auth/devices"
                     | "/agent/chat"
                     | "/agent/tool-result"

@@ -18,7 +18,9 @@ use crate::{
     state::AppState,
 };
 
-pub async fn pull(
+use model::SyncRow;
+
+pub async fn pull<T: SyncRow>(
     State(state): State<AppState>,
     ClientIp(ip): ClientIp,
     headers: HeaderMap,
@@ -26,10 +28,10 @@ pub async fn pull(
 ) -> AppResult<Response> {
     auth::require(&state, &headers, &ip).await?;
     let since = query::since(uri.query());
-    let rows = store::pull(&state.db, since).await?;
+    let rows = store::pull::<T>(&state.db, since).await?;
     let cursor = rows
         .last()
-        .and_then(|row| row.rev)
+        .and_then(SyncRow::rev)
         .map_or_else(|| js::number_to_json(since), |rev| rev.to_string());
     let rows = serde_json::to_string(&rows)
         .map_err(|error| crate::error::AppError::Internal(error.to_string()))?;
@@ -40,7 +42,7 @@ pub async fn pull(
     ))
 }
 
-pub async fn push(
+pub async fn push<T: SyncRow>(
     State(state): State<AppState>,
     ClientIp(ip): ClientIp,
     headers: HeaderMap,
@@ -48,7 +50,7 @@ pub async fn push(
 ) -> AppResult<Response> {
     auth::require(&state, &headers, &ip).await?;
     let body = body.map_or(ParsedBody::None, |Extension(body)| body);
-    let rows = model::parse_push(&body).map_err(crate::error::AppError::Validation)?;
+    let rows = model::parse_push::<T>(&body).map_err(crate::error::AppError::Validation)?;
     let cursor = store::push(&state.db, rows).await?;
     Ok(json_response(
         StatusCode::OK,
