@@ -248,7 +248,7 @@ export function DevicesExpanded() {
   const { tab, setTab, fleet, source, fleetError } = useDevicesState();
   const open = fleet.events.filter((e) => !e.acknowledgedAt).length;
   return (
-    <div className="fl">
+    <div className={`fl${tab === "map" ? " fl--fill" : ""}`}>
       <div className="fl__tabs" role="tablist" aria-label="Umbra">
         {TABS.map((t) => (
           <button
@@ -273,11 +273,14 @@ export function DevicesExpanded() {
         {tab === "events" && <EventsView />}
         {tab === "clients" && <ClientsView />}
       </div>
-      {tab !== "clients" && source === "sample" && <SampleNote />}
-      {tab !== "clients" && source === "live" && fleet.hosts.length === 0 && (
-        <NoAgentsNote />
+      {tab !== "clients" && tab !== "map" && source === "sample" && (
+        <SampleNote />
       )}
-      {fleetError && (
+      {tab !== "clients" &&
+        tab !== "map" &&
+        source === "live" &&
+        fleet.hosts.length === 0 && <NoAgentsNote />}
+      {fleetError && tab !== "map" && (
         <p className="fl__sample" role="alert">
           Couldn't refresh the fleet: {fleetError}
         </p>

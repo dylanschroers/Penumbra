@@ -113,9 +113,14 @@ and a line per kind of traffic (`topology.ts`): measured links by network
 (ZeroTier, LAN, other), Umbra reports from each agent to the server,
 Penumbra sync from hosts with a client token, and VMs to their hypervisor.
 Packets move along live lines; dead ones turn red and stop. The server is the
-host holding the server URL's address, else a node of its own. Drag to pan,
-scroll to zoom, drag a machine to move it (kept in `localStorage`), click one
-for its details, click a legend entry to hide that kind of line. Hosts,
+host holding the server URL's address, else a node of its own. The map fills
+its window. Drag or two-finger scroll to pan, mouse wheel or pinch to zoom,
+double-click or the fit button to bring everything back; panning stops before
+the fleet leaves the screen. Drag a machine to move it (kept in
+`localStorage`). Click a machine for its health and connections, or a line
+for its details: probe latency, jitter and loss each way, an agent's last
+report, or the Penumbra clients on a host. A legend entry hides that kind of
+line. Hosts,
 Links, Events and Clients stay as tabs.
 
 The module polls `/umbra/fleet` every 15 s and parses it with the

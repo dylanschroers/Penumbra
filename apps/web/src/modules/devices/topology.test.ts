@@ -1,5 +1,6 @@
 import { assignClients, type Fleet } from "@penumbra/shared";
 import { describe, expect, it } from "vitest";
+import { clampView, wheelZooms } from "./MapView";
 import { sampleClients, sampleFleet } from "./sample";
 import {
   curve,
@@ -99,5 +100,27 @@ describe("placement", () => {
     expect(packetSeconds(null)).toBe(2.4);
     expect(packetSeconds(0)).toBe(1.2);
     expect(packetSeconds(10_000)).toBe(5);
+  });
+});
+
+describe("map controls", () => {
+  const size = { w: 1000, h: 600 };
+  const box = { x: 0, y: 0, w: 800, h: 500 };
+
+  it("never pans the fleet off screen", () => {
+    const far = clampView({ x: 99_999, y: -99_999, k: 1 }, size, 1, box);
+    expect(far.x).toBe(size.w / 2 + box.w / 2 - 140);
+    expect(far.y).toBe(-(size.h / 2 + box.h / 2 - 140));
+    expect(clampView({ x: 0, y: 0, k: 50 }, size, 1, box).k).toBe(3);
+    expect(clampView({ x: 0, y: 0, k: 0 }, size, 1, box).k).toBe(0.35);
+  });
+
+  it("zooms on a wheel or pinch and pans on a trackpad scroll", () => {
+    const e = { ctrlKey: false, metaKey: false, deltaMode: 0, deltaX: 0 };
+    expect(wheelZooms({ ...e, deltaY: 100 })).toBe(true);
+    expect(wheelZooms({ ...e, deltaY: 6 })).toBe(false);
+    expect(wheelZooms({ ...e, deltaX: 3, deltaY: 60 })).toBe(false);
+    expect(wheelZooms({ ...e, ctrlKey: true, deltaY: 2 })).toBe(true);
+    expect(wheelZooms({ ...e, deltaMode: 1, deltaY: 3 })).toBe(true);
   });
 });

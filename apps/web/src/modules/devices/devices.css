@@ -746,6 +746,16 @@
 
 /* Umbra map: one dark plane, every machine, a line per kind of traffic. */
 
+.fl--fill {
+  height: 100%;
+  min-height: 0;
+}
+
+.fl--fill .fl__panel {
+  flex: 1;
+  min-height: 0;
+}
+
 .um {
   --um-bg: #06070b;
   --um-ink: #e6e9f2;
@@ -761,7 +771,9 @@
   --um-bad: #f43f5e;
   --um-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
   position: relative;
-  height: clamp(26rem, 64vh, 46rem);
+  flex: 1;
+  height: 100%;
+  min-height: 20rem;
   border: 1px solid rgba(148, 163, 184, 0.14);
   border-radius: 14px;
   overflow: hidden;
@@ -1393,4 +1405,149 @@
   .um__inspector {
     animation: none;
   }
+}
+
+.um__edge {
+  cursor: pointer;
+  outline: none;
+}
+
+.um__edge--selected .um__wire {
+  stroke-opacity: 1;
+  stroke-width: 2.4;
+}
+
+.um__edge--selected .um__wire-glow {
+  stroke-opacity: 0.3;
+  stroke-width: 12;
+}
+
+.um__edge:focus-visible .um__wire-glow {
+  stroke-opacity: 0.3;
+}
+
+.um__notices {
+  position: absolute;
+  top: 2.6rem;
+  left: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  max-width: min(34rem, calc(100% - 1.8rem));
+  pointer-events: none;
+}
+
+.um--inspecting .um__notices {
+  max-width: calc(100% - min(21rem, 100% - 1.4rem) - 2.6rem);
+}
+
+.um__notice {
+  margin: 0;
+  padding: 0.3rem 0.6rem;
+  border-left: 2px solid var(--um-warn);
+  border-radius: 4px;
+  background: rgba(13, 16, 24, 0.7);
+  color: var(--um-dim);
+  font-size: 0.66rem;
+  line-height: 1.45;
+}
+
+.um__notice--bad {
+  border-left-color: var(--um-bad);
+  color: var(--um-ink);
+}
+
+.um__wires li {
+  list-style: none;
+}
+
+button.um__wire-row {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.07);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.um__wire-row:hover {
+  background: rgba(148, 163, 184, 0.06);
+}
+
+.um__client-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.5rem;
+  padding: 0.35rem 0.2rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.07);
+}
+
+.um__ends {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.um__ends-line {
+  --um-c: var(--um-other);
+  flex: 1;
+  display: flex;
+}
+
+.um__ends-line .um__key-line {
+  width: 100%;
+}
+
+.um__end {
+  padding: 0.3rem 0.55rem;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 999px;
+  background: rgba(13, 16, 24, 0.8);
+  color: var(--um-ink);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.um__end:hover {
+  border-color: var(--um-zerotier);
+}
+
+.um__facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 1rem;
+  margin: 0;
+  font-size: 0.74rem;
+}
+
+.um__facts dt {
+  color: var(--um-dim);
+}
+
+.um__facts dd {
+  margin: 0;
+  color: var(--um-ink);
+}
+
+.um__probe {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.68rem;
+}
+
+.um__probe th {
+  color: var(--um-dim);
+  font-weight: 400;
+  text-align: left;
+  padding: 0.25rem 0.3rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.um__probe td {
+  padding: 0.3rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.07);
 }

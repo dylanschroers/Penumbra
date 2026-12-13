@@ -1,4 +1,5 @@
 import {
+  type Device,
   type Host,
   type HostPresence,
   usagePct,
@@ -13,7 +14,7 @@ import {
   useState,
 } from "react";
 import { getServerUrl } from "../../api";
-import { ago } from "./describe";
+import { ago, client } from "./describe";
 import { KindIcon } from "./icons";
 import { HostCard } from "./OverviewView";
 import { SAMPLE_HUB_ID } from "./sample";
@@ -37,8 +38,12 @@ import type { Point } from "./view";
 const RADIUS = 260;
 const NODE_R = 22;
 const HUB_R = 30;
+const MIN_K = 0.35;
+const MAX_K = 3;
 const POSITIONS_KEY = "penumbra.umbra.positions";
 const HIDDEN_KEY = "penumbra.umbra.hiddenEdges";
+
+type Target = { kind: "node" | "edge"; id: string } | null;
 
 interface View {
   x: number;
@@ -146,23 +151,28 @@ function EdgeLine({
   edge,
   path,
   dim,
+  selected,
   name,
+  onPick,
 }: {
   edge: MapEdge;
   path: string;
   dim: boolean;
+  selected: boolean;
   name: (id: string) => string;
+  onPick: (e: ReactPointerEvent) => void;
 }) {
   const secs = packetSeconds(edge.latencyMs);
-  const title =
-    `${EDGE_LABEL[edge.kind]}: ${name(edge.from)} ↔ ${name(edge.to)}` +
-    (edge.latencyMs !== null ? ` · ${Math.round(edge.latencyMs)} ms` : "") +
-    (edge.health !== "good" && edge.health !== "unknown"
-      ? ` · ${edge.health}`
-      : "");
+  const title = `${EDGE_LABEL[edge.kind]}: ${name(edge.from)} to ${name(edge.to)}`;
   return (
+    // biome-ignore lint/a11y/useSemanticElements: an SVG line cannot be a <button>
     <g
-      className={`um__edge um__edge--${edge.kind} um__edge--${edge.health}${dim ? " um__edge--dim" : ""}`}
+      className={`um__edge um__edge--${edge.kind} um__edge--${edge.health}${dim ? " um__edge--dim" : ""}${selected ? " um__edge--selected" : ""}`}
+      role="button"
+      tabIndex={0}
+      aria-label={title}
+      aria-pressed={selected}
+      onPointerDown={onPick}
     >
       <title>{title}</title>
       <path className="um__wire-glow" d={path} />
@@ -194,11 +204,53 @@ function EdgeLine({
   );
 }
 
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** Keeps part of the fleet on screen however far it is panned or zoomed. */
+export function clampView(
+  v: View,
+  size: { w: number; h: number },
+  base: number,
+  box: Box,
+): View {
+  const k = Math.min(MAX_K, Math.max(MIN_K, v.k));
+  const halfW = (box.w * base * k) / 2;
+  const halfH = (box.h * base * k) / 2;
+  const limX = Math.max(0, size.w / 2 + halfW - 140);
+  const limY = Math.max(0, size.h / 2 + halfH - 140);
+  return {
+    k,
+    x: Math.min(limX, Math.max(-limX, v.x)),
+    y: Math.min(limY, Math.max(-limY, v.y)),
+  };
+}
+
+/** A mouse wheel zooms; a trackpad's two-finger scroll pans, its pinch zooms. */
+export function wheelZooms(e: {
+  ctrlKey: boolean;
+  metaKey: boolean;
+  deltaMode: number;
+  deltaX: number;
+  deltaY: number;
+}): boolean {
+  if (e.ctrlKey || e.metaKey || e.deltaMode !== 0) return true;
+  return e.deltaX === 0 && Math.abs(e.deltaY) >= 50;
+}
+
+const FIT: View = { x: 0, y: 0, k: 1 };
+
 export function MapView() {
-  const { fleet, clients, now, selected, select, source } = useDevicesState();
+  const { fleet, clients, now, selected, select, source, fleetError } =
+    useDevicesState();
   const svgRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ w: 900, h: 560 });
-  const [view, setView] = useState<View>({ x: 0, y: 0, k: 1 });
+  const [view, setView] = useState<View>(FIT);
+  const [edgeId, setEdgeId] = useState<string | null>(null);
   const [moved, setMoved] = useState<Record<string, Point>>(() =>
     readJson(POSITIONS_KEY, {}),
   );
@@ -206,7 +258,7 @@ export function MapView() {
     readJson(HIDDEN_KEY, []),
   );
   const drag = useRef<{
-    id: string | null;
+    target: Target;
     start: Point;
     origin: Point;
     travelled: number;
@@ -230,20 +282,68 @@ export function MapView() {
   const at = (id: string): Point | undefined => moved[id] ?? placed.get(id);
   const name = (id: string) => topo.nodes.find((n) => n.id === id)?.name ?? id;
 
+  const selectedNode = topo.nodes.find((n) => n.id === selected) ?? null;
+  const selectedEdge = topo.edges.find((e) => e.id === edgeId) ?? null;
+  const inspecting = selectedNode !== null || selectedEdge !== null;
+  const panelShift =
+    inspecting && size.w > 640 ? -Math.min(180, size.w * 0.2) : 0;
+  const base = Math.min(1.4, size.w / box.w, (size.h - 90) / (box.h + 40)) || 1;
+  const scale = base * view.k;
+  const centre = { x: size.w / 2 + panelShift, y: size.h / 2 - 10 };
+
+  const latest = useRef({ size, base, box, centre });
+  latest.current = { size, base, box, centre };
+
   useEffect(() => {
     const el = svgRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(([entry]) => {
-      if (entry)
-        setSize({ w: entry.contentRect.width, h: entry.contentRect.height });
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
+    if (!el) return;
+    const ro =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(([entry]) => {
+            if (entry)
+              setSize({
+                w: entry.contentRect.width,
+                h: entry.contentRect.height,
+              });
+          });
+    ro?.observe(el);
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const { size: s, base: b, box: bx, centre: c } = latest.current;
+      const rect = el.getBoundingClientRect();
+      const px = e.clientX - rect.left - c.x;
+      const py = e.clientY - rect.top - c.y;
+      setView((v) => {
+        if (!wheelZooms(e)) {
+          return clampView(
+            { ...v, x: v.x - e.deltaX, y: v.y - e.deltaY },
+            s,
+            b,
+            bx,
+          );
+        }
+        const k = Math.min(
+          MAX_K,
+          Math.max(MIN_K, v.k * Math.exp(-e.deltaY * 0.002)),
+        );
+        const f = k / v.k;
+        return clampView(
+          { k, x: px - (px - v.x) * f, y: py - (py - v.y) * f },
+          s,
+          b,
+          bx,
+        );
+      });
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      ro?.disconnect();
+      el.removeEventListener("wheel", onWheel);
+    };
   }, []);
 
-  const fitView = useCallback(() => {
-    setView({ x: 0, y: 0, k: 1 });
-  }, []);
+  const fitView = useCallback(() => setView(FIT), []);
 
   const reset = () => {
     setMoved({});
@@ -261,26 +361,22 @@ export function MapView() {
     });
   };
 
-  const selectedNode = topo.nodes.find((n) => n.id === selected) ?? null;
-  const panelShift =
-    selectedNode && size.w > 640 ? -Math.min(180, size.w * 0.2) : 0;
-  const base = Math.min(1.4, size.w / box.w, (size.h - 70) / (box.h + 40)) || 1;
-  const scale = base * view.k;
-  const onWheel = (e: React.WheelEvent) => {
-    const rect = svgRef.current?.getBoundingClientRect();
-    const px = e.clientX - (rect?.left ?? 0) - size.w / 2;
-    const py = e.clientY - (rect?.top ?? 0) - (size.h / 2 - 10);
-    const k = Math.min(3, Math.max(0.4, view.k * Math.exp(-e.deltaY * 0.0015)));
-    const f = k / view.k;
-    setView({ k, x: px - (px - view.x) * f, y: py - (py - view.y) * f });
+  const pickNode = (id: string | null) => {
+    setEdgeId(null);
+    select(id);
   };
 
-  const down = (e: ReactPointerEvent, id: string | null) => {
+  const pickEdge = (id: string | null) => {
+    select(null);
+    setEdgeId(id);
+  };
+
+  const down = (e: ReactPointerEvent, target: Target) => {
     e.stopPropagation();
     (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
-    const p = id ? at(id) : null;
+    const p = target?.kind === "node" ? at(target.id) : null;
     drag.current = {
-      id,
+      target,
       start: { x: e.clientX, y: e.clientY },
       origin: p ?? { x: view.x, y: view.y },
       travelled: 0,
@@ -293,14 +389,22 @@ export function MapView() {
     const dx = e.clientX - d.start.x;
     const dy = e.clientY - d.start.y;
     d.travelled = Math.max(d.travelled, Math.hypot(dx, dy));
-    if (d.id) {
-      const id = d.id;
+    if (d.travelled < 4) return;
+    if (d.target?.kind === "node") {
+      const id = d.target.id;
       setMoved((prev) => ({
         ...prev,
         [id]: { x: d.origin.x + dx / scale, y: d.origin.y + dy / scale },
       }));
     } else {
-      setView((v) => ({ ...v, x: d.origin.x + dx, y: d.origin.y + dy }));
+      setView((v) =>
+        clampView(
+          { ...v, x: d.origin.x + dx, y: d.origin.y + dy },
+          size,
+          base,
+          box,
+        ),
+      );
     }
   };
 
@@ -308,10 +412,12 @@ export function MapView() {
     const d = drag.current;
     drag.current = null;
     if (!d) return;
+    const t = d.target;
     if (d.travelled < 4) {
-      if (d.id) select(selected === d.id ? null : d.id);
-      else select(null);
-    } else if (d.id) {
+      if (t?.kind === "node") pickNode(selected === t.id ? null : t.id);
+      else if (t?.kind === "edge") pickEdge(edgeId === t.id ? null : t.id);
+      else pickNode(null);
+    } else if (t?.kind === "node") {
       setMoved((prev) => {
         localStorage.setItem(POSITIONS_KEY, JSON.stringify(prev));
         return prev;
@@ -320,19 +426,23 @@ export function MapView() {
   };
 
   const zoomBy = (f: number) =>
-    setView((v) => {
-      const k = Math.min(3, Math.max(0.4, v.k * f));
-      return { k, x: v.x * (k / v.k), y: v.y * (k / v.k) };
-    });
+    setView((v) =>
+      clampView({ k: v.k * f, x: v.x * f, y: v.y * f }, size, base, box),
+    );
 
+  const focus = selected ?? null;
   const touching = (e: MapEdge) =>
-    selected === null || e.from === selected || e.to === selected;
+    selectedEdge
+      ? e.id === selectedEdge.id
+      : focus === null || e.from === focus || e.to === focus;
   const neighbours = new Set(
-    selected
-      ? topo.edges
-          .filter((e) => e.from === selected || e.to === selected)
-          .flatMap((e) => [e.from, e.to])
-      : [],
+    selectedEdge
+      ? [selectedEdge.from, selectedEdge.to]
+      : focus
+        ? topo.edges
+            .filter((e) => e.from === focus || e.to === focus)
+            .flatMap((e) => [e.from, e.to])
+        : [],
   );
   const shown = topo.edges.filter((e) => !hidden.includes(e.kind));
   const counts = topo.nodes.reduce<Record<HostPresence, number>>(
@@ -343,19 +453,21 @@ export function MapView() {
     { online: 0, stale: 0, offline: 0, unmonitored: 0 },
   );
   const present = new Set(topo.edges.map((e) => e.kind));
+  const reporting = topo.nodes.some((n) => n.host);
+  const anyFocus = selectedEdge !== null || focus !== null;
 
   return (
-    <div className={`um${selectedNode ? " um--inspecting" : ""}`}>
+    <div className={`um${inspecting ? " um--inspecting" : ""}`}>
       <svg
         ref={svgRef}
         className="um__plane"
         role="application"
-        aria-label="Umbra map: every machine and the traffic between them. Drag to pan, scroll to zoom, drag a machine to move it."
-        onWheel={onWheel}
+        aria-label="Umbra map: every machine and the traffic between them. Drag to pan, scroll or pinch to zoom, drag a machine to move it, click a machine or a line for details, double-click to fit."
         onPointerDown={(e) => down(e, null)}
         onPointerMove={move}
         onPointerUp={up}
         onPointerCancel={up}
+        onDoubleClick={fitView}
       >
         <defs>
           <pattern
@@ -373,7 +485,7 @@ export function MapView() {
         </defs>
         <g
           className="um__world"
-          transform={`translate(${size.w / 2 + view.x + panelShift} ${size.h / 2 - 10 + view.y}) scale(${scale}) translate(${-box.x} ${-box.y})`}
+          transform={`translate(${centre.x + view.x} ${centre.y + view.y}) scale(${scale}) translate(${-box.x} ${-box.y})`}
         >
           <rect
             x={-4000}
@@ -398,7 +510,9 @@ export function MapView() {
                 edge={e}
                 path={curve(a, b, e.bend)}
                 dim={!touching(e)}
+                selected={edgeId === e.id}
                 name={name}
+                onPick={(ev) => down(ev, { kind: "edge", id: e.id })}
               />
             );
           })}
@@ -409,8 +523,7 @@ export function MapView() {
               (ev) => ev.hostId === n.id && !ev.acknowledgedAt,
             );
             const worst = worstSeverity(open);
-            const dim =
-              selected !== null && selected !== n.id && !neighbours.has(n.id);
+            const dim = anyFocus && focus !== n.id && !neighbours.has(n.id);
             return (
               // biome-ignore lint/a11y/useSemanticElements: an SVG node cannot be a <button>
               <g
@@ -421,11 +534,11 @@ export function MapView() {
                 tabIndex={0}
                 aria-label={`${n.name}, ${n.hub ? "Penumbra server" : PRESENCE_LABEL[n.presence]}`}
                 aria-pressed={selected === n.id}
-                onPointerDown={(e) => down(e, n.id)}
+                onPointerDown={(e) => down(e, { kind: "node", id: n.id })}
                 onKeyDown={(ev) => {
                   if (ev.key === "Enter" || ev.key === " ") {
                     ev.preventDefault();
-                    select(selected === n.id ? null : n.id);
+                    pickNode(selected === n.id ? null : n.id);
                   }
                 }}
               >
@@ -472,6 +585,25 @@ export function MapView() {
         )}
       </div>
 
+      <div className="um__notices">
+        {fleetError && (
+          <p className="um__notice um__notice--bad" role="alert">
+            {fleetError}
+          </p>
+        )}
+        {source === "sample" && (
+          <p className="um__notice">
+            Sample fleet. Live machines appear once this server has Umbra.
+          </p>
+        )}
+        {source === "live" && !reporting && (
+          <p className="um__notice">
+            No machine reports yet. Make a code with POST /umbra/codes, then run
+            umbra enroll &lt;server&gt; &lt;code&gt; on the machine.
+          </p>
+        )}
+      </div>
+
       <fieldset className="um__hud um__hud--legend">
         <legend className="um__sr">Line types</legend>
         {EDGE_KINDS.filter((k) => present.has(k)).map((k) => (
@@ -506,44 +638,77 @@ export function MapView() {
       </div>
 
       {selectedNode && (
-        <Inspector
+        <NodeInspector
           node={selectedNode}
           edges={topo.edges.filter(
             (e) => e.from === selectedNode.id || e.to === selectedNode.id,
           )}
           name={name}
           now={now}
-          onClose={() => select(null)}
+          onEdge={pickEdge}
+          onClose={() => pickNode(null)}
+        />
+      )}
+      {selectedEdge && (
+        <EdgeInspector
+          edge={selectedEdge}
+          nodes={topo.nodes}
+          devices={clients.byHost.get(selectedEdge.from) ?? []}
+          now={now}
+          onNode={pickNode}
+          onClose={() => pickEdge(null)}
         />
       )}
     </div>
   );
 }
 
-function Inspector({
+function Panel({
+  kicker,
+  label,
+  onClose,
+  children,
+}: {
+  kicker: string;
+  label: string;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <aside className="um__inspector" aria-label={label}>
+      <header className="um__inspector-head">
+        <span className="um__inspector-kicker">{kicker}</span>
+        <button type="button" aria-label="Close details" onClick={onClose}>
+          ×
+        </button>
+      </header>
+      {children}
+    </aside>
+  );
+}
+
+function NodeInspector({
   node,
   edges,
   name,
   now,
+  onEdge,
   onClose,
 }: {
   node: MapNode;
   edges: MapEdge[];
   name: (id: string) => string;
   now: number;
+  onEdge: (id: string) => void;
   onClose: () => void;
 }) {
   const host: Host | null = node.host;
   return (
-    <aside className="um__inspector" aria-label={`${node.name} details`}>
-      <header className="um__inspector-head">
-        <span className="um__inspector-kicker">
-          {node.hub ? "penumbra server" : (host?.kind ?? "")}
-        </span>
-        <button type="button" aria-label="Close details" onClick={onClose}>
-          ×
-        </button>
-      </header>
+    <Panel
+      kicker={node.hub ? "penumbra server" : (host?.kind ?? "")}
+      label={`${node.name} details`}
+      onClose={onClose}
+    >
       {host ? (
         <ul className="fl__hosts um__card">
           <HostCard host={host} />
@@ -558,33 +723,155 @@ function Inspector({
         <ul className="um__wires" aria-label="Connections">
           {edges.map((e) => {
             const other = e.from === node.id ? e.to : e.from;
-            const sides = e.link
-              ? [e.link.ab, e.link.ba].filter((l) => l !== null)
-              : [];
-            const checked = sides[0];
+            const checked = e.link ? (e.link.ab ?? e.link.ba) : null;
             return (
-              <li key={e.id} className={`um__wire-row um__wire-row--${e.kind}`}>
-                <span className="um__key-line" />
-                <span className="um__wire-name">{name(other)}</span>
-                <span className="um__wire-kind">{EDGE_LABEL[e.kind]}</span>
-                <span className={`um__wire-state um__wire-state--${e.health}`}>
-                  {e.latencyMs !== null
-                    ? `${Math.round(e.latencyMs)} ms`
-                    : e.health === "good" || e.health === "unknown"
-                      ? ""
-                      : e.health}
-                  {checked && (
-                    <span className="um__wire-ago">
-                      {" "}
-                      {ago(checked.receivedAt, now)}
-                    </span>
-                  )}
-                </span>
+              <li key={e.id}>
+                <button
+                  type="button"
+                  className={`um__wire-row um__wire-row--${e.kind}`}
+                  onClick={() => onEdge(e.id)}
+                >
+                  <span className="um__key-line" />
+                  <span className="um__wire-name">{name(other)}</span>
+                  <span className="um__wire-kind">{EDGE_LABEL[e.kind]}</span>
+                  <span
+                    className={`um__wire-state um__wire-state--${e.health}`}
+                  >
+                    {e.latencyMs !== null
+                      ? `${Math.round(e.latencyMs)} ms`
+                      : e.health === "good" || e.health === "unknown"
+                        ? ""
+                        : e.health}
+                    {checked && (
+                      <span className="um__wire-ago">
+                        {" "}
+                        {ago(checked.receivedAt, now)}
+                      </span>
+                    )}
+                  </span>
+                </button>
               </li>
             );
           })}
         </ul>
       )}
-    </aside>
+    </Panel>
+  );
+}
+
+const ms = (v: number | null) =>
+  v === null ? "no answer" : `${Math.round(v)} ms`;
+
+function EdgeInspector({
+  edge,
+  nodes,
+  devices,
+  now,
+  onNode,
+  onClose,
+}: {
+  edge: MapEdge;
+  nodes: MapNode[];
+  devices: Device[];
+  now: number;
+  onNode: (id: string) => void;
+  onClose: () => void;
+}) {
+  const from = nodes.find((n) => n.id === edge.from);
+  const to = nodes.find((n) => n.id === edge.to);
+  const end = (n: MapNode | undefined) =>
+    n ? (
+      <button type="button" className="um__end" onClick={() => onNode(n.id)}>
+        {n.name}
+      </button>
+    ) : null;
+  const sides = edge.link
+    ? [edge.link.ab, edge.link.ba].filter((l) => l !== null)
+    : [];
+  const host = from?.host ?? null;
+
+  return (
+    <Panel
+      kicker={EDGE_LABEL[edge.kind]}
+      label={`${EDGE_LABEL[edge.kind]} details`}
+      onClose={onClose}
+    >
+      <p className="um__ends">
+        {end(from)}
+        <span className={`um__ends-line um__wire-row--${edge.kind}`}>
+          <span className="um__key-line" />
+        </span>
+        {end(to)}
+      </p>
+      <dl className="um__facts">
+        <dt>State</dt>
+        <dd className={`um__wire-state--${edge.health}`}>
+          {edge.kind === "runs-on"
+            ? "hosted"
+            : edge.health === "good"
+              ? "healthy"
+              : edge.health}
+        </dd>
+        {edge.kind === "umbra" && host && (
+          <>
+            <dt>Last report</dt>
+            <dd>{host.lastSeenAt ? ago(host.lastSeenAt, now) : "never"}</dd>
+            <dt>Agent</dt>
+            <dd>{host.monitored?.agentVersion ?? "none"}</dd>
+            <dt>Enrolled</dt>
+            <dd>
+              {host.monitored
+                ? new Date(host.monitored.enrolledAt).toLocaleDateString()
+                : "no"}
+            </dd>
+          </>
+        )}
+        {edge.kind === "runs-on" && (
+          <>
+            <dt>Guest</dt>
+            <dd>{from?.name}</dd>
+            <dt>Host</dt>
+            <dd>{to?.name}</dd>
+          </>
+        )}
+      </dl>
+      {sides.length > 0 && (
+        <table className="um__probe">
+          <thead>
+            <tr>
+              <th scope="col">Measured from</th>
+              <th scope="col">Latency</th>
+              <th scope="col">Jitter</th>
+              <th scope="col">Loss</th>
+              <th scope="col">When</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sides.map((l) => (
+              <tr key={l.fromHostId}>
+                <td>{nodes.find((n) => n.id === l.fromHostId)?.name}</td>
+                <td>{ms(l.latencyMs)}</td>
+                <td>{l.jitterMs === null ? "–" : `${l.jitterMs} ms`}</td>
+                <td>{l.lossPct}%</td>
+                <td>{ago(l.receivedAt, now)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {edge.kind === "penumbra" && devices.length > 0 && (
+        <ul className="um__wires" aria-label="Penumbra clients">
+          {devices.map((d) => (
+            <li key={d.id} className="um__client-row">
+              <span className="um__wire-name">{d.label}</span>
+              <span className="um__wire-kind">{client(d) ?? ""}</span>
+              <span className="um__wire-ago">
+                {d.lastSeenAt ? ago(d.lastSeenAt, now) : "never"}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
   );
 }
