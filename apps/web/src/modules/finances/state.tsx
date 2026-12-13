@@ -1,4 +1,3 @@
-import type { TransactionRow } from "@penumbra/shared";
 import {
   createContext,
   type ReactNode,
@@ -21,65 +20,48 @@ import {
 } from "./coinbase";
 import type { Trade } from "./holdings";
 import { monthOf, type Transaction } from "./model";
-import { sampleBets, samplePrices, sampleTrades } from "./sample";
 
-// Transactions live in the local database and sync. Trades, bets and prices are
-// still sample data held in memory (docs/FINANCES.md).
+// Transactions, trades, prices and bets live in the local database and sync
+// (docs/FINANCES.md). Coinbase is read live and cached, never synced.
 
 export const today = () => new Date().toISOString().slice(0, 10);
 
 export type Tab = "spending" | "stock" | "crypto" | "bets";
 
-function useList<T extends { id: string }>(initial: () => T[]) {
-  const [items, setItems] = useState<T[]>(initial);
-  return {
-    items,
-    add: (item: Omit<T, "id">) =>
-      setItems((prev) => [...prev, { ...item, id: crypto.randomUUID() } as T]),
-    update: (id: string, item: Omit<T, "id">) =>
-      setItems((prev) =>
-        prev.map((old) => (old.id === id ? ({ ...item, id } as T) : old)),
-      ),
-    remove: (id: string) =>
-      setItems((prev) => prev.filter((old) => old.id !== id)),
-  };
-}
-
-export type ListOf<T extends { id: string }> = ReturnType<typeof useList<T>>;
-
-const toTransaction = (row: TransactionRow): Transaction => ({
-  id: row.id,
-  date: row.date,
-  amountCents: row.amountCents,
-  payee: row.payee,
-  category: row.category,
-  notes: row.notes,
-});
-
-/** The synced transactions table, oldest entry first as `byDay` expects. */
-function useTransactions() {
-  const [items, setItems] = useState<Transaction[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const refresh = useCallback(async () => {
-    try {
-      const rows = await getDb().listTransactions();
-      setItems(rows.reverse().map(toTransaction));
-      setError(null);
-    } catch (err) {
-      setError(String(err));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
+/** Reloads on every sync that changed local rows. */
+function useSyncRefresh(refresh: () => Promise<void>) {
   useEffect(() => {
     void refresh();
     const onSynced = () => void refresh();
     window.addEventListener(SYNC_EVENT, onSynced);
     return () => window.removeEventListener(SYNC_EVENT, onSynced);
   }, [refresh]);
+}
+
+interface SyncedStore<T extends { id: string }> {
+  load(): Promise<T[]>;
+  create(item: Omit<T, "id">): Promise<unknown>;
+  update(id: string, item: Omit<T, "id">): Promise<unknown>;
+  remove(id: string): Promise<unknown>;
+}
+
+/** A synced table as a list: write the local database, reload, then sync. */
+function useSyncedList<T extends { id: string }>(store: SyncedStore<T>) {
+  const [items, setItems] = useState<T[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    try {
+      setItems(await store.load());
+      setError(null);
+    } catch (err) {
+      setError(String(err));
+    } finally {
+      setLoading(false);
+    }
+  }, [store]);
+  useSyncRefresh(refresh);
 
   const write = useCallback(
     async (change: () => Promise<unknown>) => {
@@ -99,12 +81,104 @@ function useTransactions() {
     items,
     loading,
     error,
-    add: (item: Omit<Transaction, "id">) =>
-      write(() => getDb().createTransaction(item)),
-    update: (id: string, item: Omit<Transaction, "id">) =>
-      write(() => getDb().updateTransaction(id, item)),
-    remove: (id: string) => write(() => getDb().deleteTransaction(id)),
+    add: (item: Omit<T, "id">) => write(() => store.create(item)),
+    update: (id: string, item: Omit<T, "id">) =>
+      write(() => store.update(id, item)),
+    remove: (id: string) => write(() => store.remove(id)),
   };
+}
+
+export type ListOf<T extends { id: string }> = ReturnType<
+  typeof useSyncedList<T>
+>;
+
+const transactionStore: SyncedStore<Transaction> = {
+  // Oldest entry first, as `byDay` expects.
+  load: async () =>
+    (await getDb().listTransactions()).reverse().map(
+      (row): Transaction => ({
+        id: row.id,
+        date: row.date,
+        amountCents: row.amountCents,
+        payee: row.payee,
+        category: row.category,
+        notes: row.notes,
+      }),
+    ),
+  create: (item) => getDb().createTransaction(item),
+  update: (id, item) => getDb().updateTransaction(id, item),
+  remove: (id) => getDb().deleteTransaction(id),
+};
+
+const tradeStore: SyncedStore<Trade> = {
+  load: async () =>
+    (await getDb().listTrades()).map(
+      (row): Trade => ({
+        id: row.id,
+        kind: row.kind,
+        date: row.date,
+        symbol: row.symbol,
+        side: row.side,
+        qtyE8: row.qtyE8,
+        priceCents: row.priceCents,
+        feeCents: row.feeCents,
+        account: row.account,
+        notes: row.notes,
+      }),
+    ),
+  create: (item) => getDb().createTrade(item),
+  update: (id, item) => getDb().updateTrade(id, item),
+  remove: (id) => getDb().deleteTrade(id),
+};
+
+const betStore: SyncedStore<Bet> = {
+  load: async () =>
+    (await getDb().listBets()).map(
+      (row): Bet => ({
+        id: row.id,
+        date: row.date,
+        sport: row.sport,
+        event: row.event,
+        pick: row.pick,
+        market: row.market,
+        book: row.book,
+        odds: row.odds,
+        stakeCents: row.stakeCents,
+        status: row.status,
+        notes: row.notes,
+      }),
+    ),
+  create: (item) => getDb().createBet(item),
+  update: (id, item) => getDb().updateBet(id, item),
+  remove: (id) => getDb().deleteBet(id),
+};
+
+/** Hand-entered prices by symbol, synced. */
+function usePrices() {
+  const [prices, setPrices] = useState<Record<string, number>>({});
+  const refresh = useCallback(async () => {
+    try {
+      const rows = await getDb().listPrices();
+      setPrices(Object.fromEntries(rows.map((r) => [r.id, r.priceCents])));
+    } catch (err) {
+      console.warn("[finances] prices", err);
+    }
+  }, []);
+  useSyncRefresh(refresh);
+  const setPrice = useCallback(
+    async (symbol: string, cents: number) => {
+      try {
+        await getDb().setPrice({ symbol, priceCents: cents });
+      } catch (err) {
+        console.warn("[finances] set price", err);
+        return;
+      }
+      await refresh();
+      requestSync();
+    },
+    [refresh],
+  );
+  return { prices, setPrice };
 }
 
 function useCoinbase() {
@@ -139,10 +213,10 @@ function useCoinbase() {
 
 function useFinances() {
   const [tab, setTab] = useState<Tab>("spending");
-  const transactions = useTransactions();
-  const trades = useList<Trade>(() => sampleTrades());
-  const bets = useList<Bet>(() => sampleBets());
-  const [prices, setPrices] = useState<Record<string, number>>(samplePrices);
+  const transactions = useSyncedList(transactionStore);
+  const trades = useSyncedList(tradeStore);
+  const bets = useSyncedList(betStore);
+  const { prices, setPrice } = usePrices();
   const [month, setMonth] = useState(() => monthOf(today()));
   const coinbase = useCoinbase();
 
@@ -170,8 +244,7 @@ function useFinances() {
     coinbase,
     bets,
     prices,
-    setPrice: (symbol: string, cents: number) =>
-      setPrices((prev) => ({ ...prev, [symbol]: cents })),
+    setPrice,
   };
 }
 

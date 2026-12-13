@@ -1,3 +1,4 @@
+import { betInput } from "@penumbra/shared";
 import { type FormEvent, useState } from "react";
 import {
   BET_STATUSES,
@@ -95,23 +96,27 @@ function BetForm({
   const [status, setStatus] = useState<BetStatus>(initial?.status ?? "pending");
   const oddsValue = parseOdds(odds);
   const stakeCents = parseCents(stake);
-  const valid = pick.trim() !== "" && oddsValue !== null && stakeCents !== null;
+  const draft: Draft | null =
+    oddsValue === null || stakeCents === null
+      ? null
+      : {
+          date,
+          sport: sport.trim(),
+          event: event.trim(),
+          pick: pick.trim(),
+          market: market.trim(),
+          book: book.trim(),
+          odds: oddsValue,
+          stakeCents,
+          status,
+          notes: initial?.notes ?? null,
+        };
+  const valid = draft !== null && betInput.safeParse(draft).success;
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    if (!valid) return;
-    onSubmit({
-      date,
-      sport: sport.trim(),
-      event: event.trim(),
-      pick: pick.trim(),
-      market: market.trim(),
-      book: book.trim(),
-      odds: oddsValue,
-      stakeCents,
-      status,
-      notes: initial?.notes ?? null,
-    });
+    if (!valid || !draft) return;
+    onSubmit(draft);
   }
 
   const all = bets.items;
@@ -350,7 +355,14 @@ export function BetsView() {
       )}
 
       <section className="fin__list" aria-label="Bets">
-        {newest.length === 0 && <p className="fin__empty">No bets yet.</p>}
+        {bets.error && (
+          <p className="fin__empty" role="alert">
+            Couldn't save or load bets: {bets.error}
+          </p>
+        )}
+        {newest.length === 0 && !bets.loading && (
+          <p className="fin__empty">No bets yet.</p>
+        )}
         {open.length > 0 && (
           <div className="fin__day">
             <h4 className="fin__label">Open</h4>

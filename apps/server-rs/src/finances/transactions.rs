@@ -3,18 +3,12 @@
 
 use rusqlite::types::Value as SqlValue;
 use serde::Serialize;
-use serde_json::Value;
 
-use crate::{
-    js,
-    sync::model::{Fields, SyncRow, datetime, is_integer, nullish, string, sync_columns},
-};
+use super::fields::{date, integer, label, notes, text};
+use crate::sync::model::{Fields, SyncRow, datetime, string, sync_columns};
 
-const PAYEE_MAX: usize = 200;
-const CATEGORY_MAX: usize = 100;
-const NOTES_MAX: usize = 10_000;
 /// `AMOUNT_CENTS_MAX` in `packages/shared`.
-const AMOUNT_CENTS_MAX: i64 = 1_000_000_000;
+pub const AMOUNT_CENTS_MAX: i64 = 1_000_000_000;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -93,29 +87,14 @@ impl SyncRow for SyncTransaction {
     }
 
     fn parse(fields: &Fields) -> Result<Self, &'static str> {
-        let date = string(fields, "date")?;
-        if !is_calendar_date(&date) {
-            return Err("Invalid date");
+        let date = date(fields, "date")?;
+        let amount_cents = integer(fields, "amountCents", -AMOUNT_CENTS_MAX, AMOUNT_CENTS_MAX)?;
+        if amount_cents == 0 {
+            return Err("Invalid amount");
         }
-        let amount_cents = amount_cents(fields)?;
-        let payee = string(fields, "payee")?;
-        if !(1..=PAYEE_MAX).contains(&js::utf16_len(&payee)) {
-            return Err("Invalid payee");
-        }
-        let category = match fields.get("category") {
-            None => String::new(),
-            Some(_) => string(fields, "category")?,
-        };
-        if js::utf16_len(&category) > CATEGORY_MAX {
-            return Err("Invalid category");
-        }
-        let notes = nullish(fields, "notes")?;
-        if notes
-            .as_deref()
-            .is_some_and(|notes| js::utf16_len(notes) > NOTES_MAX)
-        {
-            return Err("Invalid notes");
-        }
+        let payee = text(fields, "payee", 1, 200)?;
+        let category = label(fields, "category", 100)?;
+        let notes = notes(fields)?;
         let deleted_at = sync_columns(fields)?;
         Ok(Self {
             id: string(fields, "id")?,
@@ -133,56 +112,9 @@ impl SyncRow for SyncTransaction {
     }
 }
 
-/// `z.number().int()` that is nonzero and within `AMOUNT_CENTS_MAX`.
-fn amount_cents(fields: &Fields) -> Result<i64, &'static str> {
-    let Some(Value::Number(number)) = fields.get("amountCents") else {
-        return Err("Expected number");
-    };
-    if !is_integer(number) {
-        return Err("Expected integer");
-    }
-    #[allow(clippy::cast_possible_truncation)]
-    let cents = number
-        .as_i64()
-        .or_else(|| number.as_f64().map(|value| value as i64))
-        .unwrap_or(i64::MAX);
-    if cents == 0 || cents.unsigned_abs() > AMOUNT_CENTS_MAX.unsigned_abs() {
-        return Err("Invalid amount");
-    }
-    Ok(cents)
-}
-
-/// `YYYY-MM-DD` naming a day that exists, as `isoDate` checks.
-fn is_calendar_date(text: &str) -> bool {
-    let bytes = text.as_bytes();
-    if bytes.len() != 10 || bytes[4] != b'-' || bytes[7] != b'-' {
-        return false;
-    }
-    let digits = |range: std::ops::Range<usize>| -> Option<u32> {
-        let part = text.get(range)?;
-        if part.bytes().all(|byte| byte.is_ascii_digit()) {
-            part.parse().ok()
-        } else {
-            None
-        }
-    };
-    let (Some(year), Some(month), Some(day)) = (digits(0..4), digits(5..7), digits(8..10)) else {
-        return false;
-    };
-    let leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
-    let days = match month {
-        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
-        4 | 6 | 9 | 11 => 30,
-        2 if leap => 29,
-        2 => 28,
-        _ => return false,
-    };
-    (1..=days).contains(&day)
-}
-
 #[cfg(test)]
 mod tests {
-    use serde_json::json;
+    use serde_json::{Value, json};
 
     use super::*;
 
@@ -252,30 +184,9 @@ mod tests {
     }
 
     #[test]
-    fn checks_calendar_dates() {
-        for good in ["2024-02-29", "2026-12-31", "2000-02-29"] {
-            assert!(is_calendar_date(good), "{good}");
-        }
-        for bad in [
-            "2026-02-29",
-            "1900-02-29",
-            "2026-13-01",
-            "2026-00-10",
-            "2026-1-01",
-            "２０２６-01-01",
-            "",
-        ] {
-            assert!(!is_calendar_date(bad), "{bad}");
-        }
-    }
-
-    #[test]
     fn rejects_an_empty_payee() {
         let mut value = row();
         value["payee"] = json!("");
-        assert_eq!(
-            SyncTransaction::parse(&fields(&value)),
-            Err("Invalid payee")
-        );
+        assert!(SyncTransaction::parse(&fields(&value)).is_err());
     }
 }

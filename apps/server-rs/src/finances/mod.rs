@@ -1,4 +1,7 @@
+pub mod bets;
 pub mod coinbase;
+pub mod fields;
+pub mod holdings;
 pub mod transactions;
 
 use axum::{

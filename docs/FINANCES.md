@@ -19,28 +19,34 @@ the local database, synced like tasks ([SYNC.md](SYNC.md)) through
   so it reaches every device.
 - No bank connection: data gets in by hand.
 
-## Planned
+## Stocks and bets
 
-Build one slice at a time, use it for a while, and only then decide the next
-one. Add a table or field when a slice needs it, not before.
+Also owned, synced data, each table at `/sync/<table>`, its rules once in
+`packages/shared/src/validation/finances.ts` and mirrored by the server
+(`apps/server-rs/src/finances`).
+
+- **`trades`**: `kind` (stock or crypto), `date`, `symbol` (1 to 20 of
+  `A-Z 0-9 . - /`), `side` (buy, sell, or a transfer `in` or `out`), `qty_e8`
+  (integer 1e-8 units, at least one), `price_cents` per whole unit, `fee_cents`
+  and `account`. Positions, average cost, realized and unrealized gain are
+  derived (`holdings.ts`), never stored. The Stocks tab enters trades by hand;
+  the Crypto tab shows only Coinbase.
+- **`prices`**: one row per symbol, its `id` the symbol, so two devices
+  pricing the same symbol write the same row and last write wins. Entered by
+  hand from an open position.
+- **`bets`**: `date`, `sport`, `event`, `pick`, `market`, `book`, American
+  `odds` (at least 100 either way), `stake_cents` and `status`
+  (pending, won, lost, push, void). Profit, record, ROI, win rate and open
+  stake are derived (`bets.ts`).
+
+## Planned
 
 ### Candidates
 
 - A monthly limit per category.
 - CSV import from a bank export, with dedupe.
 - Accounts, if one list stops being enough.
-- Stocks and crypto: a `trades` table (`kind` stock or crypto, `date`,
-  `symbol`, `side`, `qty_e8` as integer 1e-8 units, `price_cents`,
-  `fee_cents`, `account`, `notes`) and a `prices` table (`symbol`,
-  `price_cents`, `as_of`) entered by hand. Positions, average cost, realized
-  and unrealized gain are derived, never stored.
-- Bets: a `bets` table (`date`, `sport`, `event`, `pick`, `market`, `book`,
-  American `odds`, `stake_cents`, `status` pending/won/lost/push/void,
-  `notes`). Profit, record, ROI, win rate and open stake are derived.
-
-The Stocks and Bets tabs already run on sample data held in memory
-(`apps/web/src/modules/finances`), with the derivations above in
-`holdings.ts` and `bets.ts`, so these tables can be picked in any order.
+- Stock prices fetched instead of typed, through the server (Plane B).
 
 ## Coinbase
 

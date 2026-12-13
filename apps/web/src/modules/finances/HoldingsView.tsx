@@ -1,3 +1,4 @@
+import { tradeInput } from "@penumbra/shared";
 import { type FormEvent, useState } from "react";
 import { getServerUrl } from "../../api";
 import { asOfLabel, balanceGaps } from "./coinbase";
@@ -160,26 +161,26 @@ function TradeForm({
   const qtyE8 = parseQty(qty);
   const priceCents = parseCents(price);
   const feeCents = fee.trim() === "" ? 0 : parseCents(fee);
-  const valid =
-    symbol.trim() !== "" &&
-    qtyE8 !== null &&
-    priceCents !== null &&
-    feeCents !== null;
+  const draft: Draft | null =
+    qtyE8 === null || priceCents === null || feeCents === null
+      ? null
+      : {
+          kind,
+          date,
+          symbol: symbol.trim().toUpperCase(),
+          side,
+          qtyE8,
+          priceCents,
+          feeCents,
+          account: account.trim(),
+          notes: initial?.notes ?? null,
+        };
+  const valid = draft !== null && tradeInput.safeParse(draft).success;
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (!valid) return;
-    onSubmit({
-      kind,
-      date,
-      symbol: symbol.trim().toUpperCase(),
-      side,
-      qtyE8,
-      priceCents,
-      feeCents,
-      account: account.trim(),
-      notes: initial?.notes ?? null,
-    });
+    if (!valid || !draft) return;
+    onSubmit(draft);
   }
 
   const listId = `fin-${kind}`;
@@ -516,6 +517,11 @@ export function HoldingsView({ kind }: { kind: AssetKind }) {
       )}
 
       <section className="fin__list" aria-label="Positions">
+        {!linked && trades.error && (
+          <p className="fin__empty" role="alert">
+            Couldn't save or load trades: {trades.error}
+          </p>
+        )}
         {open.length === 0 && closed.length === 0 && (
           <p className="fin__empty">
             {kind === "crypto" ? "No Coinbase history." : "No trades yet."}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { syncBet, syncPrice, syncTrade } from "./finances";
 import { task } from "./task";
 import { transaction } from "./transaction";
 
@@ -42,6 +43,9 @@ export const pullTasksResult = z.object({
 export const syncTables = {
   tasks: syncTask,
   transactions: syncTransaction,
+  trades: syncTrade,
+  prices: syncPrice,
+  bets: syncBet,
 } as const;
 
 export type SyncTableName = keyof typeof syncTables;
