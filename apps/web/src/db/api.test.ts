@@ -90,7 +90,7 @@ describe("task CRUD", () => {
   it("treats deleting a missing id as a no-op", async () => {
     const { api } = createTestDb();
     await expect(api.deleteTask("nope")).resolves.toBeUndefined();
-    expect((await api.collectOutbox()).seqs).toHaveLength(0);
+    expect((await api.collectOutbox("tasks")).seqs).toHaveLength(0);
   });
 });
 
@@ -98,7 +98,7 @@ describe("outbox bookkeeping", () => {
   it("enqueues every local mutation", async () => {
     const { api } = createTestDb();
     const t = await api.createTask({ title: "x" });
-    const { seqs, rows } = await api.collectOutbox();
+    const { seqs, rows } = await api.collectOutbox("tasks");
     expect(seqs).toHaveLength(1);
     expect(rows[0]!.id).toBe(t.id);
   });
@@ -109,7 +109,7 @@ describe("outbox bookkeeping", () => {
     await api.updateTask(t.id, { status: "doing" });
     await api.updateTask(t.id, { status: "done" });
 
-    const { seqs, rows } = await api.collectOutbox();
+    const { seqs, rows } = await api.collectOutbox("tasks");
     expect(seqs).toHaveLength(3); // create + two updates
     expect(rows).toHaveLength(1); // one distinct row
   });
@@ -118,11 +118,11 @@ describe("outbox bookkeeping", () => {
   it("keeps a mutation that lands mid-push", async () => {
     const { api } = createTestDb();
     await api.createTask({ title: "a" });
-    const { seqs } = await api.collectOutbox(); // the push collects only these
+    const { seqs } = await api.collectOutbox("tasks"); // the push collects only these
     const b = await api.createTask({ title: "b" }); // lands mid-push
     await api.clearOutbox(seqs); // clear only what was collected
 
-    const after = await api.collectOutbox();
+    const after = await api.collectOutbox("tasks");
     expect(after.rows.map((r) => r.id)).toEqual([b.id]);
   });
 });
@@ -130,10 +130,10 @@ describe("outbox bookkeeping", () => {
 describe("last-write-wins (applyServerRows)", () => {
   it("accepts a strictly newer incoming row", async () => {
     const { api } = createTestDb();
-    await api.applyServerRows([
+    await api.applyServerRows("tasks", [
       syncRow({ id: "1", title: "old", updatedAt: "2026-01-01T00:00:00.000Z" }),
     ]);
-    const changed = await api.applyServerRows([
+    const changed = await api.applyServerRows("tasks", [
       syncRow({ id: "1", title: "new", updatedAt: "2026-01-02T00:00:00.000Z" }),
     ]);
     expect(changed).toBe(1);
@@ -142,14 +142,14 @@ describe("last-write-wins (applyServerRows)", () => {
 
   it("ignores a strictly older incoming row", async () => {
     const { api } = createTestDb();
-    await api.applyServerRows([
+    await api.applyServerRows("tasks", [
       syncRow({
         id: "1",
         title: "current",
         updatedAt: "2026-01-02T00:00:00.000Z",
       }),
     ]);
-    const changed = await api.applyServerRows([
+    const changed = await api.applyServerRows("tasks", [
       syncRow({
         id: "1",
         title: "stale",
@@ -163,10 +163,10 @@ describe("last-write-wins (applyServerRows)", () => {
   it("resolves an updatedAt tie in favor of the incoming (server) row", async () => {
     const { api } = createTestDb();
     const t = "2026-01-01T00:00:00.000Z";
-    await api.applyServerRows([
+    await api.applyServerRows("tasks", [
       syncRow({ id: "1", title: "first", updatedAt: t }),
     ]);
-    const changed = await api.applyServerRows([
+    const changed = await api.applyServerRows("tasks", [
       syncRow({ id: "1", title: "second", updatedAt: t }),
     ]);
     expect(changed).toBe(1);
@@ -175,12 +175,12 @@ describe("last-write-wins (applyServerRows)", () => {
 
   it("propagates a server tombstone as a local delete", async () => {
     const { api } = createTestDb();
-    await api.applyServerRows([
+    await api.applyServerRows("tasks", [
       syncRow({ id: "1", updatedAt: "2026-01-01T00:00:00.000Z" }),
     ]);
     expect(await api.listTasks()).toHaveLength(1);
 
-    await api.applyServerRows([
+    await api.applyServerRows("tasks", [
       syncRow({
         id: "1",
         updatedAt: "2026-01-02T00:00:00.000Z",
@@ -192,20 +192,20 @@ describe("last-write-wins (applyServerRows)", () => {
 
   it("never re-enqueues pulled rows into the outbox", async () => {
     const { api } = createTestDb();
-    await api.applyServerRows([syncRow({ id: "1" })]);
-    expect((await api.collectOutbox()).seqs).toHaveLength(0);
+    await api.applyServerRows("tasks", [syncRow({ id: "1" })]);
+    expect((await api.collectOutbox("tasks")).seqs).toHaveLength(0);
   });
 });
 
 describe("epochs (adoptServer / cursor)", () => {
   it("reports the pull cursor as the highest stored rev", async () => {
     const { api } = createTestDb();
-    expect(await api.getCursor()).toBe(0);
-    await api.applyServerRows([
+    expect(await api.getCursor("tasks")).toBe(0);
+    await api.applyServerRows("tasks", [
       syncRow({ id: "1", rev: 3 }),
       syncRow({ id: "2", rev: 7 }),
     ]);
-    expect(await api.getCursor()).toBe(7);
+    expect(await api.getCursor("tasks")).toBe(7);
   });
 
   it("has no adopted server id until it reconciles", async () => {
@@ -215,7 +215,7 @@ describe("epochs (adoptServer / cursor)", () => {
 
   it("reconciles a new epoch: nulls revs, re-enqueues all rows, stores the id", async () => {
     const { api } = createTestDb();
-    await api.applyServerRows([
+    await api.applyServerRows("tasks", [
       syncRow({ id: "1", rev: 5, updatedAt: "2026-01-01T00:00:00.000Z" }),
       syncRow({
         id: "2",
@@ -224,13 +224,13 @@ describe("epochs (adoptServer / cursor)", () => {
         deletedAt: "2026-01-01T00:00:00.000Z",
       }),
     ]);
-    expect((await api.collectOutbox()).seqs).toHaveLength(0); // pulled, clean
+    expect((await api.collectOutbox("tasks")).seqs).toHaveLength(0); // pulled, clean
 
     await api.adoptServer("server-abc");
 
     expect(await api.getServerId()).toBe("server-abc");
-    expect(await api.getCursor()).toBe(0); // revs nulled
-    const { rows } = await api.collectOutbox();
+    expect(await api.getCursor("tasks")).toBe(0); // revs nulled
+    const { rows } = await api.collectOutbox("tasks");
     expect(rows.map((r) => r.id).sort()).toEqual(["1", "2"]);
   });
 

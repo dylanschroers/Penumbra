@@ -1,3 +1,4 @@
+import type { TransactionRow } from "@penumbra/shared";
 import {
   createContext,
   type ReactNode,
@@ -8,6 +9,8 @@ import {
   useRef,
   useState,
 } from "react";
+import { getDb } from "../../db/client";
+import { requestSync, SYNC_EVENT } from "../../sync/SyncClient";
 import type { Bet } from "./bets";
 import {
   type CoinbaseSnapshot,
@@ -18,15 +21,10 @@ import {
 } from "./coinbase";
 import type { Trade } from "./holdings";
 import { monthOf, type Transaction } from "./model";
-import {
-  sampleBets,
-  samplePrices,
-  sampleTrades,
-  sampleTransactions,
-} from "./sample";
+import { sampleBets, samplePrices, sampleTrades } from "./sample";
 
-// Sample data held in memory: edits last until reload. docs/FINANCES.md
-// replaces this with synced tables, one slice at a time.
+// Transactions live in the local database and sync. Trades, bets and prices are
+// still sample data held in memory (docs/FINANCES.md).
 
 export const today = () => new Date().toISOString().slice(0, 10);
 
@@ -48,6 +46,66 @@ function useList<T extends { id: string }>(initial: () => T[]) {
 }
 
 export type ListOf<T extends { id: string }> = ReturnType<typeof useList<T>>;
+
+const toTransaction = (row: TransactionRow): Transaction => ({
+  id: row.id,
+  date: row.date,
+  amountCents: row.amountCents,
+  payee: row.payee,
+  category: row.category,
+  notes: row.notes,
+});
+
+/** The synced transactions table, oldest entry first as `byDay` expects. */
+function useTransactions() {
+  const [items, setItems] = useState<Transaction[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    try {
+      const rows = await getDb().listTransactions();
+      setItems(rows.reverse().map(toTransaction));
+      setError(null);
+    } catch (err) {
+      setError(String(err));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+    const onSynced = () => void refresh();
+    window.addEventListener(SYNC_EVENT, onSynced);
+    return () => window.removeEventListener(SYNC_EVENT, onSynced);
+  }, [refresh]);
+
+  const write = useCallback(
+    async (change: () => Promise<unknown>) => {
+      try {
+        await change();
+      } catch (err) {
+        setError(String(err));
+        return;
+      }
+      await refresh();
+      requestSync();
+    },
+    [refresh],
+  );
+
+  return {
+    items,
+    loading,
+    error,
+    add: (item: Omit<Transaction, "id">) =>
+      write(() => getDb().createTransaction(item)),
+    update: (id: string, item: Omit<Transaction, "id">) =>
+      write(() => getDb().updateTransaction(id, item)),
+    remove: (id: string) => write(() => getDb().deleteTransaction(id)),
+  };
+}
 
 function useCoinbase() {
   const [snapshot, setSnapshot] = useState<CoinbaseSnapshot | null>(readCache);
@@ -81,7 +139,7 @@ function useCoinbase() {
 
 function useFinances() {
   const [tab, setTab] = useState<Tab>("spending");
-  const transactions = useList<Transaction>(() => sampleTransactions());
+  const transactions = useTransactions();
   const trades = useList<Trade>(() => sampleTrades());
   const bets = useList<Bet>(() => sampleBets());
   const [prices, setPrices] = useState<Record<string, number>>(samplePrices);

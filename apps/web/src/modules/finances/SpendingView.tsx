@@ -1,3 +1,4 @@
+import { transactionInput } from "@penumbra/shared";
 import { type FormEvent, useState } from "react";
 import {
   byDay,
@@ -91,18 +92,22 @@ function TransactionForm({
   );
   const [income, setIncome] = useState((initial?.amountCents ?? -1) > 0);
   const cents = parseCents(amount);
-  const valid = cents !== null && payee.trim() !== "";
+  const draft: Draft | null =
+    cents === null
+      ? null
+      : {
+          date,
+          amountCents: income ? cents : -cents,
+          payee: payee.trim(),
+          category: category.trim(),
+          notes: initial?.notes ?? null,
+        };
+  const valid = draft !== null && transactionInput.safeParse(draft).success;
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (!valid) return;
-    onSubmit({
-      date,
-      amountCents: income ? cents : -cents,
-      payee: payee.trim(),
-      category: category.trim(),
-      notes: initial?.notes ?? null,
-    });
+    if (!valid || !draft) return;
+    onSubmit(draft);
   }
 
   return (
@@ -225,7 +230,12 @@ export function SpendingView() {
         </section>
 
         <section className="fin__list" aria-label="Transactions">
-          {days.length === 0 && (
+          {transactions.error && (
+            <p className="fin__empty" role="alert">
+              Couldn't save or load transactions: {transactions.error}
+            </p>
+          )}
+          {days.length === 0 && !transactions.loading && (
             <p className="fin__empty">Nothing in {monthLabel(month)}.</p>
           )}
           {days.map((day) => (

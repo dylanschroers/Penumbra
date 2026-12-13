@@ -1,39 +1,31 @@
 # Penumbra: Finances module
 
+## Transactions
+
+The Spending tab is the `transactions` table: owned data (Plane A), stored in
+the local database, synced like tasks ([SYNC.md](SYNC.md)) through
+`/sync/transactions`, and working offline.
+
+- **Columns.** `id`, `date` (the day, `YYYY-MM-DD`, no time zone),
+  `amount_cents` (integer, negative is money out, never zero, at most ten
+  million dollars either way), `payee` (1 to 200 characters), `category`
+  (free text, up to 100, may be empty), `notes`, plus `user_id`,
+  `created_at`, `updated_at` and the sync columns. One currency, USD.
+- **Rules** live once in `transactionInput` (`packages/shared`); the client
+  checks them before writing, and the server's `SyncTransaction` mirrors them,
+  checked by conformance.
+- **In the tab.** Add, edit and delete, grouped by day within a month, with
+  the month's in, out and net and spend per category. A delete is a tombstone,
+  so it reaches every device.
+- No bank connection: data gets in by hand.
+
 ## Planned
 
-Nothing here is built. Build one slice at a time, use it for a while, and
-only then decide the next one. Add a table or field when a slice needs it,
-not before.
+Build one slice at a time, use it for a while, and only then decide the next
+one. Add a table or field when a slice needs it, not before.
 
-### Fundamentals
+### Candidates
 
-- Owned data (Plane A): stored locally, synced like tasks, works offline.
-- Money is an integer in cents (`amount_cents`), never a float. Negative is
-  money out. One currency, set once.
-- No bank connection. Data gets in by hand, later by CSV.
-
-### Slice 1: sync more than one table
-
-Sync handles only tasks today. Make adding a table a schema entry plus a
-registration, with tasks moved onto it and no change on the wire
-(conformance green on the Rust server).
-
-Done when: tasks sync exactly as before, and a second table could be added
-without copying the tasks code.
-
-### Slice 2: a transaction list
-
-One table, `transactions`: `id`, `date`, `amount_cents`, `payee`,
-`category` (free text), `notes`, plus the sync columns. A Finances module to
-add, edit and delete them, grouped by month with a month total.
-
-Done when: a transaction entered on the Mac shows on the MSI after sync, and
-a delete propagates.
-
-### After that, candidates (pick when slice 2 shows the need)
-
-- Spend per category for a month, from the free-text `category`.
 - A monthly limit per category.
 - CSV import from a bank export, with dedupe.
 - Accounts, if one list stops being enough.
@@ -46,8 +38,8 @@ a delete propagates.
   American `odds`, `stake_cents`, `status` pending/won/lost/push/void,
   `notes`). Profit, record, ROI, win rate and open stake are derived.
 
-The module already shows Spending, Stocks, Crypto and Bets tabs on sample
-data (`apps/web/src/modules/finances`), with the derivations above in
+The Stocks and Bets tabs already run on sample data held in memory
+(`apps/web/src/modules/finances`), with the derivations above in
 `holdings.ts` and `bets.ts`, so these tables can be picked in any order.
 
 ## Coinbase

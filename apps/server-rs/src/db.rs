@@ -26,6 +26,20 @@ CREATE TABLE IF NOT EXISTS tasks (
   rev integer
 );
 CREATE INDEX IF NOT EXISTS tasks_rev_idx ON tasks (rev);
+CREATE TABLE IF NOT EXISTS transactions (
+  id text PRIMARY KEY NOT NULL,
+  user_id text NOT NULL,
+  date text NOT NULL,
+  amount_cents integer NOT NULL,
+  payee text NOT NULL,
+  category text DEFAULT '' NOT NULL,
+  notes text,
+  created_at text NOT NULL,
+  updated_at text NOT NULL,
+  deleted_at text,
+  rev integer
+);
+CREATE INDEX IF NOT EXISTS transactions_rev_idx ON transactions (rev);
 CREATE TABLE IF NOT EXISTS meta (
   key text PRIMARY KEY NOT NULL,
   value text NOT NULL

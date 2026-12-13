@@ -9,7 +9,6 @@ import {
   type Transaction,
   totals,
 } from "./model";
-import { sampleTransactions } from "./sample";
 
 const tx = (date: string, amountCents: number, category = ""): Transaction => ({
   id: `${date}${amountCents}`,
@@ -78,14 +77,5 @@ describe("finances model", () => {
   it("signs formatted amounts", () => {
     expect(formatCents(-1250, true)).toMatch(/^−\$12\.50$/);
     expect(formatCents(1250, true)).toMatch(/^\+\$12\.50$/);
-  });
-
-  it("makes the same sample every time, ending today", () => {
-    const today = new Date("2026-11-29T12:00:00Z");
-    const a = sampleTransactions(today);
-    expect(a).toEqual(sampleTransactions(today));
-    expect(
-      a.every((t) => t.date <= "2026-11-29" && t.date >= "2026-09-01"),
-    ).toBe(true);
   });
 });

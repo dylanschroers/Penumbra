@@ -15,6 +15,13 @@
       "when": 1782851913298,
       "tag": "0001_workable_giant_man",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796959769592,
+      "tag": "0005_transactions",
+      "breakpoints": true
     }
   ]
 }

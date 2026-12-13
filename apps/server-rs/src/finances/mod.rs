@@ -1,4 +1,5 @@
 pub mod coinbase;
+pub mod transactions;
 
 use axum::{
     extract::State,

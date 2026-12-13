@@ -42,6 +42,8 @@ describe("access: every route but /health", () => {
     const routes: [string, string, unknown?][] = [
       ["GET", "/sync/tasks?since=0"],
       ["POST", "/sync/tasks", { rows: [row()] }],
+      ["GET", "/sync/transactions?since=0"],
+      ["POST", "/sync/transactions", { rows: [] }],
       ["GET", "/auth/context"],
       ["GET", "/auth/devices"],
       ["GET", "/agent/status"],

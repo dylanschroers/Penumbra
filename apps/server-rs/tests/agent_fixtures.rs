@@ -142,7 +142,7 @@ async fn tools_match_the_node_bindings() {
             .iter()
             .filter_map(|row| row["id"].as_str())
             .collect();
-        let actual: Vec<Value> = store::pull(&db, 0.0)
+        let actual: Vec<Value> = store::pull::<SyncTask>(&db, 0.0)
             .await
             .unwrap()
             .into_iter()

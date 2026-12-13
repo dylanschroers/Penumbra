@@ -14,7 +14,7 @@ desktop app or a larger one through your own server.
 | **Tasks** | Priorities, due dates, done state. Synced across devices. | Nothing |
 | **Assistant** | Tool-calling chat over your data, on the embedded model or your server. On desktop it can also work in folders you share from the sidebar, with each change approved. | Nothing (embedded), a server for Tier 1 |
 | **Weather** | Current conditions and a three-day forecast, also an agent tool. | Network |
-| **Finances** | Spending, stocks and bets (in memory for now, not saved), and crypto read from Coinbase through the server. | A server with a view-only key, for crypto |
+| **Finances** | Spending, synced across devices; stocks and bets on sample data (not saved yet); crypto read from Coinbase through the server. | A server with a view-only key, for crypto |
 | **Devices** | The devices enrolled with your server: last seen, details, add, revoke. | A server |
 | **Paint** | MS Paint style drawing with undo, PNG save, copy/paste, and a screen color picker. | Nothing (screen sampling needs the desktop app or a Chromium browser) |
 

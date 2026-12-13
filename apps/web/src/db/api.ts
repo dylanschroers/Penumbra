@@ -6,10 +6,17 @@ import {
   createTaskInput,
   LOCAL_USER_ID,
   type NewTaskRow,
+  type NewTransactionRow,
   nextUpdatedAt,
-  type SyncTask,
+  type SyncRowOf,
+  type SyncTableName,
+  syncTableNames,
   type TaskRow,
+  type TransactionInput,
+  type TransactionRow,
   tasks,
+  transactionInput,
+  transactions,
   type UpdateTaskInput,
   updateTaskInput,
 } from "@penumbra/shared";
@@ -17,6 +24,7 @@ import { desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { drizzle } from "drizzle-orm/sqlite-proxy";
 import type { z } from "zod";
+import { type SyncedTable, syncedTables } from "../sync/tables";
 import { type RawExec, runMigrations } from "./migrator";
 
 // Shared with the server, which stamps the same owner on agent-created tasks.
@@ -26,6 +34,8 @@ import { type RawExec, runMigrations } from "./migrator";
 const outbox = sqliteTable("_outbox", {
   seq: integer("seq").primaryKey({ autoIncrement: true }),
   rowId: text("row_id").notNull(),
+  // 0004_outbox_table.sql
+  tableName: text("table_name").notNull().default("tasks"),
 });
 
 // Client-only (0003_sync_meta.sql); see adoptServer.
@@ -80,46 +90,51 @@ export function createDbApi(exec: RawExec) {
     });
   }
 
-  async function enqueue(db: Db, rowId: string): Promise<void> {
-    await db.insert(outbox).values({ rowId });
+  async function enqueue(
+    db: Db,
+    tableName: SyncTableName,
+    rowId: string,
+  ): Promise<void> {
+    await db.insert(outbox).values({ tableName, rowId });
   }
 
-  async function nextStamp(db: Db, id: string): Promise<string | null> {
+  async function storedUpdatedAt(
+    db: Db,
+    synced: SyncedTable,
+    id: string,
+  ): Promise<string | null> {
     const [row] = await db
-      .select({ updatedAt: tasks.updatedAt })
-      .from(tasks)
-      .where(eq(tasks.id, id));
-    return row ? nextUpdatedAt(row.updatedAt) : null;
+      .select({ updatedAt: synced.updatedAt })
+      .from(synced.table)
+      .where(eq(synced.id, id));
+    return row ? String(row.updatedAt) : null;
+  }
+
+  async function nextStamp(
+    db: Db,
+    synced: SyncedTable,
+    id: string,
+  ): Promise<string | null> {
+    const updatedAt = await storedUpdatedAt(db, synced, id);
+    return updatedAt === null ? null : nextUpdatedAt(updatedAt);
   }
 
   /** LWW. Never touches the outbox, so pulled rows don't bounce back as dirty. */
-  async function upsertFromServer(db: Db, row: SyncTask): Promise<boolean> {
-    const [existing] = await db
-      .select({ updatedAt: tasks.updatedAt })
-      .from(tasks)
-      .where(eq(tasks.id, row.id));
+  async function upsertFromServer(
+    db: Db,
+    synced: SyncedTable,
+    row: SyncRowOf<SyncTableName>,
+  ): Promise<boolean> {
+    const existing = await storedUpdatedAt(db, synced, row.id);
 
     // Ties go to the server, the merge authority.
-    if (existing && row.updatedAt < existing.updatedAt) return false;
+    if (existing !== null && row.updatedAt < existing) return false;
 
-    const values: NewTaskRow = {
-      id: row.id,
-      userId: row.userId,
-      title: row.title,
-      notes: row.notes ?? null,
-      priority: row.priority,
-      status: row.status,
-      dueAt: row.dueAt ?? null,
-      createdAt: row.createdAt,
-      updatedAt: row.updatedAt,
-      deletedAt: row.deletedAt ?? null,
-      rev: row.rev ?? null,
-    };
-
+    const values = synced.toLocal(row);
     await db
-      .insert(tasks)
-      .values(values)
-      .onConflictDoUpdate({ target: tasks.id, set: values });
+      .insert(synced.table)
+      .values(values as never)
+      .onConflictDoUpdate({ target: synced.id, set: values as never });
     return true;
   }
 
@@ -150,7 +165,7 @@ export function createDbApi(exec: RawExec) {
       };
       return transaction(async (db) => {
         const [created] = await db.insert(tasks).values(row).returning();
-        await enqueue(db, row.id);
+        await enqueue(db, "tasks", row.id);
         return created!;
       });
     },
@@ -158,14 +173,14 @@ export function createDbApi(exec: RawExec) {
     async updateTask(id: string, patch: UpdateTaskInput): Promise<TaskRow> {
       const data = updateTaskInput.parse(patch);
       return transaction(async (db) => {
-        const updatedAt = await nextStamp(db, id);
+        const updatedAt = await nextStamp(db, syncedTables.tasks, id);
         if (!updatedAt) throw new Error(`Task not found: ${id}`);
         const [updated] = await db
           .update(tasks)
           .set({ ...data, updatedAt })
           .where(eq(tasks.id, id))
           .returning();
-        await enqueue(db, id);
+        await enqueue(db, "tasks", id);
         return updated!;
       });
     },
@@ -173,36 +188,113 @@ export function createDbApi(exec: RawExec) {
     /** Soft delete: the tombstone syncs. */
     async deleteTask(id: string): Promise<void> {
       await transaction(async (db) => {
-        const stamp = await nextStamp(db, id);
+        const stamp = await nextStamp(db, syncedTables.tasks, id);
         if (!stamp) return; // already gone — nothing to enqueue
         await db
           .update(tasks)
           .set({ deletedAt: stamp, updatedAt: stamp })
           .where(eq(tasks.id, id));
-        await enqueue(db, id);
+        await enqueue(db, "tasks", id);
       });
     },
 
-    async getCursor(): Promise<number> {
+    /** Live transactions, newest day first, newest entry first within a day. */
+    async listTransactions(): Promise<TransactionRow[]> {
+      const db = await ready;
+      return db
+        .select()
+        .from(transactions)
+        .where(isNull(transactions.deletedAt))
+        .orderBy(desc(transactions.date), desc(transactions.createdAt));
+    },
+
+    async createTransaction(input: TransactionInput): Promise<TransactionRow> {
+      const data = transactionInput.parse(input);
+      const now = new Date().toISOString();
+      const row: NewTransactionRow = {
+        id: crypto.randomUUID(),
+        userId: LOCAL_USER_ID,
+        date: data.date,
+        amountCents: data.amountCents,
+        payee: data.payee,
+        category: data.category,
+        notes: data.notes ?? null,
+        createdAt: now,
+        updatedAt: now,
+      };
+      return transaction(async (db) => {
+        const [created] = await db.insert(transactions).values(row).returning();
+        await enqueue(db, "transactions", row.id);
+        return created!;
+      });
+    },
+
+    /** Replaces every editable field. */
+    async updateTransaction(
+      id: string,
+      input: TransactionInput,
+    ): Promise<TransactionRow> {
+      const data = transactionInput.parse(input);
+      return transaction(async (db) => {
+        const updatedAt = await nextStamp(db, syncedTables.transactions, id);
+        if (!updatedAt) throw new Error(`Transaction not found: ${id}`);
+        const [updated] = await db
+          .update(transactions)
+          .set({
+            date: data.date,
+            amountCents: data.amountCents,
+            payee: data.payee,
+            category: data.category,
+            notes: data.notes ?? null,
+            updatedAt,
+          })
+          .where(eq(transactions.id, id))
+          .returning();
+        await enqueue(db, "transactions", id);
+        return updated!;
+      });
+    },
+
+    /** Soft delete: the tombstone syncs. */
+    async deleteTransaction(id: string): Promise<void> {
+      await transaction(async (db) => {
+        const stamp = await nextStamp(db, syncedTables.transactions, id);
+        if (!stamp) return;
+        await db
+          .update(transactions)
+          .set({ deletedAt: stamp, updatedAt: stamp })
+          .where(eq(transactions.id, id));
+        await enqueue(db, "transactions", id);
+      });
+    },
+
+    async getCursor(name: SyncTableName): Promise<number> {
+      const synced = syncedTables[name];
       const db = await ready;
       const [row] = await db
-        .select({ max: sql<number>`coalesce(max(${tasks.rev}), 0)` })
-        .from(tasks);
+        .select({ max: sql<number>`coalesce(max(${synced.rev}), 0)` })
+        .from(synced.table);
       return Number(row?.max ?? 0);
     },
 
-    /** The seqs go back to clearOutbox after a successful push. */
-    async collectOutbox(): Promise<{ seqs: number[]; rows: SyncTask[] }> {
+    /** One table's pending rows. The seqs go back to clearOutbox after a successful push. */
+    async collectOutbox<Name extends SyncTableName>(
+      name: Name,
+    ): Promise<{ seqs: number[]; rows: SyncRowOf<Name>[] }> {
+      const synced = syncedTables[name];
       const db = await ready;
-      const entries = await db.select().from(outbox);
+      const entries = await db
+        .select()
+        .from(outbox)
+        .where(eq(outbox.tableName, name));
       if (entries.length === 0) return { seqs: [], rows: [] };
 
       const seqs = entries.map((e) => e.seq);
       const ids = [...new Set(entries.map((e) => e.rowId))];
       const rows = (await db
         .select()
-        .from(tasks)
-        .where(inArray(tasks.id, ids))) as SyncTask[];
+        .from(synced.table)
+        .where(inArray(synced.id, ids))) as SyncRowOf<Name>[];
       return { seqs, rows };
     },
 
@@ -229,10 +321,17 @@ export function createDbApi(exec: RawExec) {
      */
     async adoptServer(serverId: string): Promise<void> {
       await transaction(async (db) => {
-        await db.update(tasks).set({ rev: null });
-        const ids = await db.select({ id: tasks.id }).from(tasks);
-        if (ids.length > 0) {
-          await db.insert(outbox).values(ids.map(({ id }) => ({ rowId: id })));
+        for (const name of syncTableNames) {
+          const synced = syncedTables[name];
+          await db.update(synced.table).set({ rev: null } as never);
+          const ids = await db.select({ id: synced.id }).from(synced.table);
+          if (ids.length > 0) {
+            await db
+              .insert(outbox)
+              .values(
+                ids.map(({ id }) => ({ tableName: name, rowId: String(id) })),
+              );
+          }
         }
         await db
           .insert(syncMeta)
@@ -245,11 +344,15 @@ export function createDbApi(exec: RawExec) {
     },
 
     /** Returns how many rows changed, so a no-op pull skips the UI refresh. */
-    async applyServerRows(rows: SyncTask[]): Promise<number> {
+    async applyServerRows<Name extends SyncTableName>(
+      name: Name,
+      rows: SyncRowOf<Name>[],
+    ): Promise<number> {
+      const synced = syncedTables[name];
       return transaction(async (db) => {
         let changed = 0;
         for (const row of rows) {
-          if (await upsertFromServer(db, row)) changed++;
+          if (await upsertFromServer(db, synced, row)) changed++;
         }
         return changed;
       });
