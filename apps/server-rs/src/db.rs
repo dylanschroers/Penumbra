@@ -114,6 +114,8 @@ pub enum DbError {
     Closed,
     #[error("random source failed: {0}")]
     Random(String),
+    #[error(transparent)]
+    Json(#[from] serde_json::Error),
 }
 
 type Job = Box<dyn FnOnce(&mut Connection) + Send>;
@@ -134,11 +136,22 @@ impl DbThread {
 }
 
 impl Db {
+    /// The main database: tasks, finance tables, devices and settings.
     pub fn open(path: &Path) -> Result<(Self, DbThread), DbError> {
+        Self::open_with(path, |connection| {
+            connection.execute_batch(SCHEMA)?;
+            add_device_details(connection)
+        })
+    }
+
+    /// A database whose tables `init` creates, on its own thread.
+    pub fn open_with(
+        path: &Path,
+        init: impl FnOnce(&Connection) -> rusqlite::Result<()>,
+    ) -> Result<(Self, DbThread), DbError> {
         let mut connection = Connection::open(path)?;
         configure(&connection)?;
-        connection.execute_batch(SCHEMA)?;
-        add_device_details(&connection)?;
+        init(&connection)?;
         let (jobs, mut queue) = mpsc::channel::<Job>(QUEUE_DEPTH);
         let thread = std::thread::Builder::new()
             .name("penumbra-db".to_owned())

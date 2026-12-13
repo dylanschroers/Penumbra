@@ -7,6 +7,8 @@ on:
   push:
     paths:
       - "apps/server-rs/**"
+      - "apps/umbra/**"
+      - "crates/**"
       - "packages/conformance/**"
       - "packages/shared/**"
       - "contracts/**"

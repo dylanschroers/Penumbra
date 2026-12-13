@@ -14,6 +14,7 @@ pub mod routes;
 pub mod runtime;
 pub mod state;
 pub mod sync;
+pub mod umbra;
 
 use std::{
     net::{Ipv4Addr, SocketAddr},
@@ -45,7 +46,10 @@ pub async fn run(config: Config) -> Result<(), RunError> {
     let listener = tokio::net::TcpListener::bind((Ipv4Addr::UNSPECIFIED, config.port)).await?;
     tracing::info!(address = %listener.local_addr()?, "listening");
 
-    let mut state = AppState::new(config, db, server_id, Arc::new(SystemClock));
+    let clock: Arc<dyn clock::Clock> = Arc::new(SystemClock);
+    let (umbra, umbra_thread) = umbra::store::Umbra::open(&config.umbra_db_path(), clock.clone())?;
+    let mut state = AppState::new(config, db, server_id, clock);
+    state.umbra = Some(umbra);
     if let Some(path) = &state.config.coinbase_key_file {
         let client = finances::coinbase::Coinbase::from_file(path, state.http.clone())?;
         state.coinbase = Some(Arc::new(client));
@@ -73,9 +77,12 @@ pub async fn run(config: Config) -> Result<(), RunError> {
         supervisor.shutdown().await;
     }
 
-    tokio::task::spawn_blocking(move || db_thread.join())
-        .await
-        .map_err(std::io::Error::other)?;
+    tokio::task::spawn_blocking(move || {
+        db_thread.join();
+        umbra_thread.join();
+    })
+    .await
+    .map_err(std::io::Error::other)?;
     Ok(())
 }
 

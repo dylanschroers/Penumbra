@@ -1,11 +1,12 @@
 # The Rust server as a standalone container. Build from the repository root,
-# since the binary embeds contracts/*.json:
+# since the binary embeds contracts/*.json and builds against crates/:
 #
 #   docker build -f apps/server-rs/Dockerfile .
 
 FROM rust:1.96-bookworm AS build
 WORKDIR /repo
 COPY contracts contracts
+COPY crates crates
 COPY apps/server-rs apps/server-rs
 WORKDIR /repo/apps/server-rs
 RUN cargo build --locked --release

@@ -6,7 +6,7 @@ import { EventsView } from "./EventsView";
 import { NetworkView } from "./NetworkView";
 import { FleetGlance, OverviewView } from "./OverviewView";
 import { type Tab, useDevicesState } from "./state";
-import { SampleNote } from "./ui";
+import { NoAgentsNote, SampleNote } from "./ui";
 import type { DeviceList } from "./useDeviceList";
 import "./devices.css";
 
@@ -243,7 +243,7 @@ export function DevicesCompact() {
 }
 
 export function DevicesExpanded() {
-  const { tab, setTab, fleet } = useDevicesState();
+  const { tab, setTab, fleet, source, fleetError } = useDevicesState();
   const open = fleet.events.filter((e) => !e.acknowledgedAt).length;
   return (
     <div className="fl">
@@ -270,7 +270,15 @@ export function DevicesExpanded() {
         {tab === "events" && <EventsView />}
         {tab === "clients" && <ClientsView />}
       </div>
-      {tab !== "clients" && <SampleNote />}
+      {tab !== "clients" && source === "sample" && <SampleNote />}
+      {tab !== "clients" && source === "live" && fleet.hosts.length === 0 && (
+        <NoAgentsNote />
+      )}
+      {fleetError && (
+        <p className="fl__sample" role="alert">
+          Couldn't refresh the fleet: {fleetError}
+        </p>
+      )}
     </div>
   );
 }

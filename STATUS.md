@@ -26,7 +26,7 @@ Not verified: the MSI desktop app taking an update or syncing to serverbox
 | `feat/fleet-contract` | Devices fleet view: the read contract (`packages/shared/src/fleet`), a sample fleet, and Overview, Network, Events and Clients tabs with a dock summary | Done on sample data; Clients is the real token list. Not merged. |
 | `feat/rust-server` | The MSI runs the server natively with systemd and self-updates; releases publish only after every platform builds | 3 commits ahead of main, pushed, not merged. The MSI already runs it. |
 | `feat/trading` | Coinbase candle seeding, backtester, and a Paper tab in Finances; no keys, no orders | 5 commits, not pushed. Test stack on serverbox (:3300, :3301). The default EMA strategy loses to fees in backtest. |
-| `docs/umbra` | Plan for Umbra, the fleet monitor feeding the Devices module | Plan only; needs a rebase onto main. |
+| `feat/umbra-agent` | Umbra slices 1 and most of 2: `apps/umbra` agent (`snapshot`, `enroll`, `run`), `crates/umbra-proto`, and server routes `/umbra/codes`, `/umbra/enroll`, `/umbra/ingest`, `/umbra/fleet`, `/umbra/agents/{id}` on a separate `umbra.db`. Includes `feat/fleet-contract` (merged in) and carries docs/UMBRA.md forward from `docs/umbra` | Ready for review, not merged. fmt, clippy and tests pass for all three crates; lint, typecheck, tests (425 web) and conformance (256) pass. Conformance runs the release agent binary against the release server: enrol, report, fleet parsed with the shared schema, revoke. The Devices module reads `/umbra/fleet`, falling back to its labelled sample on a server without Umbra. Not built: TLS and pinning (agents need `--allow-http` over ZeroTier), service units. Not verified on Linux or on a real second machine. The server Dockerfile now copies `crates/`; no Docker here to build it. |
 | `feat/voice` | Speech in and out for the assistant | Benchmarks only: fully local misses latency on an 8 GB M1, so the model stays on a GPU host. |
 | `feat/claude-loop` | `claude -p` for planning and review, free models for bulk work | Parked. Far behind main. |
 | `feat/task-projects` | Task projects and completion times | Pre-rewrite history; needs porting to Rust. |
@@ -38,11 +38,12 @@ Spending syncs on `feat/finance-sync`; stocks, prices and bets on
 `feat/finance-holdings`. Every finance tab now keeps its data.
 
 Then, in order:
-1. Devices module visualization: done on `feat/fleet-contract`, drawing a
-   sample fleet. Metric history charts wait for real data. When Umbra lands,
-   swap `sampleFleet` in `modules/devices/state.tsx` for `GET /umbra/fleet`
-   and have conformance `.parse` the response with the fleet schemas.
+1. Devices module visualization: done on `feat/fleet-contract`; on
+   `feat/umbra-agent` it reads `GET /umbra/fleet`, which conformance parses
+   with the fleet schemas. Metric history charts wait for real data.
 2. Umbra: on-device and network monitoring that feeds the Devices module.
+   Slices 1 and most of 2 are on `feat/umbra-agent`; left in slice 2:
+   service units, TLS.
 3. Mutation testing, important: `cargo-mutants` on apps/server-rs with
    conformance as the test command, then Stryker on the TS packages. Rust
    has ~20 unit tests, so server behavior rests almost entirely on

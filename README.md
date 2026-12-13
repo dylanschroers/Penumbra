@@ -103,6 +103,7 @@ caller ([SERVER.md](docs/SERVER.md#access)).
 - [AGENT_DESIGN.md](docs/AGENT_DESIGN.md): model tiers, the engine seam, small-model limits.
 - [EVAL.md](docs/EVAL.md): the tool-calling eval.
 - [FINANCES.md](docs/FINANCES.md): the Finances module and its rules for keys.
+- [UMBRA.md](docs/UMBRA.md): the device and network monitor, its agent and plan.
 - [RELEASES.md](docs/RELEASES.md): tagging a release and how everything updates.
 
 ## License

@@ -21,6 +21,7 @@ use crate::{
     runtime,
     state::AppState,
     sync::{self, model::SyncTask},
+    umbra,
 };
 
 pub fn router(state: AppState) -> Router {
@@ -53,6 +54,11 @@ pub fn router(state: AppState) -> Router {
         .route("/auth/devices/{id}", delete(devices::revoke))
         .route("/auth/devices/{id}/record", delete(devices::forget))
         .route("/finances/coinbase", get(finances::coinbase))
+        .route("/umbra/codes", post(umbra::mint_code))
+        .route("/umbra/enroll", post(umbra::enroll))
+        .route("/umbra/ingest", post(umbra::ingest))
+        .route("/umbra/fleet", get(umbra::fleet))
+        .route("/umbra/agents/{id}", delete(umbra::revoke))
         .route("/agent/status", get(agent::status))
         .route("/agent/usage", get(agent::usage))
         .route(
@@ -111,11 +117,17 @@ pub fn is_known(method: &Method, path: &str) -> bool {
                     | "/compute/managed/start"
                     | "/compute/managed/stop"
                     | "/compute/chat"
+                    | "/umbra/codes"
+                    | "/umbra/enroll"
+                    | "/umbra/ingest"
             ) || compute_endpoint_post(path)
         }
         Method::PUT => path == "/agent/prompt",
         Method::DELETE => {
             path == "/agent/prompt"
+                || path
+                    .strip_prefix("/umbra/agents/")
+                    .is_some_and(|id| !id.is_empty() && !id.contains('/'))
                 || path
                     .strip_prefix("/compute/endpoints/")
                     .is_some_and(|id| !id.is_empty() && !id.contains('/'))

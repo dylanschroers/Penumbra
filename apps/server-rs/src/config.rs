@@ -66,6 +66,8 @@ pub struct Config {
     pub llama: Option<LlamaConfig>,
     /// `PENUMBRA_COINBASE_KEY_FILE`: Coinbase's key JSON, view-only.
     pub coinbase_key_file: Option<PathBuf>,
+    /// `PENUMBRA_UMBRA_DB`: Umbra's telemetry, apart from task data.
+    pub umbra_db: Option<PathBuf>,
 }
 
 impl Config {
@@ -103,7 +105,19 @@ impl Config {
                 .map(|value| js::trim(&value).to_owned())
                 .filter(|value| !value.is_empty())
                 .map(PathBuf::from),
+            umbra_db: get("PENUMBRA_UMBRA_DB")
+                .map(|value| js::trim(&value).to_owned())
+                .filter(|value| !value.is_empty())
+                .map(PathBuf::from),
         })
+    }
+
+    /// `umbra.db` beside the main database unless set.
+    #[must_use]
+    pub fn umbra_db_path(&self) -> PathBuf {
+        self.umbra_db
+            .clone()
+            .unwrap_or_else(|| self.db_path.with_file_name("umbra.db"))
     }
 }
 
