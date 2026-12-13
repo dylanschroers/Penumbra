@@ -2,7 +2,11 @@ import { AgentModule } from "../modules/agent/AgentModule";
 import { ColorPickerModule } from "../modules/color/ColorPickerModule";
 import { PaintExpanded } from "../modules/color/paint/PaintModule";
 import { PaintProvider } from "../modules/color/paint/PaintProvider";
-import { DevicesModule } from "../modules/devices/DevicesModule";
+import {
+  DevicesCompact,
+  DevicesExpanded,
+  DevicesProvider,
+} from "../modules/devices/DevicesModule";
 import {
   FinancesCompact,
   FinancesExpanded,
@@ -24,7 +28,7 @@ import type { ModuleDefinition } from "./types";
 // An entry takes one of two shapes (see ./types): a single `Component` that the
 // shell moves between the dock and the centre, or the split `Provider` +
 // `Compact` + `Expanded`, which keeps a live dock summary alongside the
-// expanded module. Tasks and Paint use the split; the rest are still single-view
+// expanded module. Tasks, Paint, Finances and Devices use the split; the rest are still single-view
 // and get converted as their compact designs land.
 export const MODULES: ModuleDefinition[] = [
   {
@@ -51,7 +55,13 @@ export const MODULES: ModuleDefinition[] = [
   },
   { id: "weather", title: "Weather", Component: WeatherModule },
   { id: "agent", title: "Assistant", Component: AgentModule },
-  { id: "devices", title: "Devices", Component: DevicesModule },
+  {
+    id: "devices",
+    title: "Devices",
+    Provider: DevicesProvider,
+    Compact: DevicesCompact,
+    Expanded: DevicesExpanded,
+  },
 ];
 
 /** Look up a module definition by id. */
