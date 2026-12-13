@@ -134,16 +134,43 @@ function NodeGlyph({
           r={5}
         />
       )}
-      <text className="um__name" y={r + 28} textAnchor="middle">
-        {node.name}
-      </text>
-      <text className="um__sub" y={r + 42} textAnchor="middle">
-        {node.hub
-          ? "penumbra server"
-          : `${h?.kind ?? ""} · ${PRESENCE_LABEL[node.presence]}`}
-      </text>
+      <Label className="um__name" y={r + 28} text={node.name} />
+      <Label
+        className="um__sub"
+        y={r + 42}
+        text={
+          node.hub
+            ? "penumbra server"
+            : `${h?.kind ?? ""} · ${PRESENCE_LABEL[node.presence]}`
+        }
+      />
       {selected && <circle className="um__focus" r={r + 18} />}
     </>
+  );
+}
+
+// WebKit ignores paint-order on SVG text, so the halo is its own layer.
+function Label({
+  className,
+  y,
+  text,
+}: {
+  className: string;
+  y: number;
+  text: string;
+}) {
+  return (
+    <g className={className}>
+      {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: svg text is not focusable */}
+      <g aria-hidden="true">
+        <text className="um__halo" y={y} textAnchor="middle">
+          {text}
+        </text>
+      </g>
+      <text y={y} textAnchor="middle">
+        {text}
+      </text>
+    </g>
   );
 }
 

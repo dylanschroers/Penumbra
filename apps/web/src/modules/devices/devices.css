@@ -564,9 +564,13 @@
 .fl__map-edge text {
   fill: var(--muted);
   font-size: 11px;
-  paint-order: stroke;
+}
+
+.fl__map-edge .fl__map-halo {
+  fill: var(--surface);
   stroke: var(--surface);
   stroke-width: 4px;
+  stroke-linejoin: round;
 }
 
 .fl__map-node {
@@ -1020,9 +1024,6 @@
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  paint-order: stroke;
-  stroke: var(--um-bg);
-  stroke-width: 4px;
 }
 
 .um__sub {
@@ -1030,9 +1031,13 @@
   font-size: 9.5px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  paint-order: stroke;
+}
+
+.um__halo {
+  fill: var(--um-bg);
   stroke: var(--um-bg);
   stroke-width: 4px;
+  stroke-linejoin: round;
 }
 
 .um__alert {

@@ -73,6 +73,16 @@ function FleetMap() {
           >
             <title>{`${name(e.a)} and ${name(e.b)}: ${e.health}`}</title>
             <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
+            {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: svg text is not focusable */}
+            <g aria-hidden="true">
+              <text
+                className="fl__map-halo"
+                {...labelAt(a, b)}
+                textAnchor="middle"
+              >
+                {unique.join(" / ")}
+              </text>
+            </g>
             <text {...labelAt(a, b)} textAnchor="middle">
               {unique.join(" / ")}
             </text>
