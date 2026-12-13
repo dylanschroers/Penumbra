@@ -30,9 +30,9 @@ Not verified: the MSI desktop app taking an update or syncing to serverbox
 
 ## On main, not released
 
-Merged 2026-12-13, after v0.2.4: `chore/lean`, `feat/finance-sync`,
-`feat/finance-holdings`, `feat/fleet-contract`, `feat/umbra-agent` and
-`feat/umbra-map`. On the merged result, lint, typecheck, tests (458 web, 144
+Since v0.2.4: `chore/lean` (removes the Node server and the Model Lab),
+then, merged 2026-12-13, `feat/finance-sync`, `feat/finance-holdings`,
+`feat/fleet-contract`, `feat/umbra-agent` and `feat/umbra-map`. On the merged result, lint, typecheck, tests (458 web, 144
 shared), fmt, clippy and `cargo test` for all three crates, and conformance
 (334) pass.
 
