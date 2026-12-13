@@ -44,7 +44,12 @@ export function useFleet(now: number): FleetFeed {
           setFeed({ source: "sample", live: null, error: null });
           return;
         }
-        const message = err instanceof Error ? err.message : String(err);
+        const message =
+          err instanceof ApiError && (err.status === 401 || err.status === 403)
+            ? "this app has no access to the server yet. Paste a device token in the server settings."
+            : err instanceof Error
+              ? err.message
+              : String(err);
         setFeed((prev) => ({ ...prev, error: message }));
       });
     return () => {

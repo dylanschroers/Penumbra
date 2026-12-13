@@ -57,7 +57,7 @@ export const MODULES: ModuleDefinition[] = [
   { id: "agent", title: "Assistant", Component: AgentModule },
   {
     id: "devices",
-    title: "Devices",
+    title: "Umbra",
     Provider: DevicesProvider,
     Compact: DevicesCompact,
     Expanded: DevicesExpanded,

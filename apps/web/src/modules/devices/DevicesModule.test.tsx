@@ -91,6 +91,7 @@ describe("Devices split view", () => {
         <DevicesExpanded />
       </DevicesProvider>,
     );
+    await click(tab("Hosts"));
     expect(container.querySelectorAll(".fl__host")).toHaveLength(hosts.length);
     const mac = container.querySelector(
       '[aria-label="Clients on MacBook Air"]',
@@ -107,7 +108,7 @@ describe("Devices split view", () => {
         <DevicesExpanded />
       </DevicesProvider>,
     );
-    await click(tab("Network"));
+    await click(tab("Links"));
     const nodes = container.querySelectorAll(".fl__map-node");
     expect(nodes).toHaveLength(hosts.length);
     const rows = () =>
@@ -196,5 +197,60 @@ describe("Devices split view", () => {
       </DevicesProvider>,
     );
     expect(container.textContent).toContain("Sample fleet");
+  });
+
+  it("opens on the Umbra map: every host and the server, with typed lines", async () => {
+    await mount(
+      <DevicesProvider>
+        <DevicesExpanded />
+      </DevicesProvider>,
+    );
+    const nodes = container.querySelectorAll(".um__node");
+    expect(nodes).toHaveLength(hosts.length);
+    expect(container.querySelector(".um__node--hub")).not.toBeNull();
+    for (const kind of ["zerotier", "umbra", "penumbra", "runs-on"]) {
+      expect(
+        container.querySelector(`.um__edge--${kind}`),
+        kind,
+      ).not.toBeNull();
+    }
+  });
+
+  it("opens a machine's details on click and hides a line type from the legend", async () => {
+    await mount(
+      <DevicesProvider>
+        <DevicesExpanded />
+      </DevicesProvider>,
+    );
+    const mac = container.querySelector('.um__node[aria-label^="MacBook Air"]');
+    await act(async () => {
+      mac?.dispatchEvent(
+        new PointerEvent("pointerdown", {
+          bubbles: true,
+          clientX: 5,
+          clientY: 5,
+        }),
+      );
+      mac?.dispatchEvent(
+        new PointerEvent("pointerup", {
+          bubbles: true,
+          clientX: 5,
+          clientY: 5,
+        }),
+      );
+    });
+    const details = container.querySelector(
+      '[aria-label="MacBook Air details"]',
+    );
+    expect(details?.textContent).toContain("Mac desktop");
+    expect(details?.querySelector(".um__wire-row--zerotier")).not.toBeNull();
+
+    const key = [...container.querySelectorAll(".um__key")].find((b) =>
+      b.textContent?.includes("Umbra reports"),
+    );
+    await click(key);
+    expect(key?.getAttribute("aria-pressed")).toBe("false");
+    expect(container.querySelector(".um__edge--umbra")).toBeNull();
+    await click(key);
   });
 });

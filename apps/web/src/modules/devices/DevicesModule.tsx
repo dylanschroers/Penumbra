@@ -3,6 +3,7 @@ import { type FormEvent, useState } from "react";
 import { getServerUrl } from "../../api";
 import { ago, client, type Presence, presence } from "./describe";
 import { EventsView } from "./EventsView";
+import { MapView } from "./MapView";
 import { NetworkView } from "./NetworkView";
 import { FleetGlance, OverviewView } from "./OverviewView";
 import { type Tab, useDevicesState } from "./state";
@@ -228,8 +229,9 @@ function ClientsView() {
 }
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: "overview", label: "Overview" },
-  { id: "network", label: "Network" },
+  { id: "map", label: "Map" },
+  { id: "overview", label: "Hosts" },
+  { id: "network", label: "Links" },
   { id: "events", label: "Events" },
   { id: "clients", label: "Clients" },
 ];
@@ -247,7 +249,7 @@ export function DevicesExpanded() {
   const open = fleet.events.filter((e) => !e.acknowledgedAt).length;
   return (
     <div className="fl">
-      <div className="fl__tabs" role="tablist" aria-label="Devices">
+      <div className="fl__tabs" role="tablist" aria-label="Umbra">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -265,6 +267,7 @@ export function DevicesExpanded() {
         ))}
       </div>
       <div className="fl__panel" role="tabpanel">
+        {tab === "map" && <MapView />}
         {tab === "overview" && <OverviewView />}
         {tab === "network" && <NetworkView />}
         {tab === "events" && <EventsView />}

@@ -21,7 +21,7 @@ const level = (pct: number): Severity =>
       ? "warn"
       : "info";
 
-function HostCard({ host }: { host: Host }) {
+export function HostCard({ host }: { host: Host }) {
   const { now, fleet, clients, selected, select } = useDevicesState();
   const state = hostPresence(host, now);
   const up = uptimeMs(host, now);

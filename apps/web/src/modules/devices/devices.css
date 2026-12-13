@@ -743,3 +743,654 @@
 .fl__ack:hover {
   border-color: var(--primary);
 }
+
+/* Umbra map: one dark plane, every machine, a line per kind of traffic. */
+
+.um {
+  --um-bg: #06070b;
+  --um-ink: #e6e9f2;
+  --um-dim: #6b7388;
+  --um-zerotier: #22d3ee;
+  --um-lan: #a78bfa;
+  --um-other: #94a3b8;
+  --um-umbra: #34d399;
+  --um-penumbra: #fbbf24;
+  --um-runs-on: #cbd5e1;
+  --um-ok: #34d399;
+  --um-warn: #fbbf24;
+  --um-bad: #f43f5e;
+  --um-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+  position: relative;
+  height: clamp(26rem, 64vh, 46rem);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 14px;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse at 50% 45%,
+      rgba(56, 189, 248, 0.07),
+      transparent 60%
+    ),
+    var(--um-bg);
+  color: var(--um-ink);
+  font-family: var(--um-mono);
+  user-select: none;
+}
+
+.um__plane {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.um__plane:active {
+  cursor: grabbing;
+}
+
+.um__grid-dot {
+  fill: rgba(148, 163, 184, 0.16);
+}
+
+.um__orbit {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.08);
+  stroke-dasharray: 2 6;
+}
+
+.um__orbit--far {
+  stroke: rgba(148, 163, 184, 0.04);
+}
+
+/* Wires */
+
+.um__edge {
+  --um-c: var(--um-other);
+  transition: opacity 0.2s;
+}
+
+.um__edge--zerotier {
+  --um-c: var(--um-zerotier);
+}
+.um__edge--lan {
+  --um-c: var(--um-lan);
+}
+.um__edge--umbra {
+  --um-c: var(--um-umbra);
+}
+.um__edge--penumbra {
+  --um-c: var(--um-penumbra);
+}
+.um__edge--runs-on {
+  --um-c: var(--um-runs-on);
+}
+
+.um__wire,
+.um__wire-glow,
+.um__hit {
+  fill: none;
+}
+
+.um__wire {
+  stroke: var(--um-c);
+  stroke-width: 1.3;
+  stroke-opacity: 0.75;
+  vector-effect: non-scaling-stroke;
+}
+
+.um__wire-glow {
+  stroke: var(--um-c);
+  stroke-width: 6;
+  stroke-opacity: 0.09;
+  vector-effect: non-scaling-stroke;
+}
+
+.um__hit {
+  stroke: transparent;
+  stroke-width: 14;
+  vector-effect: non-scaling-stroke;
+  pointer-events: stroke;
+}
+
+.um__edge--umbra .um__wire {
+  stroke-width: 1;
+  stroke-dasharray: 1 4;
+  stroke-linecap: round;
+}
+
+.um__edge--runs-on .um__wire {
+  stroke-opacity: 0.35;
+  stroke-dasharray: 2 3;
+}
+
+.um__edge--runs-on .um__wire-glow {
+  display: none;
+}
+
+.um__edge--degraded .um__wire {
+  stroke-dasharray: 6 4;
+}
+
+.um__edge--down .um__wire {
+  stroke: var(--um-bad);
+  stroke-dasharray: 3 5;
+  stroke-opacity: 0.8;
+}
+
+.um__edge--down .um__wire-glow {
+  stroke: var(--um-bad);
+  animation: um-flicker 2.4s ease-in-out infinite;
+}
+
+.um__edge--unknown:not(.um__edge--runs-on) .um__wire {
+  stroke-opacity: 0.3;
+}
+
+.um__edge--dim {
+  opacity: 0.12;
+}
+
+.um__edge:hover .um__wire {
+  stroke-opacity: 1;
+  stroke-width: 2;
+}
+
+.um__edge:hover .um__wire-glow {
+  stroke-opacity: 0.2;
+}
+
+.um__packet {
+  fill: var(--um-c);
+  filter: drop-shadow(0 0 3px var(--um-c));
+}
+
+.um__edge--degraded .um__packet {
+  fill: var(--um-warn);
+}
+
+/* Nodes */
+
+.um__node {
+  --um-n: var(--um-ok);
+  cursor: pointer;
+  outline: none;
+}
+
+.um__node--stale {
+  --um-n: var(--um-warn);
+}
+.um__node--offline {
+  --um-n: var(--um-bad);
+}
+.um__node--unmonitored {
+  --um-n: var(--um-dim);
+}
+.um__node--hub {
+  --um-n: var(--um-zerotier);
+}
+
+.um__halo {
+  fill: var(--um-n);
+  fill-opacity: 0.06;
+  stroke: none;
+}
+
+.um__node--online .um__halo,
+.um__node--hub .um__halo {
+  animation: um-breathe 4s ease-in-out infinite;
+}
+
+.um__node--unmonitored .um__halo {
+  fill-opacity: 0;
+}
+
+.um__hub-ring {
+  fill: none;
+  stroke: var(--um-n);
+  stroke-opacity: 0.35;
+  stroke-dasharray: 4 6;
+  animation: um-spin 40s linear infinite;
+}
+
+.um__track {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.1);
+  stroke-width: 2.5;
+}
+
+.um__arc {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.um__arc--cpu {
+  stroke: var(--um-n);
+}
+
+.um__arc--mem {
+  stroke: var(--um-lan);
+  stroke-opacity: 0.85;
+}
+
+.um__core {
+  fill: #0d1018;
+  stroke: var(--um-n);
+  stroke-width: 1.4;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--um-n) 45%, transparent));
+}
+
+.um__node--unmonitored .um__core {
+  stroke-dasharray: 3 3;
+  filter: none;
+}
+
+.um__node--offline .um__core {
+  fill: #1a0b10;
+}
+
+.um__icon {
+  fill: none;
+  stroke: var(--um-ink);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+}
+
+.um__node--unmonitored .um__icon {
+  stroke: var(--um-dim);
+}
+
+.um__name {
+  fill: var(--um-ink);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  paint-order: stroke;
+  stroke: var(--um-bg);
+  stroke-width: 4px;
+}
+
+.um__sub {
+  fill: var(--um-dim);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  paint-order: stroke;
+  stroke: var(--um-bg);
+  stroke-width: 4px;
+}
+
+.um__alert {
+  stroke: var(--um-bg);
+  stroke-width: 2;
+}
+
+.um__alert--warn {
+  fill: var(--um-warn);
+}
+
+.um__alert--critical {
+  fill: var(--um-bad);
+  animation: um-blink 1.2s ease-in-out infinite;
+}
+
+.um__focus {
+  fill: none;
+  stroke: var(--um-ink);
+  stroke-opacity: 0.55;
+  stroke-dasharray: 1 5;
+  stroke-linecap: round;
+  animation: um-spin 18s linear infinite;
+}
+
+.um__node {
+  transition: opacity 0.2s;
+}
+
+.um__node--dim {
+  opacity: 0.22;
+}
+
+.um__node:hover .um__core,
+.um__node:focus-visible .um__core {
+  stroke-width: 2.2;
+}
+
+.um__node:focus-visible .um__halo {
+  fill-opacity: 0.18;
+}
+
+/* HUD */
+
+.um__hud {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.um__hud > * {
+  pointer-events: auto;
+}
+
+.um__hud--top {
+  top: 0.8rem;
+  left: 0.9rem;
+  gap: 0.9rem;
+  font-size: 0.72rem;
+  color: var(--um-dim);
+}
+
+.um__brand {
+  color: var(--um-ink);
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  font-size: 0.78rem;
+}
+
+.um__source {
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.um__source--live {
+  color: var(--um-ok);
+}
+
+.um__source--live::before {
+  content: "";
+  display: inline-block;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-right: 0.35rem;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: 0.05rem;
+  animation: um-blink 2s ease-in-out infinite;
+}
+
+.um__source--sample {
+  color: var(--um-warn);
+}
+
+.um__stat b {
+  color: var(--um-ink);
+  font-weight: 600;
+}
+
+.um__stat--warn b {
+  color: var(--um-warn);
+}
+.um__stat--bad b {
+  color: var(--um-bad);
+}
+
+.um__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.um__hud--legend {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  left: 0.9rem;
+  bottom: 0.8rem;
+  flex-wrap: wrap;
+  max-width: calc(100% - 9rem);
+  gap: 0.35rem;
+}
+
+.um__key {
+  --um-c: var(--um-other);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 999px;
+  background: rgba(13, 16, 24, 0.75);
+  backdrop-filter: blur(6px);
+  color: var(--um-ink);
+  font: inherit;
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.um__key[aria-pressed="false"] {
+  color: var(--um-dim);
+  opacity: 0.55;
+}
+
+.um__key-line {
+  display: inline-block;
+  width: 1.1rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--um-c);
+  box-shadow: 0 0 6px var(--um-c);
+}
+
+.um__key--zerotier,
+.um__wire-row--zerotier {
+  --um-c: var(--um-zerotier);
+}
+.um__key--lan,
+.um__wire-row--lan {
+  --um-c: var(--um-lan);
+}
+.um__key--umbra,
+.um__wire-row--umbra {
+  --um-c: var(--um-umbra);
+}
+.um__key--penumbra,
+.um__wire-row--penumbra {
+  --um-c: var(--um-penumbra);
+}
+.um__key--runs-on,
+.um__wire-row--runs-on {
+  --um-c: var(--um-runs-on);
+}
+
+.um__key--umbra .um__key-line {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--um-c) 0 2px,
+    transparent 2px 5px
+  );
+}
+
+.um__key--runs-on .um__key-line {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--um-c) 0 3px,
+    transparent 3px 5px
+  );
+  box-shadow: none;
+  opacity: 0.6;
+}
+
+.um__hud--zoom {
+  right: 0.9rem;
+  bottom: 0.8rem;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.um__hud--zoom button,
+.um__inspector-head button {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 8px;
+  background: rgba(13, 16, 24, 0.8);
+  backdrop-filter: blur(6px);
+  color: var(--um-ink);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.um__hud--zoom button:hover,
+.um__inspector-head button:hover {
+  border-color: var(--um-zerotier);
+  color: var(--um-zerotier);
+}
+
+.um--inspecting .um__hud--zoom {
+  right: calc(min(21rem, 100% - 1.4rem) + 1.4rem);
+}
+
+/* Inspector */
+
+.um__inspector {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  bottom: 0.7rem;
+  width: min(21rem, calc(100% - 1.4rem));
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  overflow-y: auto;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 12px;
+  background: rgba(10, 12, 19, 0.86);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  font-family: inherit;
+  user-select: text;
+  animation: um-slide 0.18s ease-out;
+}
+
+.um__inspector-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.um__inspector-kicker {
+  color: var(--um-dim);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.um__card {
+  grid-template-columns: 1fr;
+}
+
+.um__card .fl__host {
+  border-color: rgba(148, 163, 184, 0.14);
+  background: transparent;
+}
+
+.um__note {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--um-dim);
+}
+
+.um__note b {
+  color: var(--um-ink);
+}
+
+.um__wires {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.72rem;
+}
+
+.um__wire-row {
+  --um-c: var(--um-other);
+  display: grid;
+  grid-template-columns: 1.1rem 1fr auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.2rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.07);
+}
+
+.um__wire-name {
+  color: var(--um-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.um__wire-kind,
+.um__wire-ago {
+  color: var(--um-dim);
+  font-size: 0.64rem;
+}
+
+.um__wire-state--degraded {
+  color: var(--um-warn);
+}
+.um__wire-state--down {
+  color: var(--um-bad);
+}
+
+@keyframes um-breathe {
+  50% {
+    fill-opacity: 0.14;
+  }
+}
+
+@keyframes um-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes um-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes um-flicker {
+  50% {
+    stroke-opacity: 0.25;
+  }
+}
+
+@keyframes um-slide {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .um__packet {
+    display: none;
+  }
+  .um__halo,
+  .um__hub-ring,
+  .um__focus,
+  .um__alert,
+  .um__edge--down .um__wire-glow,
+  .um__source--live::before,
+  .um__inspector {
+    animation: none;
+  }
+}

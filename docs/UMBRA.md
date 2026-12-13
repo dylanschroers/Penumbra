@@ -107,7 +107,18 @@ Not built yet from slice 2:
   own database thread; it moves to its own crate if a relay ever needs it.
 - **Service units** (systemd, launchd).
 
-The Devices module polls `/umbra/fleet` every 15 s and parses it with the
+The module (titled Umbra; code in `apps/web/src/modules/devices`) opens on
+a map: the Penumbra server at the centre, every host on one plane around it,
+and a line per kind of traffic (`topology.ts`): measured links by network
+(ZeroTier, LAN, other), Umbra reports from each agent to the server,
+Penumbra sync from hosts with a client token, and VMs to their hypervisor.
+Packets move along live lines; dead ones turn red and stop. The server is the
+host holding the server URL's address, else a node of its own. Drag to pan,
+scroll to zoom, drag a machine to move it (kept in `localStorage`), click one
+for its details, click a legend entry to hide that kind of line. Hosts,
+Links, Events and Clients stay as tabs.
+
+The module polls `/umbra/fleet` every 15 s and parses it with the
 shared schema. A server without Umbra answers 404, so the module draws its
 labelled sample fleet; a live fleet with no hosts says how to enroll one. On
 a live fleet the Clients tab assigns the real device tokens.
