@@ -22,7 +22,7 @@ import { orderEvents } from "./view";
 
 const TICK_MS = 15_000;
 
-export type Tab = "overview" | "network" | "events" | "clients";
+export type Tab = "map" | "overview" | "network" | "events" | "clients";
 
 interface DevicesState {
   tab: Tab;
@@ -42,7 +42,7 @@ interface DevicesState {
 const Context = createContext<DevicesState | null>(null);
 
 export function DevicesProvider({ children }: { children: ReactNode }) {
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTab] = useState<Tab>("map");
   const [now, setNow] = useState(() => Date.now());
   const [selected, select] = useState<string | null>(null);
   const [acked, setAcked] = useState<Record<string, string>>({});

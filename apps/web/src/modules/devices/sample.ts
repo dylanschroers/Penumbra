@@ -27,6 +27,9 @@ export const SAMPLE_IPS = {
   phone: "172.16.9.4",
 } as const;
 
+/** Where the sample Penumbra server runs. */
+export const SAMPLE_HUB_ID = "serverbox";
+
 export function sampleFleet(now: number): Fleet {
   const ago = (ms: number) => new Date(now - ms).toISOString();
   const s = (n: number) => n * 1000;
