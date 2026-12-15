@@ -115,8 +115,9 @@ Penumbra sync from hosts with a client token, and VMs to their hypervisor.
 Packets move along live lines; dead ones turn red and stop. The server is the
 host holding the server URL's address, else a node of its own. The map fills
 its window. Drag or two-finger scroll to pan, mouse wheel or pinch to zoom,
-double-click or the fit button to bring everything back; panning stops before
-the fleet leaves the screen. Drag a machine to move it (kept in
+double-click or the fit button to bring everything back. The map refits
+itself when its window changes size or a machine joins or leaves, and glides
+back to the whole fleet if every machine ends up off screen. Drag a machine to move it (kept in
 `localStorage`). Click a machine for its health and connections, or a line
 for its details: probe latency, jitter and loss each way, an agent's last
 report, or the Penumbra clients on a host. A legend entry hides that kind of

@@ -271,6 +271,24 @@ export function wheelZooms(e: {
 
 const FIT: View = { x: 0, y: 0, k: 1 };
 
+/** True when at least one point lands inside the visible area. */
+export function anyOnScreen(
+  points: Point[],
+  place: (p: Point) => Point,
+  size: { w: number; h: number },
+  margin = 24,
+): boolean {
+  return points.some((p) => {
+    const s = place(p);
+    return (
+      s.x >= margin &&
+      s.x <= size.w - margin &&
+      s.y >= margin &&
+      s.y <= size.h - margin
+    );
+  });
+}
+
 export function MapView() {
   const { fleet, clients, now, selected, select, source, fleetError } =
     useDevicesState();
@@ -305,7 +323,17 @@ export function MapView() {
     () => placeNodes(topo.nodes, { x: 0, y: 0 }, RADIUS, aspect),
     [topo.nodes, aspect],
   );
-  const box = useMemo(() => bounds(placed.values(), 90), [placed]);
+  const [settled, setSettled] = useState(moved);
+  const box = useMemo(
+    () =>
+      bounds(
+        topo.nodes.map(
+          (n) => settled[n.id] ?? placed.get(n.id) ?? { x: 0, y: 0 },
+        ),
+        90,
+      ),
+    [topo.nodes, placed, settled],
+  );
   const at = (id: string): Point | undefined => moved[id] ?? placed.get(id);
   const name = (id: string) => topo.nodes.find((n) => n.id === id)?.name ?? id;
 
@@ -320,6 +348,9 @@ export function MapView() {
 
   const latest = useRef({ size, base, box, centre });
   latest.current = { size, base, box, centre };
+  const tween = useRef(0);
+  const movedRef = useRef(moved);
+  movedRef.current = moved;
 
   useEffect(() => {
     const el = svgRef.current;
@@ -328,15 +359,18 @@ export function MapView() {
       typeof ResizeObserver === "undefined"
         ? null
         : new ResizeObserver(([entry]) => {
-            if (entry)
-              setSize({
-                w: entry.contentRect.width,
-                h: entry.contentRect.height,
-              });
+            if (!entry) return;
+            setSize({
+              w: entry.contentRect.width,
+              h: entry.contentRect.height,
+            });
+            cancelAnimationFrame(tween.current);
+            setView(FIT);
           });
     ro?.observe(el);
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
+      cancelAnimationFrame(tween.current);
       const { size: s, base: b, box: bx, centre: c } = latest.current;
       const rect = el.getBoundingClientRect();
       const px = e.clientX - rect.left - c.x;
@@ -367,13 +401,68 @@ export function MapView() {
     return () => {
       ro?.disconnect();
       el.removeEventListener("wheel", onWheel);
+      cancelAnimationFrame(tween.current);
     };
   }, []);
 
-  const fitView = useCallback(() => setView(FIT), []);
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const fitView = useCallback(() => {
+    cancelAnimationFrame(tween.current);
+    const from = viewRef.current;
+    const still =
+      typeof window.matchMedia !== "function" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still || typeof requestAnimationFrame !== "function") {
+      setView(FIT);
+      return;
+    }
+    const t0 = performance.now();
+    const step = (t: number) => {
+      const u = Math.min(1, (t - t0) / 320);
+      const e = 1 - (1 - u) ** 3;
+      setView({
+        k: from.k + (FIT.k - from.k) * e,
+        x: from.x * (1 - e),
+        y: from.y * (1 - e),
+      });
+      if (u < 1) tween.current = requestAnimationFrame(step);
+    };
+    tween.current = requestAnimationFrame(step);
+  }, []);
+
+  const nodeKey = topo.nodes.map((n) => n.id).join("|");
+  // biome-ignore lint/correctness/useExhaustiveDependencies: refit only when the set of machines changes
+  useEffect(() => {
+    cancelAnimationFrame(tween.current);
+    setView(FIT);
+  }, [nodeKey]);
+
+  const place = (p: Point): Point => ({
+    x: centre.x + view.x + scale * (p.x - box.x),
+    y: centre.y + view.y + scale * (p.y - box.y),
+  });
+  const lost =
+    topo.nodes.length > 0 &&
+    !anyOnScreen(
+      topo.nodes.flatMap((n) => {
+        const p = at(n.id);
+        return p ? [p] : [];
+      }),
+      place,
+      size,
+    );
+  useEffect(() => {
+    if (!lost) return;
+    const timer = setTimeout(() => {
+      if (!drag.current) fitView();
+    }, 900);
+    return () => clearTimeout(timer);
+  }, [lost, fitView]);
 
   const reset = () => {
     setMoved({});
+    setSettled({});
     localStorage.removeItem(POSITIONS_KEY);
     fitView();
   };
@@ -400,6 +489,7 @@ export function MapView() {
 
   const down = (e: ReactPointerEvent, target: Target) => {
     e.stopPropagation();
+    cancelAnimationFrame(tween.current);
     (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
     const p = target?.kind === "node" ? at(target.id) : null;
     drag.current = {
@@ -445,10 +535,9 @@ export function MapView() {
       else if (t?.kind === "edge") pickEdge(edgeId === t.id ? null : t.id);
       else pickNode(null);
     } else if (t?.kind === "node") {
-      setMoved((prev) => {
-        localStorage.setItem(POSITIONS_KEY, JSON.stringify(prev));
-        return prev;
-      });
+      const now = movedRef.current;
+      localStorage.setItem(POSITIONS_KEY, JSON.stringify(now));
+      setSettled(now);
     }
   };
 

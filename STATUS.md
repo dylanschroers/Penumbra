@@ -21,6 +21,7 @@ Not verified: the MSI desktop app taking an update or syncing to serverbox
 | Branch | What | State |
 |---|---|---|
 | `review/finance-umbra` | Throwaway: `main` plus the finance and Umbra branches, built for review before they merged. Its server runs on serverbox (`/srv/penumbra/review`, :3100) with the Mac's agent reporting to it | Everything it held is now on `main`. Delete it, and take the serverbox stack down with `down -v`, once the review is over. |
+| `feat/umbra-fit` | The Umbra map keeps the fleet in view: refits on resize and when machines join or leave, glides back when every machine is off screen, and counts dragged machines in its fit | Ready for review, not merged. Lint, typecheck, tests (461 web) pass; checked in headless Chromium against the dev build: zoomed and panned the fleet out of sight, it came back within a second, and refit after a resize. Not seen in the desktop app. |
 | `docs/umbra` | The first Umbra plan | Superseded: docs/UMBRA.md on `main` carries it forward. Delete when convenient. |
 | `feat/rust-server` | The MSI runs the server natively with systemd and self-updates; releases publish only after every platform builds | 3 commits ahead of main, pushed, not merged. The MSI already runs it. |
 | `feat/trading` | Coinbase candle seeding, backtester, and a Paper tab in Finances; no keys, no orders | 5 commits, not pushed. Test stack on serverbox (:3300, :3301). The default EMA strategy loses to fees in backtest. |

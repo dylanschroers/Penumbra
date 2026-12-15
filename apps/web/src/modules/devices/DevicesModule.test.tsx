@@ -285,6 +285,50 @@ describe("Devices split view", () => {
     expect(umbra?.textContent).toContain("Last report");
   });
 
+  it("brings the fleet back on screen after it is panned out of sight", async () => {
+    vi.useFakeTimers();
+    const media = vi
+      .spyOn(window, "matchMedia")
+      .mockReturnValue({ matches: true } as MediaQueryList);
+    try {
+      await mount(
+        <DevicesProvider>
+          <DevicesExpanded />
+        </DevicesProvider>,
+      );
+      const svg = container.querySelector("svg.um__plane");
+      const world = () =>
+        container.querySelector(".um__world")?.getAttribute("transform");
+      const fit = world();
+      await act(async () => {
+        svg?.dispatchEvent(
+          new WheelEvent("wheel", {
+            deltaY: -2000,
+            ctrlKey: true,
+            cancelable: true,
+          }),
+        );
+        for (let i = 0; i < 5; i++) {
+          svg?.dispatchEvent(
+            new WheelEvent("wheel", {
+              deltaX: 4000,
+              deltaY: 4000,
+              cancelable: true,
+            }),
+          );
+        }
+      });
+      expect(world()).not.toBe(fit);
+      await act(async () => {
+        vi.advanceTimersByTime(1000);
+      });
+      expect(world()).toBe(fit);
+    } finally {
+      media.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
   it("keeps the map's messages inside the map", async () => {
     await mount(
       <DevicesProvider>

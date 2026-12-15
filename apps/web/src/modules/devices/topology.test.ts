@@ -1,6 +1,6 @@
 import { assignClients, type Fleet } from "@penumbra/shared";
 import { describe, expect, it } from "vitest";
-import { clampView, wheelZooms } from "./MapView";
+import { anyOnScreen, clampView, wheelZooms } from "./MapView";
 import { sampleClients, sampleFleet } from "./sample";
 import {
   curve,
@@ -122,5 +122,35 @@ describe("map controls", () => {
     expect(wheelZooms({ ...e, deltaX: 3, deltaY: 60 })).toBe(false);
     expect(wheelZooms({ ...e, ctrlKey: true, deltaY: 2 })).toBe(true);
     expect(wheelZooms({ ...e, deltaMode: 1, deltaY: 3 })).toBe(true);
+  });
+});
+
+describe("anyOnScreen", () => {
+  const size = { w: 800, h: 600 };
+  const same = (p: { x: number; y: number }) => p;
+  it("is true while one point is inside the margins", () => {
+    expect(
+      anyOnScreen(
+        [
+          { x: -500, y: 0 },
+          { x: 400, y: 300 },
+        ],
+        same,
+        size,
+      ),
+    ).toBe(true);
+  });
+  it("is false when every point is off screen or in the margin", () => {
+    expect(
+      anyOnScreen(
+        [
+          { x: -10, y: 300 },
+          { x: 790, y: 300 },
+        ],
+        same,
+        size,
+      ),
+    ).toBe(false);
+    expect(anyOnScreen([], same, size)).toBe(false);
   });
 });
