@@ -3,6 +3,7 @@
 
 pub mod client;
 pub mod collect;
+pub mod pinned;
 pub mod run;
 pub mod shape;
 pub mod state;

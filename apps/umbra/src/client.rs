@@ -48,13 +48,19 @@ pub struct Http {
 }
 
 impl Http {
-    pub fn new(base: String) -> Result<Self, String> {
+    /// With a `pin`, trusts only the server key it names (`crate::pinned`).
+    pub fn new(base: String, pin: Option<&str>) -> Result<Self, String> {
         let _ = rustls::crypto::ring::default_provider().install_default();
-        let client = reqwest::blocking::Client::builder()
+        let mut builder = reqwest::blocking::Client::builder()
             .timeout(Duration::from_secs(30))
-            .user_agent(concat!("umbra/", env!("CARGO_PKG_VERSION")))
-            .build()
-            .map_err(|error| error.to_string())?;
+            .user_agent(concat!("umbra/", env!("CARGO_PKG_VERSION")));
+        if let Some(pin) = pin {
+            if !base.starts_with("https://") {
+                return Err(format!("{base} is not HTTPS, so there is no key to pin"));
+            }
+            builder = builder.tls_backend_preconfigured(crate::pinned::config(pin)?);
+        }
+        let client = builder.build().map_err(|error| error.to_string())?;
         Ok(Self { base, client })
     }
 

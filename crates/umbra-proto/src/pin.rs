@@ -10,7 +10,13 @@ const PREFIX: &str = "sha256//";
 /// The pin for a DER `SubjectPublicKeyInfo`, outer `SEQUENCE` included.
 #[must_use]
 pub fn of_spki(spki_der: &[u8]) -> String {
-    format!("{PREFIX}{}", STANDARD.encode(Sha256::digest(spki_der)))
+    format!("{PREFIX}{}", STANDARD.encode(digest(spki_der)))
+}
+
+/// The digest a pin carries, for a DER `SubjectPublicKeyInfo`.
+#[must_use]
+pub fn digest(spki_der: &[u8]) -> [u8; 32] {
+    Sha256::digest(spki_der).into()
 }
 
 /// The 32-byte digest in a pin, or `None` if it is not one.

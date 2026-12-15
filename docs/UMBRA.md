@@ -55,11 +55,13 @@ Built for slice 2. `crates/umbra-proto` holds every message; the agent and
 both.
 
 ```bash
-# on the server machine (or any enrolled client): a code good for 10 minutes
+# on the server machine (or any enrolled client): a code good for 10 minutes,
+# and the server's key pin
 curl -X POST localhost:3000/umbra/codes -H 'content-type: application/json' \
   -d '{"kind":"laptop"}'
+# {"code":"ABCDE-FGHJK","expiresAt":"…","pin":"sha256//…"}
 # on the machine to watch
-umbra enroll https://server:3000 ABCDE-FGHJK
+umbra enroll https://server:3443 ABCDE-FGHJK --pin 'sha256//…'
 umbra run            # or `umbra run --once`
 ```
 
@@ -67,7 +69,7 @@ Server routes (`apps/server-rs/src/umbra`):
 
 | Route | Gate | Does |
 |---|---|---|
-| `POST /umbra/codes` `{kind?}` | main gate | One-time code, 10 minutes, Crockford base32. `kind` is a fleet host kind, default `server` |
+| `POST /umbra/codes` `{kind?}` | main gate | One-time code, 10 minutes, Crockford base32, and the HTTPS key pin (`null` without `PENUMBRA_TLS_PORT`). `kind` is a fleet host kind, default `server` |
 | `POST /umbra/enroll` `{code, hostname}` | the code | Spends the code, returns `{agentId, token, config}`. The token starts `umb_` and is shown once |
 | `POST /umbra/ingest` `{seq, snapshot}` | `umb_` token only | Keeps the snapshot if `seq` is above the last one, replies `{acked, config}` |
 | `GET /umbra/fleet` | main gate | The fleet contract: one host per agent that has reported. Links, checks and events are empty until later slices |
@@ -88,8 +90,18 @@ Server routes (`apps/server-rs/src/umbra`):
   reuses one. It reports at the interval the server returns (at least 10 s),
   backs off from 5 s to 5 minutes on network or server errors, and exits when
   the server refuses its token.
+- **HTTPS with a pinned key.** With `PENUMBRA_TLS_PORT` set, the server also
+  serves every route over HTTPS, on a self-signed certificate it makes on
+  first start (`PENUMBRA_TLS_DIR`, default `tls/` beside the database; the
+  compose file uses port 3443). The pin is `sha256//` and the base64 SHA-256
+  of the certificate's public key, the format curl's `--pinnedpubkey` takes.
+  `enroll --pin` makes the agent trust that key and no other, checked on
+  every connection, so neither a certificate authority nor the network path
+  is trusted. The pin travels with the code, from an app already talking to
+  the server, never from the agent's first connection. A new key (deleting
+  `tls/`) means enrolling agents again.
 - **Plain HTTP is refused** unless `enroll --allow-http`, meant for a server
-  reached over ZeroTier, which encrypts the path.
+  reached over ZeroTier, which encrypts the path. A pin needs HTTPS.
 
 Checked end to end in `packages/conformance/src/umbra.test.ts`: the release
 agent binary enrolls with the release server, reports twice, appears in
@@ -98,8 +110,6 @@ revoked.
 
 Not built yet from slice 2:
 
-- **TLS and certificate pinning.** The server still speaks plain HTTP, so for
-  now agents need `--allow-http` over ZeroTier.
 - **A spool.** The server keeps only the latest state, so a failed report is
   replaced by the next fresh one rather than queued. The spool lands with
   metric history (slice 5), when old readings have somewhere to go.
