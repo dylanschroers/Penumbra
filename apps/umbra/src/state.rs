@@ -20,6 +20,9 @@ pub struct State {
     /// Set by `enroll --allow-http`, so `run` keeps the same choice.
     #[serde(default)]
     pub allow_http: bool,
+    /// Set by `enroll --pin`: the only server key this agent trusts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pin: Option<String>,
 }
 
 const FILE: &str = "agent.json";
@@ -79,6 +82,7 @@ mod tests {
             token: "umb_x".to_owned(),
             seq: 4,
             allow_http: false,
+            pin: None,
         }
     }
 

@@ -27,6 +27,8 @@ pub struct AppState {
     pub coinbase: Option<Arc<Coinbase>>,
     /// Set when `umbra.db` is open.
     pub umbra: Option<Umbra>,
+    /// The HTTPS listener's key pin, when `PENUMBRA_TLS_PORT` is set.
+    pub tls_pin: Option<String>,
 }
 
 impl AppState {
@@ -48,6 +50,7 @@ impl AppState {
             runtime_lock: Arc::default(),
             coinbase: None,
             umbra: None,
+            tls_pin: None,
         }
     }
 }

@@ -120,6 +120,7 @@ mod tests {
             token: "umb_x".to_owned(),
             seq: 7,
             allow_http: false,
+            pin: None,
         }
     }
 

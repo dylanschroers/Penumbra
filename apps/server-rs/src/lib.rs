@@ -14,6 +14,7 @@ pub mod routes;
 pub mod runtime;
 pub mod state;
 pub mod sync;
+pub mod tls;
 pub mod umbra;
 
 use std::{
@@ -37,6 +38,8 @@ pub enum RunError {
     Io(#[from] std::io::Error),
     #[error(transparent)]
     Coinbase(#[from] finances::coinbase::CoinbaseError),
+    #[error("TLS: {0}")]
+    Tls(#[from] tls::TlsError),
 }
 
 /// Serves until SIGINT or SIGTERM, then drains requests and closes the database.
@@ -46,10 +49,21 @@ pub async fn run(config: Config) -> Result<(), RunError> {
     let listener = tokio::net::TcpListener::bind((Ipv4Addr::UNSPECIFIED, config.port)).await?;
     tracing::info!(address = %listener.local_addr()?, "listening");
 
+    let https = match config.tls_port {
+        Some(port) => {
+            let tls = tls::load_or_create(&config.tls_dir_path())?;
+            let listener = tokio::net::TcpListener::bind((Ipv4Addr::UNSPECIFIED, port)).await?;
+            tracing::info!(address = %listener.local_addr()?, pin = %tls.pin, "listening for HTTPS");
+            Some((listener, tls))
+        }
+        None => None,
+    };
+
     let clock: Arc<dyn clock::Clock> = Arc::new(SystemClock);
     let (umbra, umbra_thread) = umbra::store::Umbra::open(&config.umbra_db_path(), clock.clone())?;
     let mut state = AppState::new(config, db, server_id, clock);
     state.umbra = Some(umbra);
+    state.tls_pin = https.as_ref().map(|(_, tls)| tls.pin.clone());
     if let Some(path) = &state.config.coinbase_key_file {
         let client = finances::coinbase::Coinbase::from_file(path, state.http.clone())?;
         state.coinbase = Some(Arc::new(client));
@@ -61,18 +75,26 @@ pub async fn run(config: Config) -> Result<(), RunError> {
     let supervisor = state.supervisor.clone();
     let stopping = supervisor.clone();
     let app = routes::router(state);
+    let stop = tokio_util::sync::CancellationToken::new();
+    let https = https.map(|(listener, tls)| {
+        tokio::spawn(tls::serve(listener, tls.config, app.clone(), stop.clone()))
+    });
     axum::serve(
         listener,
         app.into_make_service_with_connect_info::<SocketAddr>(),
     )
     .with_graceful_shutdown(async move {
         shutdown_signal().await;
+        stop.cancel();
         // Stop llama-server while requests drain, so both fit a stop timeout.
         if let Some(supervisor) = stopping {
             tokio::spawn(async move { supervisor.shutdown().await });
         }
     })
     .await?;
+    if let Some(https) = https {
+        https.await.map_err(std::io::Error::other)?;
+    }
     if let Some(supervisor) = supervisor {
         supervisor.shutdown().await;
     }

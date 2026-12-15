@@ -5,7 +5,10 @@ Usage: umbra <command>
 
 Commands:
   snapshot [--pretty]                   Print this machine's state as JSON
-  enroll <server> <code> [--allow-http] Join a Penumbra server with a code from it
+  enroll <server> <code> [--pin <pin>] [--allow-http]
+                                        Join a Penumbra server with a code from it.
+                                        --pin trusts only the server key it names
+                                        (sha256//..., shown with the code)
   run [--once]                          Report to the server until stopped, or once
   version                               Print the agent version
   help                                  Print this help
@@ -19,8 +22,10 @@ fn main() -> ExitCode {
     match args.as_slice() {
         ["snapshot"] => print_snapshot(false),
         ["snapshot", "--pretty"] => print_snapshot(true),
-        ["enroll", server, code] => enroll(server, code, false),
-        ["enroll", server, code, "--allow-http"] => enroll(server, code, true),
+        ["enroll", server, code, rest @ ..] if enroll_options(rest).is_some() => {
+            let (pin, allow_http) = enroll_options(rest).unwrap_or_default();
+            enroll(server, code, pin, allow_http)
+        }
         ["run"] => run(false),
         ["run", "--once"] => run(true),
         ["version" | "--version" | "-V"] => print_out(&format!("umbra {}\n", umbra::VERSION)),
@@ -41,7 +46,26 @@ fn state_dir() -> std::path::PathBuf {
     umbra::state::dir(|key| std::env::var(key).ok())
 }
 
-fn enroll(server: &str, code: &str, allow_http: bool) -> ExitCode {
+/// `[--pin <pin>] [--allow-http]`, in either order, each at most once.
+fn enroll_options<'a>(mut rest: &[&'a str]) -> Option<(Option<&'a str>, bool)> {
+    let (mut pin, mut allow_http) = (None, false);
+    loop {
+        match rest {
+            [] => return Some((pin, allow_http)),
+            ["--pin", value, tail @ ..] if pin.is_none() => {
+                pin = Some(*value);
+                rest = tail;
+            }
+            ["--allow-http", tail @ ..] if !allow_http => {
+                allow_http = true;
+                rest = tail;
+            }
+            _ => return None,
+        }
+    }
+}
+
+fn enroll(server: &str, code: &str, pin: Option<&str>, allow_http: bool) -> ExitCode {
     let dir = state_dir();
     match umbra::state::load(&dir) {
         Ok(Some(existing)) => {
@@ -59,7 +83,7 @@ fn enroll(server: &str, code: &str, allow_http: bool) -> ExitCode {
         Ok(base) => base,
         Err(message) => return fail(&message),
     };
-    let http = match umbra::client::Http::new(base.clone()) {
+    let http = match umbra::client::Http::new(base.clone(), pin) {
         Ok(http) => http,
         Err(message) => return fail(&message),
     };
@@ -77,6 +101,7 @@ fn enroll(server: &str, code: &str, allow_http: bool) -> ExitCode {
         token: reply.token,
         seq: 0,
         allow_http,
+        pin: pin.map(|pin| pin.trim().to_owned()),
     };
     if let Err(error) = umbra::state::save(&dir, &state) {
         return fail(&format!("enrolled, but could not save state: {error}"));
@@ -98,7 +123,7 @@ fn run(once: bool) -> ExitCode {
         Ok(base) => base,
         Err(message) => return fail(&message),
     };
-    let http = match umbra::client::Http::new(base) {
+    let http = match umbra::client::Http::new(base, state.pin.as_deref()) {
         Ok(http) => http,
         Err(message) => return fail(&message),
     };

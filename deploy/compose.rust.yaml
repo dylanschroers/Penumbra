@@ -5,7 +5,10 @@
 #
 # Put .gguf files in LLAMA_MODELS_DIR; each one is a model the server can load
 # and unload. LLAMA_KEY is the router's key, shared only with the server.
-# Only the server is published, on PENUMBRA_BIND (default all addresses).
+# Only the server is published, on PENUMBRA_BIND (default all addresses):
+# HTTP on PENUMBRA_PORT and HTTPS for Umbra agents on PENUMBRA_TLS_PORT. The
+# HTTPS certificate is self-signed, made on first start in the data volume
+# (/data/tls); agents trust it by its pin, which comes with each enrol code.
 # llama-server is reachable from the server and from the host's loopback.
 #
 # PENUMBRA_SERVER_IMAGE runs a released image instead of building; the updater
@@ -31,7 +34,9 @@ services:
     user: ${PENUMBRA_USER:-penumbra}
     ports:
       - "${PENUMBRA_BIND:-0.0.0.0}:${PENUMBRA_PORT:-3000}:3000"
+      - "${PENUMBRA_BIND:-0.0.0.0}:${PENUMBRA_TLS_PORT:-3443}:3443"
     environment:
+      PENUMBRA_TLS_PORT: "3443"
       PENUMBRA_LLAMA_URL: http://llama:8080
       PENUMBRA_LLAMA_KEY: ${LLAMA_KEY:?set LLAMA_KEY}
       PENUMBRA_AGENT_TOKEN: ${PENUMBRA_AGENT_TOKEN:-}

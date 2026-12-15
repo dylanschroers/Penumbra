@@ -21,5 +21,5 @@ USER penumbra
 WORKDIR /data
 ENV PORT=3000 DB_PATH=/data/server.db
 VOLUME /data
-EXPOSE 3000
+EXPOSE 3000 3443
 CMD ["penumbra-server"]

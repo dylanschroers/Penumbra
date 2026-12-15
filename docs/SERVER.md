@@ -85,6 +85,9 @@ never overrides the environment.
 | `PENUMBRA_GATEWAY_URL` / `_MODEL` / `_KEY` / `_LABEL` | none / none / none / `Gateway` | An OpenAI-compatible gateway |
 | `UNSLOTH_BASE_URL` / `_API_KEY` / `_MODEL` | `http://127.0.0.1:8888` / none / none | An Unsloth Studio chat target |
 | `PENUMBRA_COINBASE_KEY_FILE` | none | A view-only Coinbase key; the server refuses to start if it is unusable or readable by others |
+| `PENUMBRA_UMBRA_DB` | `umbra.db` beside `DB_PATH` | Umbra's telemetry |
+| `PENUMBRA_TLS_PORT` | off | Also serve every route over HTTPS on this port, for Umbra agents |
+| `PENUMBRA_TLS_DIR` | `tls/` beside `DB_PATH` | `cert.pem` and `key.pem` for HTTPS. Made self-signed on first start if neither exists; the server refuses a key readable by others |
 
 Due dates without an offset are read in the system time zone.
 

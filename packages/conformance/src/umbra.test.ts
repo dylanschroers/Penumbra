@@ -1,10 +1,12 @@
 import { spawnSync } from "node:child_process";
+import { createHash, X509Certificate } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import https from "node:https";
 import { hostname, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fleet } from "@penumbra/shared";
 import { beforeAll, describe, expect, it } from "vitest";
-import { startServer, type TestServer } from "./harness";
+import { freePort, startServer, type TestServer } from "./harness";
 
 const REMOTE = { "x-forwarded-for": "203.0.113.9" };
 const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
@@ -36,6 +38,49 @@ async function code(server: TestServer, kind?: string) {
   });
   expect(response.status).toBe(201);
   return response.json<{ code: string; expiresAt: string }>().code;
+}
+
+async function codeAndPin(server: TestServer) {
+  const response = await server.request("POST", "/umbra/codes", { json: {} });
+  expect(response.status).toBe(201);
+  return response.json<{ code: string; pin: string | null }>();
+}
+
+/** GET over TLS without trusting any CA, plus the pin of the key it served. */
+function overTls(
+  port: number,
+  path: string,
+): Promise<{ status: number; pin: string }> {
+  return new Promise((done, fail) => {
+    const request = https.request(
+      {
+        agent: false,
+        host: "127.0.0.1",
+        method: "GET",
+        path,
+        port,
+        rejectUnauthorized: false,
+      },
+      (response) => {
+        const raw = (
+          response.socket as import("node:tls").TLSSocket
+        ).getPeerCertificate().raw;
+        const spki = new X509Certificate(raw).publicKey.export({
+          type: "spki",
+          format: "der",
+        });
+        response.resume();
+        response.on("end", () =>
+          done({
+            status: response.statusCode ?? 0,
+            pin: `sha256//${createHash("sha256").update(spki).digest("base64")}`,
+          }),
+        );
+      },
+    );
+    request.on("error", fail);
+    request.end();
+  });
 }
 
 async function enroll(server: TestServer, enrolCode: string) {
@@ -227,6 +272,98 @@ describe("the Umbra agent against this server", () => {
       const after = spawnSync(binary, ["run", "--once"], { env });
       expect(after.status).toBe(1);
       expect(after.stderr.toString()).toMatch(/refused/);
+    } finally {
+      rmSync(stateDir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("Umbra over HTTPS", () => {
+  const binary = join(
+    import.meta.dirname,
+    "../../../apps/umbra/target/release/umbra",
+  );
+
+  it("has no HTTPS and no pin unless PENUMBRA_TLS_PORT is set", async () => {
+    const server = await startServer();
+    expect((await codeAndPin(server)).pin).toBeNull();
+  });
+
+  it("serves the same routes and gate, and gives out the pin of the key it serves", async () => {
+    const tlsPort = await freePort();
+    const server = await startServer({
+      env: { PENUMBRA_TLS_PORT: String(tlsPort) },
+    });
+    const { pin } = await codeAndPin(server);
+    expect(pin).toMatch(/^sha256\/\/[A-Za-z0-9+/]{43}=$/);
+
+    const health = await overTls(tlsPort, "/health");
+    expect(health).toEqual({ status: 200, pin });
+    expect((await overTls(tlsPort, "/umbra/fleet")).status).toBe(200);
+
+    await server.stop();
+    const again = await startServer({
+      dbPath: server.dbPath,
+      env: { PENUMBRA_TLS_PORT: String(tlsPort) },
+    });
+    expect((await codeAndPin(again)).pin).toBe(pin);
+  });
+
+  it("enrolls the agent only with the right pin, then reports over HTTPS", async () => {
+    const tlsPort = await freePort();
+    const server = await startServer({
+      env: { PENUMBRA_TLS_PORT: String(tlsPort) },
+    });
+    const stateDir = mkdtempSync(join(tmpdir(), "umbra-agent-"));
+    const env = { ...process.env, UMBRA_STATE_DIR: stateDir };
+    const url = `https://127.0.0.1:${tlsPort}`;
+    try {
+      const { code: enrolCode, pin } = await codeAndPin(server);
+      if (!pin) throw new Error("no pin");
+
+      const wrongPin = `sha256//${createHash("sha256").update("other").digest("base64")}`;
+      const refused = spawnSync(
+        binary,
+        ["enroll", url, enrolCode, "--pin", wrongPin],
+        { env },
+      );
+      expect(refused.status).toBe(1);
+      expect(refused.stderr.toString()).toMatch(/enrolment failed/);
+
+      const plain = spawnSync(
+        binary,
+        [
+          "enroll",
+          `http://127.0.0.1:${server.port}`,
+          enrolCode,
+          "--allow-http",
+          "--pin",
+          pin,
+        ],
+        { env },
+      );
+      expect(plain.status).toBe(1);
+      expect(plain.stderr.toString()).toMatch(/no key to pin/);
+
+      const enrolled = spawnSync(
+        binary,
+        ["enroll", url, enrolCode, "--pin", pin],
+        { env },
+      );
+      expect(enrolled.stderr.toString()).toBe("");
+      expect(enrolled.status).toBe(0);
+      const state = JSON.parse(
+        readFileSync(join(stateDir, "agent.json"), "utf8"),
+      );
+      expect(state).toMatchObject({ server: url, pin, allowHttp: false });
+
+      const ran = spawnSync(binary, ["run", "--once"], { env });
+      expect(ran.stderr.toString()).toBe("");
+      expect(ran.status).toBe(0);
+      const parsed = fleet.parse(
+        (await server.request("GET", "/umbra/fleet")).json(),
+      );
+      expect(parsed.hosts.map((host) => host.id)).toEqual([state.agentId]);
     } finally {
       rmSync(stateDir, { recursive: true, force: true });
     }
