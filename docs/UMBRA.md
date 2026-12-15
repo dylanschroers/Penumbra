@@ -115,8 +115,9 @@ Penumbra sync from hosts with a client token, and VMs to their hypervisor.
 Packets move along live lines; dead ones turn red and stop. The server is the
 host holding the server URL's address, else a node of its own. The map fills
 its window. Drag or two-finger scroll to pan, mouse wheel or pinch to zoom,
-double-click or the fit button to bring everything back; panning stops before
-the fleet leaves the screen. Drag a machine to move it (kept in
+double-click or the fit button to bring everything back. The map refits
+itself when its window changes size or a machine joins or leaves, and glides
+back to the whole fleet if every machine ends up off screen. Drag a machine to move it (kept in
 `localStorage`). Click a machine for its health and connections, or a line
 for its details: probe latency, jitter and loss each way, an agent's last
 report, or the Penumbra clients on a host. A legend entry hides that kind of
@@ -125,7 +126,10 @@ Links, Events and Clients stay as tabs.
 
 The module polls `/umbra/fleet` every 15 s and parses it with the
 shared schema. A server without Umbra answers 404, so the module draws its
-labelled sample fleet; a live fleet with no hosts says how to enroll one. On
+labelled sample fleet; a live fleet with no hosts says how to enroll one. When
+a poll gets no answer at all, the badge reads "unreachable" and the map keeps
+the last fleet it got, saying how old it is; each machine then ages to late
+and offline from its last report time. A refused token reads "no access". On
 a live fleet the Clients tab assigns the real device tokens.
 
 ## Planned

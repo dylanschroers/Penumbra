@@ -13,7 +13,7 @@ import {
 } from "react";
 import { sampleClients, sampleFleet } from "./sample";
 import { type DeviceList, useDeviceList } from "./useDeviceList";
-import { type FleetSource, useFleet } from "./useFleet";
+import { type FleetReach, type FleetSource, useFleet } from "./useFleet";
 import { orderEvents } from "./view";
 
 // The fleet comes from /umbra/fleet. A server without Umbra gets the sample
@@ -32,6 +32,9 @@ interface DevicesState {
   source: FleetSource;
   /** The last poll failed; `fleet` is what was there before. */
   fleetError: string | null;
+  reach: FleetReach;
+  /** When the server last answered with a fleet. */
+  reachedAt: number | null;
   clients: ClientAssignment;
   selected: string | null;
   select: (hostId: string | null) => void;
@@ -80,6 +83,8 @@ export function DevicesProvider({ children }: { children: ReactNode }) {
     fleet,
     source: feed.source,
     fleetError: feed.error,
+    reach: feed.reach,
+    reachedAt: feed.reachedAt,
     clients,
     selected,
     select,

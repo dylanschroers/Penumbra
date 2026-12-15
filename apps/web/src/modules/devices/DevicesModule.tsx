@@ -245,7 +245,7 @@ export function DevicesCompact() {
 }
 
 export function DevicesExpanded() {
-  const { tab, setTab, fleet, source, fleetError } = useDevicesState();
+  const { tab, setTab, fleet, source, fleetError, reach } = useDevicesState();
   const open = fleet.events.filter((e) => !e.acknowledgedAt).length;
   return (
     <div className={`fl${tab === "map" ? " fl--fill" : ""}`}>
@@ -273,12 +273,14 @@ export function DevicesExpanded() {
         {tab === "events" && <EventsView />}
         {tab === "clients" && <ClientsView />}
       </div>
-      {tab !== "clients" && tab !== "map" && source === "sample" && (
-        <SampleNote />
-      )}
+      {tab !== "clients" &&
+        tab !== "map" &&
+        source === "sample" &&
+        reach === "ok" && <SampleNote />}
       {tab !== "clients" &&
         tab !== "map" &&
         source === "live" &&
+        reach === "ok" &&
         fleet.hosts.length === 0 && <NoAgentsNote />}
       {fleetError && tab !== "map" && (
         <p className="fl__sample" role="alert">

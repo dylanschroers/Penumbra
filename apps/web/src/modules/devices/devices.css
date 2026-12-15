@@ -1138,6 +1138,11 @@
   color: var(--um-warn);
 }
 
+.um__source--down,
+.um__source--denied {
+  color: var(--um-bad);
+}
+
 .um__stat b {
   color: var(--um-ink);
   font-weight: 600;
