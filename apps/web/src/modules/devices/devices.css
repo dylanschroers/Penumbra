@@ -1561,3 +1561,96 @@ button.um__wire-row:hover {
   padding: 0.3rem;
   border-bottom: 1px solid rgba(148, 163, 184, 0.07);
 }
+
+/* Enrolment and revoking */
+
+.um__add {
+  margin-left: auto;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--um-zerotier);
+  border-radius: 999px;
+  background: rgba(13, 16, 24, 0.8);
+  color: var(--um-zerotier);
+  font: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.um__add:hover {
+  background: rgba(34, 211, 238, 0.12);
+}
+
+.um__enrol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.um__enrol-kind {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  color: var(--um-dim);
+}
+
+.um__enrol-kind select {
+  padding: 0.25rem 0.4rem;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 6px;
+  background: rgba(13, 16, 24, 0.9);
+  color: var(--um-ink);
+  font: inherit;
+}
+
+.um__action {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 999px;
+  background: rgba(13, 16, 24, 0.8);
+  color: var(--um-ink);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.um__action:hover:not(:disabled) {
+  border-color: var(--um-zerotier);
+  color: var(--um-zerotier);
+}
+
+.um__action:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.um__action--bad,
+.um__action--bad:hover:not(:disabled) {
+  border-color: var(--um-bad);
+  color: var(--um-bad);
+}
+
+.um__command {
+  margin: 0;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--um-ink);
+  font-size: 0.68rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: all;
+}
+
+.um__revoke {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+}

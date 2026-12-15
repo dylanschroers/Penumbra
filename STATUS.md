@@ -22,7 +22,7 @@ Not verified: the MSI desktop app taking an update or syncing to serverbox
 |---|---|---|
 | `review/finance-umbra` | Throwaway: `main` plus the finance and Umbra branches, built for review before they merged. Its server runs on serverbox (`/srv/penumbra/review`, :3100) with the Mac's agent reporting to it | Everything it held is now on `main`. Delete it, and take the serverbox stack down with `down -v`, once the review is over. |
 | `feat/umbra-fit` | The Umbra map keeps the fleet in view (refits on resize and when machines join or leave, glides back when every machine is off screen, counts dragged machines in its fit), and says when the server is unreachable instead of showing an empty live fleet | Ready for review, not merged. Lint, typecheck, tests (463 web) pass; checked in headless Chromium against the dev build: the fleet came back after being panned out of sight, refit after a resize, and an unreachable server shows the "unreachable" badge and notice. Not seen in the desktop app. |
-| `feat/umbra-tls` | Umbra slice 2, TLS: with `PENUMBRA_TLS_PORT` the server also serves HTTPS on a self-signed certificate made on first start (`tls/` beside the database, key refused if others can read it); `POST /umbra/codes` returns the key pin; `umbra enroll --pin` trusts only that key. Compose publishes 3443 | Ready for review, not merged. fmt, clippy and tests for all three crates, lint, typecheck and conformance (337) pass; conformance checks the served key against the pin from Node, a wrong pin failing before the code is spent, a pin refused over HTTP, and the release agent enrolling and reporting over HTTPS. Not verified: the Docker image (no Docker here) and an agent on another machine over HTTPS. Merging changes production on its next deploy: port 3443 opens and a certificate is made in the data volume. |
+| `feat/umbra-install` | Umbra slice 3 minus the signing key: `apps/umbra/install.sh` (download for the OS and CPU, checksum, system user, enrol, systemd or launchd service), release jobs that publish four agent binaries, the script and `umbra-SHA256SUMS`, **+ Add machine** in the module showing the pinned one-line command, and **Revoke agent** in a machine's panel. A revoked agent now exits 0 so its service stays stopped | Ready for review, not merged. Lint, typecheck, tests (468 web, 144 shared), fmt, clippy and tests for all three crates, and conformance (337) pass. Checked on serverbox in containers: the server image builds; shellcheck is clean; in a clean Ubuntu 24.04 the script creates the user, enrolls over HTTPS with the pin, reports, re-runs without a code, refuses a wrong pin, and `systemd-analyze verify` accepts the unit. Checked headless against a local server: the panel's code and pin enroll a real agent, and Revoke removes it. Not verified: the macOS path (needs sudo on a Mac), systemd actually running the unit, and the release jobs (they run only on a tag). |
 | `docs/umbra` | The first Umbra plan | Superseded: docs/UMBRA.md on `main` carries it forward. Delete when convenient. |
 | `feat/rust-server` | The MSI runs the server natively with systemd and self-updates; releases publish only after every platform builds | 3 commits ahead of main, pushed, not merged. The MSI already runs it. |
 | `feat/trading` | Coinbase candle seeding, backtester, and a Paper tab in Finances; no keys, no orders | 5 commits, not pushed. Test stack on serverbox (:3300, :3301). The default EMA strategy loses to fees in backtest. |
@@ -56,8 +56,9 @@ Finances, one slice per session ([docs/FINANCES.md](docs/FINANCES.md)):
 every tab keeps its data. Candidates next: CSV import, fetched prices.
 
 Then, in order:
-1. Umbra: TLS is on `feat/umbra-tls`; next, service units (systemd,
-   launchd), the install script, and enrolling a machine from the module
+1. Umbra: TLS is on `main`; install, service units, Add machine and Revoke
+   are on `feat/umbra-install`. Left in slice 3: the signing key pinned at
+   install, which the signed actions of slice 4 need
    ([docs/UMBRA.md](docs/UMBRA.md)).
 2. Umbra reachability probes between agents, so the map draws measured
    links instead of only reports and sync.

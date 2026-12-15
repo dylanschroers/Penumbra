@@ -64,8 +64,13 @@ pub async fn mint_code(
     let code = umbra.mint_code(kind).await?;
     Ok(json_response(
         StatusCode::CREATED,
-        json!({ "code": code.code, "expiresAt": code.expires_at, "pin": state.tls_pin })
-            .to_string(),
+        json!({
+            "code": code.code,
+            "expiresAt": code.expires_at,
+            "pin": state.tls_pin,
+            "tlsPort": state.tls_pin.as_ref().and(state.config.tls_port),
+        })
+        .to_string(),
     ))
 }
 

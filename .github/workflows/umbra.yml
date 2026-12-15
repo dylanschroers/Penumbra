@@ -44,6 +44,10 @@ jobs:
       - run: cargo test --locked
       - run: cargo run --locked --quiet -- snapshot --pretty
 
+      - name: Lint the install script
+        if: runner.os == 'Linux'
+        run: shellcheck install.sh
+
       - run: cargo fmt --check
         working-directory: crates/umbra-proto
       - run: cargo clippy --locked --all-targets -- -D warnings

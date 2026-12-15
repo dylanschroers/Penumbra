@@ -76,7 +76,7 @@ impl Http {
         }
         let response = request
             .send()
-            .map_err(|error| CallError::Transient(error.to_string()))?;
+            .map_err(|error| CallError::Transient(with_causes(&error)))?;
         let status = response.status();
         if status.is_success() {
             return response
@@ -95,6 +95,19 @@ impl Http {
     pub fn enroll(&self, request: &EnrollRequest) -> Result<EnrollReply, CallError> {
         self.post("/umbra/enroll", None, request)
     }
+}
+
+/// reqwest's own message says only that sending failed; the cause, such as a
+/// certificate that doesn't match the pin, is further down the chain.
+fn with_causes(error: &dyn std::error::Error) -> String {
+    let mut message = error.to_string();
+    let mut source = error.source();
+    while let Some(cause) = source {
+        message.push_str(": ");
+        message.push_str(&cause.to_string());
+        source = cause.source();
+    }
+    message
 }
 
 impl Server for Http {

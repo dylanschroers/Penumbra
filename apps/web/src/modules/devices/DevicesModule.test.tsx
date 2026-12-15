@@ -243,6 +243,94 @@ describe("Devices split view", () => {
     expect(container.textContent).not.toContain("once this server has Umbra");
   });
 
+  it("makes a code and shows the pinned install command from + Add machine", async () => {
+    const live = sampleFleet(Date.now());
+    server.api.mockImplementation(async (path: string) =>
+      path === "/umbra/codes"
+        ? {
+            code: "ABCDE-FGHJK",
+            expiresAt: new Date(Date.now() + 600_000).toISOString(),
+            pin: "sha256//pinpinpin=",
+            tlsPort: 3443,
+          }
+        : live,
+    );
+    await mount(
+      <DevicesProvider>
+        <DevicesExpanded />
+      </DevicesProvider>,
+    );
+    await click(
+      [...container.querySelectorAll("button")].find(
+        (b) => b.textContent === "+ Add machine",
+      ),
+    );
+    const panel = container.querySelector('[aria-label="Add a machine"]');
+    const select = panel?.querySelector("select");
+    await act(async () => {
+      if (select) select.value = "laptop";
+      select?.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await click(
+      [...(panel?.querySelectorAll("button") ?? [])].find(
+        (b) => b.textContent === "Make code",
+      ),
+    );
+    expect(server.api).toHaveBeenCalledWith("/umbra/codes", {
+      method: "POST",
+      body: JSON.stringify({ kind: "laptop" }),
+    });
+    expect(container.querySelector(".um__command")?.textContent).toBe(
+      "curl -fsSL https://github.com/dylanschroers/Penumbra/releases/latest/download/umbra-install.sh | sudo sh -s -- --server https://server:3443 --code ABCDE-FGHJK --pin 'sha256//pinpinpin='",
+    );
+    expect(container.textContent).toContain("works once, for 10 more min");
+  });
+
+  it("revokes a monitored machine after a confirm, then reloads the fleet", async () => {
+    const live = sampleFleet(Date.now());
+    const mac = live.hosts.find((h) => h.monitored);
+    if (!mac) throw new Error("sample has a monitored host");
+    server.api.mockResolvedValue(live);
+    await mount(
+      <DevicesProvider>
+        <DevicesExpanded />
+      </DevicesProvider>,
+    );
+    const node = [...container.querySelectorAll(".um__node")].find((n) =>
+      n.textContent?.includes(mac.name),
+    );
+    await act(async () => {
+      node?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      node?.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
+    });
+    const button = (label: string) =>
+      [...container.querySelectorAll("button")].find(
+        (b) => b.textContent === label,
+      );
+    await click(button("Revoke agent"));
+    const fleetCalls = () =>
+      server.api.mock.calls.filter(([path]) => path === "/umbra/fleet").length;
+    const before = fleetCalls();
+    await click(button(`Revoke ${mac.name}`));
+    expect(server.api).toHaveBeenCalledWith(
+      `/umbra/agents/${encodeURIComponent(mac.id)}`,
+      { method: "DELETE" },
+    );
+    expect(fleetCalls()).toBe(before + 1);
+    expect(
+      container.querySelector(`[aria-label="${mac.name} details"]`),
+    ).toBeNull();
+  });
+
+  it("offers no add or revoke on the sample fleet", async () => {
+    await mount(
+      <DevicesProvider>
+        <DevicesExpanded />
+      </DevicesProvider>,
+    );
+    expect(container.textContent).not.toContain("+ Add machine");
+  });
+
   it("keeps the sample, labelled, when the server has no Umbra", async () => {
     await mount(
       <DevicesProvider>

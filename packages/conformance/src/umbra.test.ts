@@ -43,7 +43,11 @@ async function code(server: TestServer, kind?: string) {
 async function codeAndPin(server: TestServer) {
   const response = await server.request("POST", "/umbra/codes", { json: {} });
   expect(response.status).toBe(201);
-  return response.json<{ code: string; pin: string | null }>();
+  return response.json<{
+    code: string;
+    pin: string | null;
+    tlsPort: number | null;
+  }>();
 }
 
 /** GET over TLS without trusting any CA, plus the pin of the key it served. */
@@ -286,7 +290,10 @@ describe("Umbra over HTTPS", () => {
 
   it("has no HTTPS and no pin unless PENUMBRA_TLS_PORT is set", async () => {
     const server = await startServer();
-    expect((await codeAndPin(server)).pin).toBeNull();
+    expect(await codeAndPin(server)).toMatchObject({
+      pin: null,
+      tlsPort: null,
+    });
   });
 
   it("serves the same routes and gate, and gives out the pin of the key it serves", async () => {
@@ -294,7 +301,8 @@ describe("Umbra over HTTPS", () => {
     const server = await startServer({
       env: { PENUMBRA_TLS_PORT: String(tlsPort) },
     });
-    const { pin } = await codeAndPin(server);
+    const { pin, tlsPort: advertised } = await codeAndPin(server);
+    expect(advertised).toBe(tlsPort);
     expect(pin).toMatch(/^sha256\/\/[A-Za-z0-9+/]{43}=$/);
 
     const health = await overTls(tlsPort, "/health");
@@ -328,7 +336,9 @@ describe("Umbra over HTTPS", () => {
         { env },
       );
       expect(refused.status).toBe(1);
-      expect(refused.stderr.toString()).toMatch(/enrolment failed/);
+      expect(refused.stderr.toString()).toMatch(
+        /enrolment failed.*certificate/,
+      );
 
       const plain = spawnSync(
         binary,
