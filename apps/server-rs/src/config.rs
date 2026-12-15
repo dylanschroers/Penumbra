@@ -27,6 +27,8 @@ pub enum ConfigError {
     LlamaModelsDir,
     #[error("PENUMBRA_LLAMA_PORT should be a port from 1 to 65535, got {0:?}")]
     LlamaPort(String),
+    #[error("PENUMBRA_TLS_PORT should be an integer from 0 to 65535, got {0:?}")]
+    TlsPort(String),
 }
 
 /// The llama.cpp router the server manages: one it supervises, or one that
@@ -68,6 +70,10 @@ pub struct Config {
     pub coinbase_key_file: Option<PathBuf>,
     /// `PENUMBRA_UMBRA_DB`: Umbra's telemetry, apart from task data.
     pub umbra_db: Option<PathBuf>,
+    /// `PENUMBRA_TLS_PORT`: also serve HTTPS here. Off when unset.
+    pub tls_port: Option<u16>,
+    /// `PENUMBRA_TLS_DIR`: where the certificate and key live.
+    pub tls_dir: Option<PathBuf>,
 }
 
 impl Config {
@@ -109,6 +115,17 @@ impl Config {
                 .map(|value| js::trim(&value).to_owned())
                 .filter(|value| !value.is_empty())
                 .map(PathBuf::from),
+            tls_port: match get("PENUMBRA_TLS_PORT")
+                .map(|value| js::trim(&value).to_owned())
+                .filter(|value| !value.is_empty())
+            {
+                None => None,
+                Some(raw) => Some(parse_port(&raw).ok_or(ConfigError::TlsPort(raw))?),
+            },
+            tls_dir: get("PENUMBRA_TLS_DIR")
+                .map(|value| js::trim(&value).to_owned())
+                .filter(|value| !value.is_empty())
+                .map(PathBuf::from),
         })
     }
 
@@ -118,6 +135,14 @@ impl Config {
         self.umbra_db
             .clone()
             .unwrap_or_else(|| self.db_path.with_file_name("umbra.db"))
+    }
+
+    /// `tls/` beside the main database unless set.
+    #[must_use]
+    pub fn tls_dir_path(&self) -> PathBuf {
+        self.tls_dir
+            .clone()
+            .unwrap_or_else(|| self.db_path.with_file_name("tls"))
     }
 }
 
