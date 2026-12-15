@@ -190,6 +190,59 @@ describe("Devices split view", () => {
     expect(container.textContent).toContain("No machine reports yet");
   });
 
+  it("keeps the last fleet, marked unreachable, when the server stops answering", async () => {
+    vi.useFakeTimers();
+    try {
+      const live = sampleFleet(Date.now());
+      const only = live.hosts[0];
+      if (!only) throw new Error("sample has hosts");
+      server.api.mockResolvedValue({
+        ...live,
+        hosts: [{ ...only, name: "live-box" }],
+        links: [],
+        checks: [],
+        events: [],
+      });
+      await mount(
+        <DevicesProvider>
+          <DevicesExpanded />
+        </DevicesProvider>,
+      );
+      expect(container.querySelector(".um__source")?.textContent).toBe("live");
+
+      server.api.mockRejectedValue(new TypeError("Load failed"));
+      await act(async () => {
+        vi.advanceTimersByTime(15_000);
+      });
+      expect(container.querySelector(".um__source")?.textContent).toBe(
+        "unreachable",
+      );
+      expect(container.textContent).toContain("live-box");
+      expect(container.textContent).toContain(
+        "Can't reach the server at http://server.",
+      );
+      expect(container.textContent).toContain("Showing what it last reported");
+      expect(container.textContent).not.toContain("No machine reports yet");
+      expect(container.textContent).not.toContain("Load failed");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("says the server is unreachable, not that it lacks Umbra, when it never answers", async () => {
+    server.api.mockRejectedValue(new TypeError("Load failed"));
+    await mount(
+      <DevicesProvider>
+        <DevicesExpanded />
+      </DevicesProvider>,
+    );
+    expect(container.querySelector(".um__source")?.textContent).toBe(
+      "unreachable",
+    );
+    expect(container.textContent).toContain("until it answers");
+    expect(container.textContent).not.toContain("once this server has Umbra");
+  });
+
   it("keeps the sample, labelled, when the server has no Umbra", async () => {
     await mount(
       <DevicesProvider>

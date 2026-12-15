@@ -126,7 +126,10 @@ Links, Events and Clients stay as tabs.
 
 The module polls `/umbra/fleet` every 15 s and parses it with the
 shared schema. A server without Umbra answers 404, so the module draws its
-labelled sample fleet; a live fleet with no hosts says how to enroll one. On
+labelled sample fleet; a live fleet with no hosts says how to enroll one. When
+a poll gets no answer at all, the badge reads "unreachable" and the map keeps
+the last fleet it got, saying how old it is; each machine then ages to late
+and offline from its last report time. A refused token reads "no access". On
 a live fleet the Clients tab assigns the real device tokens.
 
 ## Planned

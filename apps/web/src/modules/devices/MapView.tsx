@@ -271,6 +271,14 @@ export function wheelZooms(e: {
 
 const FIT: View = { x: 0, y: 0, k: 1 };
 
+type Badge = "live" | "sample" | "down" | "denied";
+const BADGE_LABEL: Record<Badge, string> = {
+  live: "live",
+  sample: "sample",
+  down: "unreachable",
+  denied: "no access",
+};
+
 /** True when at least one point lands inside the visible area. */
 export function anyOnScreen(
   points: Point[],
@@ -290,8 +298,17 @@ export function anyOnScreen(
 }
 
 export function MapView() {
-  const { fleet, clients, now, selected, select, source, fleetError } =
-    useDevicesState();
+  const {
+    fleet,
+    clients,
+    now,
+    selected,
+    select,
+    source,
+    fleetError,
+    reach,
+    reachedAt,
+  } = useDevicesState();
   const svgRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ w: 900, h: 560 });
   const [view, setView] = useState<View>(FIT);
@@ -570,6 +587,8 @@ export function MapView() {
   );
   const present = new Set(topo.edges.map((e) => e.kind));
   const reporting = topo.nodes.some((n) => n.host);
+  const badge: Badge =
+    reach === "unreachable" ? "down" : reach === "denied" ? "denied" : source;
   const anyFocus = selectedEdge !== null || focus !== null;
 
   return (
@@ -678,8 +697,8 @@ export function MapView() {
 
       <div className="um__hud um__hud--top">
         <span className="um__brand">UMBRA</span>
-        <span className={`um__source um__source--${source}`}>
-          {source === "live" ? "live" : "sample"}
+        <span className={`um__source um__source--${badge}`}>
+          {BADGE_LABEL[badge]}
         </span>
         <span className="um__stat">
           <b>{counts.online}</b> online
@@ -707,12 +726,19 @@ export function MapView() {
             {fleetError}
           </p>
         )}
-        {source === "sample" && (
+        {reach === "unreachable" && (
+          <p className="um__notice">
+            {source === "live" && reachedAt
+              ? `Showing what it last reported, ${ago(new Date(reachedAt).toISOString(), now)}.`
+              : "Showing the sample fleet until it answers."}
+          </p>
+        )}
+        {source === "sample" && reach === "ok" && (
           <p className="um__notice">
             Sample fleet. Live machines appear once this server has Umbra.
           </p>
         )}
-        {source === "live" && !reporting && (
+        {source === "live" && reach === "ok" && !reporting && (
           <p className="um__notice">
             No machine reports yet. Make a code with POST /umbra/codes, then run
             umbra enroll &lt;server&gt; &lt;code&gt; on the machine.
