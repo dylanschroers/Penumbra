@@ -377,19 +377,18 @@ export function MapView() {
   useEffect(() => {
     const el = svgRef.current;
     if (!el) return;
+    // Older WebKit sizes an observed <svg> by its contents' bounding box, so
+    // watch the container and read the svg's layout box instead.
     const ro =
       typeof ResizeObserver === "undefined"
         ? null
-        : new ResizeObserver(([entry]) => {
-            if (!entry) return;
-            setSize({
-              w: entry.contentRect.width,
-              h: entry.contentRect.height,
-            });
+        : new ResizeObserver(() => {
+            const rect = el.getBoundingClientRect();
+            setSize({ w: rect.width, h: rect.height });
             cancelAnimationFrame(tween.current);
             setView(FIT);
           });
-    ro?.observe(el);
+    if (el.parentElement) ro?.observe(el.parentElement);
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       cancelAnimationFrame(tween.current);
