@@ -1654,3 +1654,25 @@ button.um__wire-row:hover {
   padding-top: 0.6rem;
   border-top: 1px solid rgba(148, 163, 184, 0.12);
 }
+
+.um__enrol-field {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.6rem;
+  font-size: 0.75rem;
+  color: var(--um-dim);
+}
+
+.um__enrol-field input {
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--um-ink);
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 6px;
+  padding: 0.35rem 0.5rem;
+}
+
+.um__enrol-field input[aria-invalid="true"] {
+  border-color: var(--um-bad);
+}

@@ -145,6 +145,24 @@ Release builds (`.github/workflows/release.yml`) publish `umbra-linux-x86_64`
 and `umbra-linux-aarch64` (static, musl), `umbra-macos-aarch64`,
 `umbra-macos-x86_64`, the script and the checksums with each tagged release.
 
+### The agent login
+
+Give the panel an SSH public key (and optionally **Only from**, an address
+or CIDR list) and the command adds `--agent-key` and `--agent-from`. On
+Linux the script then also creates `agent`, the account AI agents use to
+work on the machine over SSH, kept apart from the `umbra` service user:
+
+- `agent` is a normal login with a locked password, in `systemd-journal`
+  to read logs, with no sudo.
+- The key goes in `authorized_keys` with forwarding off and, with
+  `--agent-from`, a `from=` limit. Running the script again with the same
+  key adds nothing; a new key is appended.
+- The SSH server (`ssh` or `sshd`) is enabled. Without one installed the
+  script says so and carries on.
+
+The panel remembers the key and source on the device. macOS skips the agent
+login for now.
+
 A monitored machine's panel has **Revoke agent**, which deletes its token
 (`DELETE /umbra/agents/{id}`) after a confirm; the machine leaves the map and
 its agent stops at its next report.

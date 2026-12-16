@@ -16,16 +16,52 @@ const minted = z.object({
 
 export type MintedCode = z.infer<typeof minted>;
 
+export type AgentLogin = { key: string; from: string };
+
+const AGENT_KEY_KEY = "penumbra.umbra.agentKey";
+const AGENT_FROM_KEY = "penumbra.umbra.agentFrom";
+
+const SSH_KEY =
+  /^(ssh-ed25519|ssh-rsa|ecdsa-sha2-[a-z0-9]+|sk-[a-z0-9@.-]+) [A-Za-z0-9+/=]+( [^'"\\\n]*)?$/;
+const SOURCES = /^[0-9A-Fa-f.:/,]+$/;
+
+export const validAgentKey = (key: string) => SSH_KEY.test(key.trim());
+export const validAgentFrom = (from: string) =>
+  from.trim() === "" || SOURCES.test(from.trim());
+
+const remembered = (key: string) => {
+  try {
+    return localStorage.getItem(key) ?? "";
+  } catch {
+    return "";
+  }
+};
+
+const remember = (key: string, value: string) => {
+  try {
+    if (value) localStorage.setItem(key, value);
+    else localStorage.removeItem(key);
+  } catch {}
+};
+
 /**
  * The line to paste on the new machine. Over HTTPS when the server has it,
  * pinned to its key; otherwise plain HTTP, meant for ZeroTier only.
  */
-export function installCommand(serverUrl: string, code: MintedCode): string {
+export function installCommand(
+  serverUrl: string,
+  code: MintedCode,
+  agent?: AgentLogin,
+): string {
   const url = new URL(serverUrl);
-  const target =
+  let target =
     code.pin && code.tlsPort
       ? `--server https://${url.hostname}:${code.tlsPort} --code ${code.code} --pin '${code.pin}'`
       : `--server ${url.origin} --code ${code.code} --allow-http`;
+  if (agent && validAgentKey(agent.key) && validAgentFrom(agent.from)) {
+    target += ` --agent-key '${agent.key.trim()}'`;
+    if (agent.from.trim()) target += ` --agent-from ${agent.from.trim()}`;
+  }
   return `curl -fsSL ${INSTALL_URL} | sudo sh -s -- ${target}`;
 }
 
@@ -44,6 +80,10 @@ export function AddMachinePanel({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [agentKey, setAgentKey] = useState(() => remembered(AGENT_KEY_KEY));
+  const [agentFrom, setAgentFrom] = useState(() => remembered(AGENT_FROM_KEY));
+  const keyBad = agentKey.trim() !== "" && !validAgentKey(agentKey);
+  const fromBad = !validAgentFrom(agentFrom);
 
   const mint = async () => {
     setBusy(true);
@@ -66,7 +106,9 @@ export function AddMachinePanel({
     }
   };
 
-  const command = code ? installCommand(getServerUrl(), code) : null;
+  const command = code
+    ? installCommand(getServerUrl(), code, { key: agentKey, from: agentFrom })
+    : null;
   const left = code
     ? minutesLeft(code.expiresAt, Math.max(now, Date.now()))
     : 0;
@@ -110,6 +152,41 @@ export function AddMachinePanel({
           {code ? "New code" : "Make code"}
         </button>
       </div>
+      <label className="um__enrol-field">
+        <span>Agent SSH key (optional)</span>
+        <input
+          type="text"
+          spellCheck={false}
+          placeholder="ssh-ed25519 AAAA… adds an agent login (Linux)"
+          value={agentKey}
+          aria-invalid={keyBad}
+          onChange={(e) => {
+            setAgentKey(e.target.value);
+            remember(AGENT_KEY_KEY, e.target.value.trim());
+          }}
+        />
+      </label>
+      <label className="um__enrol-field">
+        <span>Only from (optional)</span>
+        <input
+          type="text"
+          spellCheck={false}
+          placeholder="10.144.167.228"
+          value={agentFrom}
+          aria-invalid={fromBad}
+          onChange={(e) => {
+            setAgentFrom(e.target.value);
+            remember(AGENT_FROM_KEY, e.target.value.trim());
+          }}
+        />
+      </label>
+      {(keyBad || fromBad) && (
+        <p className="um__note" role="alert">
+          {keyBad
+            ? "That isn't one SSH public key line, so the command leaves it out."
+            : "Only from takes addresses or CIDRs, comma separated."}
+        </p>
+      )}
       {error && (
         <p className="um__notice um__notice--bad" role="alert">
           {error}
