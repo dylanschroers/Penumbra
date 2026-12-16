@@ -107,6 +107,15 @@ describe("bets", () => {
     expect(await api.listBets()).toEqual([]);
   });
 
+  it("stores a bet as cash unless it says bonus", async () => {
+    const { api } = createTestDb();
+    expect((await api.createBet(bet)).kind).toBe("cash");
+    const bonus = await api.createBet({ ...bet, kind: "bonus" });
+    expect(bonus.kind).toBe("bonus");
+    const { rows } = await api.collectOutbox("bets");
+    expect(rows.map((r) => r.kind).sort()).toEqual(["bonus", "cash"]);
+  });
+
   it("rejects odds under 100 either way and a zero stake", async () => {
     const { api } = createTestDb();
     for (const bad of [{ odds: 99 }, { odds: -50 }, { stakeCents: 0 }]) {

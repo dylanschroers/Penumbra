@@ -1,4 +1,6 @@
 export type BetStatus = "pending" | "won" | "lost" | "push" | "void";
+/** A bonus bet is staked with the book's money: losing it costs nothing. */
+export type BetKind = "cash" | "bonus";
 
 export const BET_STATUSES: BetStatus[] = [
   "pending",
@@ -22,6 +24,7 @@ export interface Bet {
   odds: number;
   stakeCents: number;
   status: BetStatus;
+  kind: BetKind;
   notes: string | null;
 }
 
@@ -32,10 +35,10 @@ export function winProfitCents(odds: number, stakeCents: number): number {
   );
 }
 
-/** Settled profit or loss; zero while pending and on push or void. */
+/** Settled profit or loss; zero while pending, on push or void, and on a lost bonus bet. */
 export function betProfitCents(bet: Bet): number {
   if (bet.status === "won") return winProfitCents(bet.odds, bet.stakeCents);
-  if (bet.status === "lost") return -bet.stakeCents;
+  if (bet.status === "lost" && bet.kind !== "bonus") return -bet.stakeCents;
   return 0;
 }
 
@@ -54,10 +57,12 @@ export interface BetSummary {
   lost: number;
   push: number;
   pending: number;
-  /** Stake on won and lost bets. */
+  /** Your own stake on won and lost bets; bonus bets stake none. */
   settledStakeCents: number;
   pendingStakeCents: number;
   profitCents: number;
+  /** What settled bonus bets paid. */
+  bonusProfitCents: number;
   /** Profit over settled stake, or null with nothing settled. */
   roi: number | null;
   winRate: number | null;
@@ -73,29 +78,33 @@ export function summarizeBets(list: readonly Bet[]): BetSummary {
     settledStakeCents: 0,
     pendingStakeCents: 0,
     profitCents: 0,
+    bonusProfitCents: 0,
     roi: null,
     winRate: null,
     avgOdds: null,
   };
   let oddsSum = 0;
   for (const b of list) {
+    const own = b.kind === "bonus" ? 0 : b.stakeCents;
     if (b.status === "pending") {
       s.pending++;
-      s.pendingStakeCents += b.stakeCents;
+      s.pendingStakeCents += own;
       continue;
     }
     if (b.status === "push") s.push++;
     if (b.status !== "won" && b.status !== "lost") continue;
     if (b.status === "won") s.won++;
     else s.lost++;
-    s.settledStakeCents += b.stakeCents;
+    s.settledStakeCents += own;
     s.profitCents += betProfitCents(b);
+    if (b.kind === "bonus") s.bonusProfitCents += betProfitCents(b);
     oddsSum += toDecimal(b.odds);
   }
   const decided = s.won + s.lost;
   if (decided > 0) {
     s.winRate = s.won / decided;
-    s.roi = s.profitCents / s.settledStakeCents;
+    s.roi =
+      s.settledStakeCents > 0 ? s.profitCents / s.settledStakeCents : null;
     s.avgOdds = toAmerican(oddsSum / decided);
   }
   return s;

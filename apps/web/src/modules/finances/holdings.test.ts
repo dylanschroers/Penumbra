@@ -47,6 +47,7 @@ const bet = (status: Bet["status"], odds: number, stakeCents = 10000): Bet => ({
   odds,
   stakeCents,
   status,
+  kind: "cash",
   notes: null,
 });
 
@@ -155,6 +156,24 @@ describe("bets", () => {
       winRate: 0.5,
       avgOdds: 120,
     });
+  });
+
+  it("counts a bonus bet's stake as the book's, not yours", () => {
+    const bonus = (status: Bet["status"]) => ({
+      ...bet(status, 400, 10000),
+      kind: "bonus" as const,
+    });
+    expect(betProfitCents(bonus("lost"))).toBe(0);
+    expect(betProfitCents(bonus("won"))).toBe(40000);
+    const s = summarizeBets([bonus("won"), bonus("lost"), bet("lost", -110)]);
+    expect(s).toMatchObject({
+      profitCents: 30000,
+      bonusProfitCents: 40000,
+      settledStakeCents: 10000,
+      roi: 3,
+    });
+    expect(summarizeBets([bonus("pending")]).pendingStakeCents).toBe(0);
+    expect(summarizeBets([bonus("lost")]).roi).toBeNull();
   });
 
   it("parses odds", () => {

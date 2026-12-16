@@ -106,6 +106,8 @@ const tables: Table[] = [
     accepts: [
       ["plus odds", { odds: 150 }],
       ["a settled bet", { status: "won" }],
+      ["a bonus bet", { kind: "bonus" }],
+      ["no kind, from an older client", { kind: undefined }],
       [
         "no labels",
         {
@@ -122,6 +124,7 @@ const tables: Table[] = [
       ["fractional odds", { odds: -110.5 }],
       ["a zero stake", { stakeCents: 0 }],
       ["an unknown status", { status: "cashed" }],
+      ["an unknown kind", { kind: "freeplay" }],
       ["an empty pick", { pick: "" }],
     ],
     required: ["date", "pick", "odds", "stakeCents", "status"],

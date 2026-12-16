@@ -47,6 +47,7 @@ export const betInput = z.object({
   odds: americanOdds,
   stakeCents: z.number().int().min(1).max(AMOUNT_CENTS_MAX),
   status: z.enum(["pending", "won", "lost", "push", "void"]),
+  kind: z.enum(["cash", "bonus"]).default("cash"),
   notes: z.string().max(10_000).nullish(),
 });
 

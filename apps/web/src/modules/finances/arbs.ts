@@ -133,6 +133,7 @@ export function legBets(
     odds: toAmerican(leg.effective),
     stakeCents,
     status: "pending",
+    kind: "cash",
     notes:
       leg.effective === leg.price
         ? `Arb ${(arb.margin * 100).toFixed(2)}%`
