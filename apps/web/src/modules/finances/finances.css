@@ -553,3 +553,70 @@
   color: var(--muted);
   font-size: 0.75rem;
 }
+
+.fin__view-toggle {
+  margin-left: auto;
+  margin-right: 0.75rem;
+}
+
+.fin__view-toggle button {
+  padding: 0.25rem 0.9rem;
+}
+
+.fin__arb-controls {
+  margin-bottom: 0.75rem;
+}
+
+.fin__arb-refresh {
+  margin-left: 0.75rem;
+}
+
+.fin__arb {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.6rem;
+  list-style: none;
+}
+
+.fin__arb-head {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+}
+
+.fin__arb-margin {
+  font-weight: 600;
+  min-width: 4.5rem;
+}
+
+.fin__arb-legs {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5rem 0;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.fin__arb-legs th {
+  text-align: left;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 0.75rem;
+}
+
+.fin__arb-legs td,
+.fin__arb-legs th {
+  padding: 0.2rem 0.5rem 0.2rem 0;
+}
+
+.fin__arb-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.fin__arbs {
+  margin: 0;
+  padding: 0;
+}

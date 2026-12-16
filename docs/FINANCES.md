@@ -39,6 +39,53 @@ Also owned, synced data, each table at `/sync/<table>`, its rules once in
   (pending, won, lost, push, void). Profit, record, ROI, win rate and open
   stake are derived (`bets.ts`).
 
+## Arbitrage
+
+The Bets tab has two views: **Log**, the bets table above, and **Arbs**,
+prices across books where backing every outcome pays more than it costs.
+Plane B: the odds feed holds the truth, so nothing about it syncs; only bets
+you log go into `bets`.
+
+- **Feed.** [The Odds API](https://the-odds-api.com), read through the server
+  (`apps/server-rs/src/finances/odds.rs`). `PENUMBRA_ODDS_KEY_FILE` names a
+  file holding only the key; the server refuses it, and will not start, if
+  other users can read it or it holds anything else. The key goes only to the
+  feed, never to a client, the database or logs, and errors from the feed
+  never repeat the request URL.
+- **What it asks for.** `PENUMBRA_ODDS_SPORTS` (default NFL, NCAAF, NBA,
+  NCAAB, NHL), `PENUMBRA_ODDS_BOOKMAKERS` (default New Jersey's books on the
+  feed: DraftKings, FanDuel, BetMGM, Caesars, BetRivers, Fanatics, theScore
+  Bet, Hard Rock, Bally Bet, betPARX, then the exchanges Kalshi, Novig,
+  ProphetX and Polymarket US) and `PENUMBRA_ODDS_MARKETS` (`h2h`, `spreads`,
+  `totals`; default `h2h`). bet365 and Borgata are not on the feed. Caesars
+  and Fanatics come only with a paid plan.
+- **Credits.** One refresh costs, per sport, one credit per market for every
+  ten books: the defaults cost 10. The free plan has 500 a month. The server
+  logs the cost of a refresh at startup, caches a snapshot for ten minutes,
+  and answers a refresh within a minute of the last one from the cache. The
+  view shows the credits left.
+- **Route.** `GET /finances/odds` (gated) returns `{ asOf, sports, books,
+  markets, events, quota: { remaining, used }, arbs }`, best margin first.
+  404 `not_configured` without a key; 502 with the feed's reason when it
+  fails, or refuses the key.
+- **What counts as an arb.** For each game that has not started, each market
+  and each line (a spread seen from the home side, a total's points), the best
+  price for every outcome across books. Moneylines need every outcome the
+  feed lists, so a soccer draw must be covered. An arb needs at least two
+  books, and the sum of `1 / decimal price` under 1. Margin is
+  `1 / sum − 1`: what every outcome returns on the total staked. Prices the
+  feed has not seen for 20 minutes are left out.
+- **In the view.** Each arb shows its margin, game, market and start, and per
+  leg the book, pick, American odds, stake and payout, for a total stake
+  rounded per leg to cents, $1 or $5. The profit shown is the worst outcome
+  after rounding, so a thin arb can show a loss. A margin over 5% carries a
+  warning: it is more often a stale or wrong price than a real arb. **Log as
+  placed** adds one pending bet per leg, with the margin and decimal price in
+  its notes.
+- **Not in the numbers.** Exchange fees (Kalshi charges per contract), a
+  book's maximum stake, and the odds changing before both legs are placed.
+  Nothing places a bet.
+
 ## Planned
 
 ### Candidates

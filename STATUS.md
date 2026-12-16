@@ -4,7 +4,7 @@ What's true now. Update the relevant entry before you finish a task: what
 landed, what's left, and what you could not verify. Delete entries once merged
 and cleaned up.
 
-Last updated: 2026-12-13
+Last updated: 2026-12-16
 
 ## Production
 
@@ -27,6 +27,7 @@ Not verified: the MSI desktop app taking an update or syncing to serverbox
 | `docs/umbra` | The first Umbra plan | Superseded: docs/UMBRA.md on `main` carries it forward. Delete when convenient. |
 | `feat/rust-server` | The MSI runs the server natively with systemd and self-updates; releases publish only after every platform builds | 3 commits ahead of main, pushed, not merged. The MSI already runs it. |
 | `feat/trading` | Coinbase candle seeding, backtester, and a Paper tab in Finances; no keys, no orders | 5 commits, not pushed. Test stack on serverbox (:3300, :3301). The default EMA strategy loses to fees in backtest. |
+| `feat/bets-arbs` | Arbitrage slice 1: `GET /finances/odds` reads The Odds API with a server-only key file (`PENUMBRA_ODDS_KEY_FILE`, chmod 600), caches 10 minutes, refreshes at most once a minute, and returns two- and three-way arbs across New Jersey's books and the US exchanges. The Bets tab gets a Log / Arbs switch: each arb shows its margin, legs, a stake split for a total rounded to cents, $1 or $5, and **Log as placed** adds each leg as a pending bet. Nothing places bets | Ready for review, not merged. Lint, typecheck, finance web tests (28), and server fmt, clippy and tests (7 unit, 4 route tests against a stand-in feed) pass. Checked headless with a mocked server: the Arbs view lists arbs with splits, and logging adds both legs to Log. Conformance (337) passes. Not verified: the real feed (no key yet), and its sport and book keys against live data. |
 | `feat/voice` | Speech in and out for the assistant | Benchmarks only: fully local misses latency on an 8 GB M1, so the model stays on a GPU host. |
 | `feat/claude-loop` | `claude -p` for planning and review, free models for bulk work | Parked. Far behind main. |
 | `feat/task-projects` | Task projects and completion times | Pre-rewrite history; needs porting to Rust. |

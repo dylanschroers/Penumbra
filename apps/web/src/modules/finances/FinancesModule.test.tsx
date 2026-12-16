@@ -173,4 +173,89 @@ describe("Finances module", () => {
     await click("Bets");
     expect(container.textContent).toContain("Chiefs -3.5");
   });
+
+  it("lists arbs from the server and logs each leg as a pending bet", async () => {
+    const commence = new Date(Date.now() + 3_600_000).toISOString();
+    const snapshot = {
+      asOf: new Date().toISOString(),
+      sports: ["basketball_nba"],
+      books: ["fanduel", "kalshi"],
+      markets: ["h2h"],
+      events: 1,
+      quota: { remaining: 480, used: 20 },
+      arbs: [
+        {
+          id: "e1:h2h:",
+          eventId: "e1",
+          sport: "NBA",
+          event: "Celtics at Knicks",
+          commence,
+          market: "h2h",
+          margin: 0.0482,
+          legs: [
+            {
+              book: "kalshi",
+              bookTitle: "Kalshi",
+              outcome: "Celtics",
+              point: null,
+              price: 2.05,
+              weight: 0.5176,
+              updated: null,
+            },
+            {
+              book: "fanduel",
+              bookTitle: "FanDuel",
+              outcome: "Knicks",
+              point: null,
+              price: 2.2,
+              weight: 0.4824,
+              updated: null,
+            },
+          ],
+        },
+      ],
+    };
+    vi.mocked(fetch).mockImplementation(async (input) =>
+      String(input).includes("/finances/odds")
+        ? new Response(JSON.stringify(snapshot), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          })
+        : new Response("{}", { status: 404 }),
+    );
+    await click("Bets");
+    await click("Arbs");
+    expect(container.textContent).toContain("Celtics at Knicks");
+    expect(container.textContent).toContain("480 feed credits left");
+
+    await click("Log as placed");
+    const logged = await api.listBets();
+    expect(logged).toHaveLength(2);
+    expect(logged).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          book: "Kalshi",
+          pick: "Celtics",
+          odds: 105,
+          stakeCents: 5_200,
+          status: "pending",
+          market: "Moneyline",
+        }),
+        expect.objectContaining({
+          book: "FanDuel",
+          pick: "Knicks",
+          odds: 120,
+          stakeCents: 4_800,
+          status: "pending",
+        }),
+      ]),
+    );
+    expect(container.textContent).toContain("Logged");
+  });
+
+  it("says when the server has no odds feed", async () => {
+    await click("Bets");
+    await click("Arbs");
+    expect(container.textContent).toContain("No odds feed on this server");
+  });
 });
