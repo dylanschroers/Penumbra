@@ -47,6 +47,7 @@ services:
       PENUMBRA_ODDS_SPORTS: ${PENUMBRA_ODDS_SPORTS:-}
       PENUMBRA_ODDS_BOOKMAKERS: ${PENUMBRA_ODDS_BOOKMAKERS:-}
       PENUMBRA_ODDS_MARKETS: ${PENUMBRA_ODDS_MARKETS:-}
+      PENUMBRA_ODDS_FEES: ${PENUMBRA_ODDS_FEES:-}
     volumes:
       - penumbra-data:/data
       - ${PENUMBRA_SECRETS_DIR:-./secrets}:/run/secrets/penumbra:ro

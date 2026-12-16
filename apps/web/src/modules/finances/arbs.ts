@@ -1,13 +1,15 @@
 import { ApiError, api, getServerUrl } from "../../api";
-import { type Bet, toAmerican } from "./bets";
+import { type Bet, formatOdds, toAmerican } from "./bets";
 
 export interface ArbLeg {
   book: string;
   bookTitle: string;
   outcome: string;
   point: number | null;
-  /** Decimal odds. */
+  /** Decimal odds, as the book shows them. */
   price: number;
+  /** Decimal odds after the book's fee. */
+  effective: number;
   /** Share of the total stake. */
   weight: number;
   updated: string | null;
@@ -33,6 +35,7 @@ export interface OddsSnapshot {
   markets: string[];
   events: number;
   quota: { remaining: number | null; used: number | null };
+  skipped: { sport: string; reason: string }[];
   arbs: Arb[];
 }
 
@@ -90,7 +93,7 @@ export function splitStake(
     return {
       leg,
       stakeCents,
-      payoutCents: Math.floor(stakeCents * leg.price),
+      payoutCents: Math.floor(stakeCents * leg.effective),
     };
   });
   const staked = legs.reduce((sum, l) => sum + l.stakeCents, 0);
@@ -127,9 +130,12 @@ export function legBets(
     pick: pickLabel(arb, leg),
     market: marketLabel(arb.market),
     book: leg.bookTitle,
-    odds: toAmerican(leg.price),
+    odds: toAmerican(leg.effective),
     stakeCents,
     status: "pending",
-    notes: `Arb ${(arb.margin * 100).toFixed(2)}% · ${leg.price.toFixed(3)} decimal`,
+    notes:
+      leg.effective === leg.price
+        ? `Arb ${(arb.margin * 100).toFixed(2)}%`
+        : `Arb ${(arb.margin * 100).toFixed(2)}% · ${formatOdds(toAmerican(leg.price))} at the book, odds here after its fee`,
   }));
 }

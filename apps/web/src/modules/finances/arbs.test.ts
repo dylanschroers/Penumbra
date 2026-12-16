@@ -7,6 +7,7 @@ const celtics: ArbLeg = {
   outcome: "Celtics",
   point: null,
   price: 2.05,
+  effective: 2.05,
   weight: 1 / 2.05 / (1 / 2.2 + 1 / 2.05),
   updated: null,
 };
@@ -26,6 +27,7 @@ const arb = (over: Partial<Arb> = {}): Arb => ({
       outcome: "Celtics",
       point: null,
       price: 2.05,
+      effective: 2.05,
       weight: 1 / 2.05 / (1 / 2.2 + 1 / 2.05),
       updated: null,
     },
@@ -35,6 +37,7 @@ const arb = (over: Partial<Arb> = {}): Arb => ({
       outcome: "Knicks",
       point: null,
       price: 2.2,
+      effective: 2.2,
       weight: 1 / 2.2 / (1 / 2.2 + 1 / 2.05),
       updated: null,
     },
@@ -60,7 +63,12 @@ describe("splitStake", () => {
   it("can show a loss when rounding eats a thin margin", () => {
     const thin = arb({
       margin: 0.002,
-      legs: arb().legs.map((l) => ({ ...l, price: 2.004, weight: 0.5 })),
+      legs: arb().legs.map((l) => ({
+        ...l,
+        price: 2.004,
+        effective: 2.004,
+        weight: 0.5,
+      })),
     });
     expect(splitStake(thin, 1_000, 500).profitCents).toBeLessThanOrEqual(2);
   });
@@ -82,6 +90,16 @@ describe("legBets", () => {
       },
       { book: "FanDuel", pick: "Knicks", odds: 120, stakeCents: 4_800 },
     ]);
+  });
+
+  it("logs a fee-charging leg at its odds after the fee", () => {
+    const fee = arb({
+      legs: [{ ...celtics, price: 2.5, effective: 2.4, weight: 0.4 }],
+    });
+    const [bet] = legBets(fee, splitStake(fee, 10_000, 100), "2026-12-16");
+    expect(bet?.odds).toBe(140);
+    expect(bet?.notes).toContain("+150 at the book");
+    expect(splitStake(fee, 10_000, 100).legs[0]?.payoutCents).toBe(9_600);
   });
 
   it("labels spread and total picks with their line", () => {

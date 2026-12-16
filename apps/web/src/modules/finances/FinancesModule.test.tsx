@@ -183,6 +183,7 @@ describe("Finances module", () => {
       markets: ["h2h"],
       events: 1,
       quota: { remaining: 480, used: 20 },
+      skipped: [],
       arbs: [
         {
           id: "e1:h2h:",
@@ -199,6 +200,7 @@ describe("Finances module", () => {
               outcome: "Celtics",
               point: null,
               price: 2.05,
+              effective: 2.05,
               weight: 0.5176,
               updated: null,
             },
@@ -208,6 +210,7 @@ describe("Finances module", () => {
               outcome: "Knicks",
               point: null,
               price: 2.2,
+              effective: 2.2,
               weight: 0.4824,
               updated: null,
             },

@@ -4,7 +4,7 @@
 
 use std::sync::{
     Arc,
-    atomic::{AtomicU16, AtomicUsize, Ordering},
+    atomic::{AtomicBool, AtomicU16, AtomicUsize, Ordering},
 };
 
 use axum::{
@@ -34,6 +34,7 @@ const KEY: &str = "secretkey123";
 struct Fake {
     calls: Arc<AtomicUsize>,
     status: Arc<AtomicU16>,
+    failing_sport: Arc<AtomicBool>,
 }
 
 fn commence() -> String {
@@ -58,6 +59,9 @@ async fn odds(State(fake): State<Fake>, Path(sport): Path<String>, request: Requ
     };
     if param("apiKey") != Some(KEY) {
         return (StatusCode::UNAUTHORIZED, "bad key").into_response();
+    }
+    if sport == "icehockey_nhl" && fake.failing_sport.load(Ordering::SeqCst) {
+        return (StatusCode::UNPROCESSABLE_ENTITY, "unknown sport").into_response();
     }
     let status = fake.status.load(Ordering::SeqCst);
     if status != 0 {
@@ -119,6 +123,7 @@ async fn harness(connected: bool, key: &str) -> (Router, Fake, tempfile::TempDir
                 sports: vec!["basketball_nba".into(), "icehockey_nhl".into()],
                 bookmakers: vec!["fanduel".into(), "kalshi".into()],
                 markets: vec!["h2h".into()],
+                fees: std::collections::BTreeMap::new(),
             },
             base_url,
             http_client(),
@@ -193,18 +198,27 @@ async fn a_refused_key_is_a_bad_gateway_that_does_not_echo_the_key() {
 }
 
 #[tokio::test]
-async fn upstream_failures_name_the_sport() {
+async fn a_sport_the_feed_fails_on_is_skipped_and_named() {
     let (app, fake, _dir) = harness(true, KEY).await;
-    fake.status.store(422, Ordering::SeqCst);
+    fake.failing_sport.store(true, Ordering::SeqCst);
     let (status, body) = get_json(&app, "/finances/odds").await;
-    assert_eq!(status, StatusCode::BAD_GATEWAY);
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["arbs"].as_array().unwrap().len(), 1);
+    assert_eq!(body["skipped"][0]["sport"], "icehockey_nhl");
     assert!(
-        body["message"]
+        body["skipped"][0]["reason"]
             .as_str()
             .unwrap()
-            .contains("422 for basketball_nba"),
-        "{body}"
+            .contains("422 for icehockey_nhl")
     );
+}
+
+#[tokio::test]
+async fn fails_when_every_sport_fails() {
+    let (app, fake, _dir) = harness(true, KEY).await;
+    fake.status.store(422, Ordering::SeqCst);
+    let (status, _) = get_json(&app, "/finances/odds").await;
+    assert_eq!(status, StatusCode::BAD_GATEWAY);
 }
 
 #[tokio::test]

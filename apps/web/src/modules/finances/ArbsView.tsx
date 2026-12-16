@@ -72,7 +72,15 @@ function ArbCard({
             <tr key={`${leg.book}:${leg.outcome}`}>
               <td>{leg.bookTitle}</td>
               <td>{pickLabel(arb, leg)}</td>
-              <td>{formatOdds(toAmerican(leg.price))}</td>
+              <td>
+                {formatOdds(toAmerican(leg.price))}
+                {leg.effective !== leg.price && (
+                  <span className="fin__sub">
+                    {" "}
+                    {formatOdds(toAmerican(leg.effective))} after fee
+                  </span>
+                )}
+              </td>
               <td>{formatCents(stakeCents)}</td>
               <td>{formatCents(payoutCents)}</td>
             </tr>
@@ -188,6 +196,12 @@ export function ArbsView() {
       {state.kind === "error" && (
         <p className="fin__empty" role="alert">
           Couldn't get odds: {state.message}
+        </p>
+      )}
+      {snapshot && snapshot.skipped.length > 0 && (
+        <p className="fin__sub" role="note">
+          Skipped {snapshot.skipped.map((s) => s.sport).join(", ")}:{" "}
+          {snapshot.skipped[0]?.reason}
         </p>
       )}
       {snapshot && totalCents === null && (
