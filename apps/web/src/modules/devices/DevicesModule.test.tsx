@@ -331,6 +331,48 @@ describe("Devices split view", () => {
     expect(container.textContent).not.toContain("+ Add machine");
   });
 
+  it("sizes the map by its box on the page, not the svg's contents", async () => {
+    let fire: (() => void) | null = null;
+    const observed: Element[] = [];
+    const original = globalThis.ResizeObserver;
+    globalThis.ResizeObserver = class {
+      constructor(callback: ResizeObserverCallback) {
+        fire = () =>
+          callback(
+            [
+              {
+                contentRect: { width: 8000, height: 9000 },
+              } as ResizeObserverEntry,
+            ],
+            this as unknown as ResizeObserver,
+          );
+      }
+      observe(target: Element) {
+        observed.push(target);
+      }
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver;
+    const rect = vi
+      .spyOn(SVGSVGElement.prototype, "getBoundingClientRect")
+      .mockReturnValue({ width: 1000, height: 500 } as DOMRect);
+    try {
+      await mount(
+        <DevicesProvider>
+          <DevicesExpanded />
+        </DevicesProvider>,
+      );
+      expect(observed.map((el) => el.className)).toEqual(["um"]);
+      await act(async () => fire?.());
+      expect(
+        container.querySelector(".um__world")?.getAttribute("transform"),
+      ).toMatch(/^translate\(500 240\)/);
+    } finally {
+      rect.mockRestore();
+      globalThis.ResizeObserver = original;
+    }
+  });
+
   it("keeps the sample, labelled, when the server has no Umbra", async () => {
     await mount(
       <DevicesProvider>
