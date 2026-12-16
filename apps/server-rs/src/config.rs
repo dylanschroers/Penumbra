@@ -2,6 +2,7 @@ use std::path::PathBuf;
 
 use crate::{
     agent::{GatewayConfig, targets::StudioEnv},
+    finances::odds::{MARKETS, OddsSettings, parse_fees, parse_keys},
     http::client_ip::{ProxyTrust, TrustError},
     js,
 };
@@ -29,6 +30,37 @@ pub enum ConfigError {
     LlamaPort(String),
     #[error("PENUMBRA_TLS_PORT should be an integer from 0 to 65535, got {0:?}")]
     TlsPort(String),
+    #[error("{0} should be a comma list of lowercase feed keys (fees as book:0.07), got {1:?}")]
+    OddsList(&'static str, String),
+}
+
+fn odds_settings(get: &impl Fn(&str) -> Option<String>) -> Result<OddsSettings, ConfigError> {
+    let list = |name: &'static str| -> Result<Option<Vec<String>>, ConfigError> {
+        match get(name).filter(|raw| !js::trim(raw).is_empty()) {
+            None => Ok(None),
+            Some(raw) => parse_keys(&raw)
+                .map(Some)
+                .ok_or(ConfigError::OddsList(name, raw)),
+        }
+    };
+    let defaults = OddsSettings::default();
+    let markets = list("PENUMBRA_ODDS_MARKETS")?;
+    if let Some(markets) = &markets
+        && let Some(bad) = markets.iter().find(|m| !MARKETS.contains(&m.as_str()))
+    {
+        return Err(ConfigError::OddsList("PENUMBRA_ODDS_MARKETS", bad.clone()));
+    }
+    Ok(OddsSettings {
+        sports: list("PENUMBRA_ODDS_SPORTS")?.unwrap_or(defaults.sports),
+        bookmakers: list("PENUMBRA_ODDS_BOOKMAKERS")?.unwrap_or(defaults.bookmakers),
+        markets: markets.unwrap_or(defaults.markets),
+        fees: match get("PENUMBRA_ODDS_FEES").filter(|raw| !js::trim(raw).is_empty()) {
+            None => defaults.fees,
+            Some(raw) => {
+                parse_fees(&raw).ok_or(ConfigError::OddsList("PENUMBRA_ODDS_FEES", raw))?
+            }
+        },
+    })
 }
 
 /// The llama.cpp router the server manages: one it supervises, or one that
@@ -68,6 +100,10 @@ pub struct Config {
     pub llama: Option<LlamaConfig>,
     /// `PENUMBRA_COINBASE_KEY_FILE`: Coinbase's key JSON, view-only.
     pub coinbase_key_file: Option<PathBuf>,
+    /// `PENUMBRA_ODDS_KEY_FILE`: a file holding only The Odds API key.
+    pub odds_key_file: Option<PathBuf>,
+    /// `PENUMBRA_ODDS_SPORTS`, `_BOOKMAKERS`, `_MARKETS` and `_FEES`.
+    pub odds: OddsSettings,
     /// `PENUMBRA_UMBRA_DB`: Umbra's telemetry, apart from task data.
     pub umbra_db: Option<PathBuf>,
     /// `PENUMBRA_TLS_PORT`: also serve HTTPS here. Off when unset.
@@ -111,6 +147,11 @@ impl Config {
                 .map(|value| js::trim(&value).to_owned())
                 .filter(|value| !value.is_empty())
                 .map(PathBuf::from),
+            odds_key_file: get("PENUMBRA_ODDS_KEY_FILE")
+                .map(|value| js::trim(&value).to_owned())
+                .filter(|value| !value.is_empty())
+                .map(PathBuf::from),
+            odds: odds_settings(&get)?,
             umbra_db: get("PENUMBRA_UMBRA_DB")
                 .map(|value| js::trim(&value).to_owned())
                 .filter(|value| !value.is_empty())
@@ -241,6 +282,34 @@ mod tests {
         for bad in ["abc", "70000", "3212.5", "-1"] {
             assert!(config(&[("PORT", bad)]).is_err(), "{bad}");
         }
+    }
+
+    #[test]
+    fn reads_odds_settings() {
+        let defaults = config(&[]).unwrap();
+        assert_eq!(defaults.odds_key_file, None);
+        assert_eq!(defaults.odds, OddsSettings::default());
+        let set = config(&[
+            ("PENUMBRA_ODDS_KEY_FILE", " /run/odds.key "),
+            ("PENUMBRA_ODDS_SPORTS", "basketball_nba"),
+            ("PENUMBRA_ODDS_BOOKMAKERS", "fanduel,kalshi"),
+            ("PENUMBRA_ODDS_MARKETS", "h2h,totals"),
+        ])
+        .unwrap();
+        assert_eq!(set.odds_key_file, Some(PathBuf::from("/run/odds.key")));
+        assert_eq!(set.odds.sports, ["basketball_nba"]);
+        assert_eq!(set.odds.bookmakers, ["fanduel", "kalshi"]);
+        assert_eq!(set.odds.markets, ["h2h", "totals"]);
+        assert_eq!(
+            config(&[("PENUMBRA_ODDS_FEES", "kalshi:0.05")])
+                .unwrap()
+                .odds
+                .fees,
+            std::collections::BTreeMap::from([("kalshi".to_owned(), 0.05)])
+        );
+        assert!(config(&[("PENUMBRA_ODDS_FEES", "kalshi")]).is_err());
+        assert!(config(&[("PENUMBRA_ODDS_MARKETS", "h2h,props")]).is_err());
+        assert!(config(&[("PENUMBRA_ODDS_SPORTS", "NBA")]).is_err());
     }
 
     #[test]

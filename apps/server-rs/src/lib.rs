@@ -38,6 +38,8 @@ pub enum RunError {
     Io(#[from] std::io::Error),
     #[error(transparent)]
     Coinbase(#[from] finances::coinbase::CoinbaseError),
+    #[error(transparent)]
+    Odds(#[from] finances::odds::OddsError),
     #[error("TLS: {0}")]
     Tls(#[from] tls::TlsError),
 }
@@ -68,6 +70,18 @@ pub async fn run(config: Config) -> Result<(), RunError> {
         let client = finances::coinbase::Coinbase::from_file(path, state.http.clone())?;
         state.coinbase = Some(Arc::new(client));
         tracing::info!("Coinbase is connected (view-only key)");
+    }
+    if let Some(path) = &state.config.odds_key_file {
+        let feed = finances::odds::OddsFeed::from_file(
+            path,
+            state.config.odds.clone(),
+            state.http.clone(),
+        )?;
+        tracing::info!(
+            credits_per_refresh = feed.settings().credits_per_refresh(),
+            "the odds feed is connected"
+        );
+        state.odds = Some(Arc::new(feed));
     }
     if let Some(LlamaConfig::Supervised(llama)) = &state.config.llama {
         state.supervisor = Some(Supervisor::spawn(llama.clone(), state.http.clone()));

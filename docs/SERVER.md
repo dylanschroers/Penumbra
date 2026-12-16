@@ -27,6 +27,7 @@ its black-box contract over HTTP.
 | `POST /compute/endpoints`, `POST`/`DELETE /compute/endpoints/{id}` | Add, edit, remove a remote; keys are write-only |
 | `POST /compute/chat` | `{endpoint, model}` chat uses; a null model means whatever is loaded |
 | `GET /finances/coinbase` | Coinbase balances, trades and prices, cached 5 minutes; `?refresh=1` asks again. 404 `not_configured` without a key, 502 when Coinbase fails or the key can do more than view |
+| `GET /finances/odds` | Arbitrage across the odds feed's books, cached 10 minutes; `?refresh=1` asks again, at most once a minute. A sport the feed fails on is skipped and named. 404 `not_configured` without a key, 502 when every sport fails or the key is refused ([FINANCES.md](FINANCES.md#arbitrage)) |
 
 ## Access
 
@@ -85,6 +86,9 @@ never overrides the environment.
 | `PENUMBRA_GATEWAY_URL` / `_MODEL` / `_KEY` / `_LABEL` | none / none / none / `Gateway` | An OpenAI-compatible gateway |
 | `UNSLOTH_BASE_URL` / `_API_KEY` / `_MODEL` | `http://127.0.0.1:8888` / none / none | An Unsloth Studio chat target |
 | `PENUMBRA_COINBASE_KEY_FILE` | none | A view-only Coinbase key; the server refuses to start if it is unusable or readable by others |
+| `PENUMBRA_ODDS_KEY_FILE` | none | A file holding only The Odds API key; the server refuses to start if it is unusable or readable by others |
+| `PENUMBRA_ODDS_SPORTS` / `_BOOKMAKERS` / `_MARKETS` | NFL, NCAAF, NBA, NCAAB, NHL / New Jersey's books and the US exchanges / `h2h` | Comma lists of the feed's keys ([FINANCES.md](FINANCES.md#arbitrage)) |
+| `PENUMBRA_ODDS_FEES` | `0.07` for Kalshi, Novig, ProphetX, Polymarket US | `book:coefficient` pairs: each exchange's taker fee per contract |
 | `PENUMBRA_UMBRA_DB` | `umbra.db` beside `DB_PATH` | Umbra's telemetry |
 | `PENUMBRA_TLS_PORT` | off | Also serve every route over HTTPS on this port, for Umbra agents |
 | `PENUMBRA_TLS_DIR` | `tls/` beside `DB_PATH` | `cert.pem` and `key.pem` for HTTPS. Made self-signed on first start if neither exists; the server refuses a key readable by others |

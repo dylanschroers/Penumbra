@@ -62,29 +62,6 @@ impl fmt::Debug for Coinbase {
     }
 }
 
-/// Like ssh with a private key: a key other users can read is refused.
-#[cfg(unix)]
-fn refuse_shared(path: &Path) -> Result<(), CoinbaseError> {
-    use std::os::unix::fs::PermissionsExt as _;
-    let mode = std::fs::metadata(path)
-        .map_err(|error| CoinbaseError::KeyFile(format!("{}: {error}", path.display())))?
-        .permissions()
-        .mode();
-    if mode & 0o077 != 0 {
-        return Err(CoinbaseError::KeyFile(format!(
-            "{} can be read by other users (mode {:o}); chmod 600 it",
-            path.display(),
-            mode & 0o777
-        )));
-    }
-    Ok(())
-}
-
-#[cfg(not(unix))]
-fn refuse_shared(_: &Path) -> Result<(), CoinbaseError> {
-    Ok(())
-}
-
 #[derive(serde::Deserialize)]
 struct KeyFile {
     name: String,
@@ -108,7 +85,7 @@ impl Coinbase {
     /// The JSON file Coinbase hands out: `{ "name", "privateKey" }`, with an
     /// ECDSA key in SEC1 PEM.
     pub fn from_file(path: &Path, http: reqwest::Client) -> Result<Self, CoinbaseError> {
-        refuse_shared(path)?;
+        super::private_file(path).map_err(CoinbaseError::KeyFile)?;
         let text = Zeroizing::new(
             std::fs::read_to_string(path)
                 .map_err(|error| CoinbaseError::KeyFile(format!("{}: {error}", path.display())))?,

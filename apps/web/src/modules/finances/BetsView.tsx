@@ -1,5 +1,6 @@
 import { betInput } from "@penumbra/shared";
 import { type FormEvent, useState } from "react";
+import { ArbsView } from "./ArbsView";
 import {
   BET_STATUSES,
   type Bet,
@@ -223,6 +224,7 @@ function BetForm({
 
 export function BetsView() {
   const { bets } = useFinancesState();
+  const [view, setView] = useState<"log" | "arbs">("log");
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const s = summarizeBets(bets.items);
@@ -296,7 +298,19 @@ export function BetsView() {
     <>
       <header className="fin__head">
         <h3 className="fin__month-name">Bets</h3>
-        {!adding && (
+        <span className="fin__toggle fin__view-toggle">
+          {(["log", "arbs"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={view === v}
+              onClick={() => setView(v)}
+            >
+              {v === "log" ? "Log" : "Arbs"}
+            </button>
+          ))}
+        </span>
+        {view === "log" && !adding && (
           <button
             type="button"
             className="fin__link"
@@ -310,72 +324,78 @@ export function BetsView() {
         )}
       </header>
 
-      <Stats
-        items={[
-          { label: "Record", value: record(s) },
-          {
-            label: "Profit",
-            value: formatCents(s.profitCents, true),
-            tone: toneOf(s.profitCents),
-          },
-          {
-            label: "ROI",
-            value: formatPct(s.roi === null ? null : s.roi * 100),
-            tone: toneOf(s.profitCents),
-          },
-          {
-            label: "Win rate",
-            value: formatPct(
-              s.winRate === null ? null : s.winRate * 100,
-              false,
-            ),
-          },
-          { label: "Staked", value: formatCents(s.settledStakeCents) },
-          {
-            label: "Avg odds",
-            value: s.avgOdds === null ? "–" : formatOdds(s.avgOdds),
-          },
-          {
-            label: "Open",
-            value: `${s.pending} · ${formatCents(s.pendingStakeCents)}`,
-          },
-        ]}
-      />
+      {view === "arbs" ? (
+        <ArbsView />
+      ) : (
+        <>
+          <Stats
+            items={[
+              { label: "Record", value: record(s) },
+              {
+                label: "Profit",
+                value: formatCents(s.profitCents, true),
+                tone: toneOf(s.profitCents),
+              },
+              {
+                label: "ROI",
+                value: formatPct(s.roi === null ? null : s.roi * 100),
+                tone: toneOf(s.profitCents),
+              },
+              {
+                label: "Win rate",
+                value: formatPct(
+                  s.winRate === null ? null : s.winRate * 100,
+                  false,
+                ),
+              },
+              { label: "Staked", value: formatCents(s.settledStakeCents) },
+              {
+                label: "Avg odds",
+                value: s.avgOdds === null ? "–" : formatOdds(s.avgOdds),
+              },
+              {
+                label: "Open",
+                value: `${s.pending} · ${formatCents(s.pendingStakeCents)}`,
+              },
+            ]}
+          />
 
-      {adding && (
-        <BetForm
-          bets={bets}
-          submitLabel="Add"
-          onSubmit={(b) => {
-            bets.add(b);
-            setAdding(false);
-          }}
-          onCancel={() => setAdding(false)}
-        />
+          {adding && (
+            <BetForm
+              bets={bets}
+              submitLabel="Add"
+              onSubmit={(b) => {
+                bets.add(b);
+                setAdding(false);
+              }}
+              onCancel={() => setAdding(false)}
+            />
+          )}
+
+          <section className="fin__list" aria-label="Bets">
+            {bets.error && (
+              <p className="fin__empty" role="alert">
+                Couldn't save or load bets: {bets.error}
+              </p>
+            )}
+            {newest.length === 0 && !bets.loading && (
+              <p className="fin__empty">No bets yet.</p>
+            )}
+            {open.length > 0 && (
+              <div className="fin__day">
+                <h4 className="fin__label">Open</h4>
+                <ul>{open.map(row)}</ul>
+              </div>
+            )}
+            {settled.length > 0 && (
+              <div className="fin__day">
+                <h4 className="fin__label">Settled</h4>
+                <ul>{settled.map(row)}</ul>
+              </div>
+            )}
+          </section>
+        </>
       )}
-
-      <section className="fin__list" aria-label="Bets">
-        {bets.error && (
-          <p className="fin__empty" role="alert">
-            Couldn't save or load bets: {bets.error}
-          </p>
-        )}
-        {newest.length === 0 && !bets.loading && (
-          <p className="fin__empty">No bets yet.</p>
-        )}
-        {open.length > 0 && (
-          <div className="fin__day">
-            <h4 className="fin__label">Open</h4>
-            <ul>{open.map(row)}</ul>
-          </div>
-        )}
-        {settled.length > 0 && (
-          <div className="fin__day">
-            <h4 className="fin__label">Settled</h4>
-            <ul>{settled.map(row)}</ul>
-          </div>
-        )}
-      </section>
     </>
   );
 }

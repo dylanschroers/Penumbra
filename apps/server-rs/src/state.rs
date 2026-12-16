@@ -1,8 +1,14 @@
 use std::sync::Arc;
 
 use crate::{
-    agent::PendingCalls, clock::Clock, config::Config, db::Db, devices::store::Devices,
-    finances::coinbase::Coinbase, runtime::supervisor::Supervisor, sync::agent_tasks::AgentTasks,
+    agent::PendingCalls,
+    clock::Clock,
+    config::Config,
+    db::Db,
+    devices::store::Devices,
+    finances::{coinbase::Coinbase, odds::OddsFeed},
+    runtime::supervisor::Supervisor,
+    sync::agent_tasks::AgentTasks,
     umbra::store::Umbra,
 };
 
@@ -25,6 +31,8 @@ pub struct AppState {
     pub runtime_lock: Arc<tokio::sync::Mutex<()>>,
     /// Set when `PENUMBRA_COINBASE_KEY_FILE` names a usable key.
     pub coinbase: Option<Arc<Coinbase>>,
+    /// Set when `PENUMBRA_ODDS_KEY_FILE` names a usable key.
+    pub odds: Option<Arc<OddsFeed>>,
     /// Set when `umbra.db` is open.
     pub umbra: Option<Umbra>,
     /// The HTTPS listener's key pin, when `PENUMBRA_TLS_PORT` is set.
@@ -49,6 +57,7 @@ impl AppState {
             supervisor: None,
             runtime_lock: Arc::default(),
             coinbase: None,
+            odds: None,
             umbra: None,
             tls_pin: None,
         }

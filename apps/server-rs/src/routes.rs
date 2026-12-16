@@ -54,6 +54,7 @@ pub fn router(state: AppState) -> Router {
         .route("/auth/devices/{id}", delete(devices::revoke))
         .route("/auth/devices/{id}/record", delete(devices::forget))
         .route("/finances/coinbase", get(finances::coinbase))
+        .route("/finances/odds", get(finances::odds))
         .route("/umbra/codes", post(umbra::mint_code))
         .route("/umbra/enroll", post(umbra::enroll))
         .route("/umbra/ingest", post(umbra::ingest))
