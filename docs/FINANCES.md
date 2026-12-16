@@ -98,6 +98,9 @@ you log go into `bets`.
 
 ## Planned
 
+Bets: promo conversion, +EV betting and boost arbs, in that order, are
+planned in [BETS_PLAN.md](BETS_PLAN.md).
+
 ### Candidates
 
 - A monthly limit per category.
