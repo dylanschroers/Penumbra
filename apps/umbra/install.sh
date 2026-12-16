@@ -11,6 +11,9 @@
 #   --allow-http     allow a plain HTTP server, for one reached over ZeroTier
 #   --version TAG    a release tag such as v0.3.0 (default: the latest)
 #   --binary PATH    install this umbra binary instead of downloading one
+#   --agent-key KEY  also create an `agent` login for remote work, key-only,
+#                    with this SSH public key; turns on the SSH server (Linux)
+#   --agent-from IP  accept that key only from this address or CIDR list
 #
 # Running it again upgrades the binary and keeps the enrolment.
 # Linux needs systemd; macOS runs the agent as a launchd daemon.
@@ -22,6 +25,7 @@ BIN="/usr/local/bin/umbra"
 LABEL="io.github.dylanschroers.umbra"
 
 server="" code="" pin="" allow_http="" version="latest" binary=""
+agent_key="" agent_from=""
 
 die() {
 	printf 'umbra-install: %s\n' "$1" >&2
@@ -40,11 +44,28 @@ while [ $# -gt 0 ]; do
 	--allow-http) allow_http=1; shift ;;
 	--version) [ $# -ge 2 ] || die "--version needs a value"; version="$2"; shift 2 ;;
 	--binary) [ $# -ge 2 ] || die "--binary needs a value"; binary="$2"; shift 2 ;;
+	--agent-key) [ $# -ge 2 ] || die "--agent-key needs a value"; agent_key="$2"; shift 2 ;;
+	--agent-from) [ $# -ge 2 ] || die "--agent-from needs a value"; agent_from="$2"; shift 2 ;;
 	*) die "unknown option $1" ;;
 	esac
 done
 
 [ "$(id -u)" -eq 0 ] || die "run as root (sudo sh ...)"
+
+if [ -n "$agent_key" ]; then
+	case "$agent_key" in
+	*"
+"* | *\'* | *\"* | *\\*) die "--agent-key must be one SSH public key line" ;;
+	ssh-ed25519\ * | ssh-rsa\ * | ecdsa-sha2-*\ * | sk-*\ *) ;;
+	*) die "--agent-key must be an SSH public key (ssh-ed25519 AAAA...)" ;;
+	esac
+fi
+if [ -n "$agent_from" ]; then
+	case "$agent_from" in
+	*[!0-9A-Fa-f.:/,]*) die "--agent-from must be addresses or CIDRs, comma separated" ;;
+	esac
+	[ -n "$agent_key" ] || die "--agent-from needs --agent-key"
+fi
 
 case "$(uname -s)" in
 Linux)
@@ -170,6 +191,47 @@ else
 	[ -n "$allow_http" ] && set -- "$@" --allow-http
 	as_agent "$@" || die "enrolment failed"
 fi
+
+setup_agent_login() {
+	if [ "$os" != linux ]; then
+		say "skipping the agent login: --agent-key is Linux-only for now"
+		return
+	fi
+	if ! id -u agent >/dev/null 2>&1; then
+		useradd --create-home --shell /bin/bash --comment "AI agent account" agent
+		say "created user agent"
+	fi
+	usermod -L agent
+	if getent group systemd-journal >/dev/null 2>&1; then
+		usermod -a -G systemd-journal agent
+	fi
+	home=$(getent passwd agent | cut -d: -f6)
+	install -d -m 0700 -o agent -g agent "$home/.ssh"
+	keys="$home/.ssh/authorized_keys"
+	touch "$keys"
+	body=$(printf '%s\n' "$agent_key" | awk '{ print $1 " " $2 }')
+	if grep -qF "$body" "$keys"; then
+		say "agent already accepts this key"
+	else
+		opts="no-agent-forwarding,no-port-forwarding,no-X11-forwarding"
+		[ -n "$agent_from" ] && opts="from=\"$agent_from\",$opts"
+		printf '%s %s\n' "$opts" "$agent_key" >>"$keys"
+		say "agent accepts the key${agent_from:+ from $agent_from}"
+	fi
+	chown agent:agent "$keys"
+	chmod 0600 "$keys"
+	if command -v restorecon >/dev/null 2>&1; then restorecon -R "$home/.ssh" || true; fi
+	for unit in ssh sshd; do
+		if systemctl list-unit-files --no-legend "$unit.service" 2>/dev/null | grep -q "^$unit.service"; then
+			systemctl enable --now "$unit.service"
+			say "SSH server on ($unit.service)"
+			return
+		fi
+	done
+	say "no SSH server is installed; install openssh-server to log in as agent"
+}
+
+[ -n "$agent_key" ] && setup_agent_login
 
 if [ "$os" = linux ]; then
 	cat >/etc/systemd/system/umbra.service <<EOF

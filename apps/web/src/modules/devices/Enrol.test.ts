@@ -27,3 +27,45 @@ describe("installCommand", () => {
     );
   });
 });
+
+describe("installCommand with an agent login", () => {
+  const key =
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH7ju3ZeB4ANCoC0NKdj1cv4WDNtzV/AOxWgp1YGJe8C agent@bazzite";
+
+  it("adds the key, quoted, and the source address", () => {
+    expect(
+      installCommand("http://10.144.68.30:3000", code, {
+        key: ` ${key} `,
+        from: "10.144.167.228",
+      }),
+    ).toMatch(
+      new RegExp(
+        ` --agent-key '${key.replace(/[+/]/g, "\\$&")}' --agent-from 10\\.144\\.167\\.228$`,
+      ),
+    );
+  });
+
+  it("leaves out a key that could break the shell line", () => {
+    for (const bad of [
+      "ssh-ed25519 AAAA x'; rm -rf /",
+      "not a key",
+      "ssh-ed25519 AAAA\nssh-ed25519 BBBB",
+    ]) {
+      expect(
+        installCommand("http://10.144.68.30:3000", code, {
+          key: bad,
+          from: "",
+        }),
+      ).not.toContain("--agent-key");
+    }
+  });
+
+  it("leaves out the login when the source is not an address", () => {
+    expect(
+      installCommand("http://10.144.68.30:3000", code, {
+        key,
+        from: "10.0.0.1; reboot",
+      }),
+    ).not.toContain("--agent-key");
+  });
+});
