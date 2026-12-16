@@ -138,8 +138,11 @@ stop_service() {
 
 stop_service
 mkdir -p "$(dirname "$BIN")"
-mv -f "$work/umbra" "$BIN"
-chown root:0 "$BIN"
+cp "$work/umbra" "$BIN.new"
+chown root:0 "$BIN.new"
+chmod 0755 "$BIN.new"
+mv -f "$BIN.new" "$BIN"
+if command -v restorecon >/dev/null 2>&1; then restorecon "$BIN" || true; fi
 say "installed $BIN ($("$BIN" version))"
 
 create_user_linux() {
