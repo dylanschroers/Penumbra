@@ -69,7 +69,7 @@ Server routes (`apps/server-rs/src/umbra`):
 
 | Route | Gate | Does |
 |---|---|---|
-| `POST /umbra/codes` `{kind?}` | main gate | One-time code, 10 minutes, Crockford base32, and the HTTPS key pin (`null` without `PENUMBRA_TLS_PORT`). `kind` is a fleet host kind, default `server` |
+| `POST /umbra/codes` `{kind?}` | main gate | One-time code, 10 minutes, Crockford base32, and the HTTPS key pin and port (`null` without `PENUMBRA_TLS_PORT`). `kind` is a fleet host kind, default `server` |
 | `POST /umbra/enroll` `{code, hostname}` | the code | Spends the code, returns `{agentId, token, config}`. The token starts `umb_` and is shown once |
 | `POST /umbra/ingest` `{seq, snapshot}` | `umb_` token only | Keeps the snapshot if `seq` is above the last one, replies `{acked, config}` |
 | `GET /umbra/fleet` | main gate | The fleet contract: one host per agent that has reported. Links, checks and events are empty until later slices |
@@ -108,6 +108,47 @@ agent binary enrolls with the release server, reports twice, appears in
 `GET /umbra/fleet` (parsed with the shared zod schema), and exits once
 revoked.
 
+## Installing
+
+In the Umbra module, **+ Add machine** makes a code for the kind of machine
+and shows one line to run on it as an admin:
+
+```bash
+curl -fsSL https://github.com/dylanschroers/Penumbra/releases/latest/download/umbra-install.sh |
+  sudo sh -s -- --server https://server:3443 --code ABCDE-FGHJK --pin 'sha256//…'
+```
+
+`apps/umbra/install.sh` (published as `umbra-install.sh`) downloads the
+agent for the machine's OS and CPU from the release, checks it against
+`umbra-SHA256SUMS`, installs it as `/usr/local/bin/umbra`, creates a system
+user (`umbra` in `adm` on Linux, hidden `_umbra` on macOS), enrolls as that
+user, and starts the service:
+
+| | Linux (systemd) | macOS (launchd) |
+|---|---|---|
+| Service | `/etc/systemd/system/umbra.service` | `/Library/LaunchDaemons/io.github.dylanschroers.umbra.plist` |
+| State | `/var/lib/umbra` | `/var/db/umbra` |
+| Logs | `journalctl -u umbra` | `/var/log/umbra.log` |
+
+The systemd unit drops every capability and runs sandboxed (read-only
+system, no new privileges, private devices and temp). Both restart the agent
+if it fails; a revoked agent exits cleanly and stays stopped. Running the
+script again upgrades the binary and keeps the enrolment. `--binary PATH`
+installs a local build instead of downloading, and `--version TAG` pins a
+release. Without HTTPS on the server the command uses `--allow-http`, for a
+server reached over ZeroTier only.
+
+The checksum file comes from the same release as the binary, so it catches
+a broken download, not a tampered release.
+
+Release builds (`.github/workflows/release.yml`) publish `umbra-linux-x86_64`
+and `umbra-linux-aarch64` (static, musl), `umbra-macos-aarch64`,
+`umbra-macos-x86_64`, the script and the checksums with each tagged release.
+
+A monitored machine's panel has **Revoke agent**, which deletes its token
+(`DELETE /umbra/agents/{id}`) after a confirm; the machine leaves the map and
+its agent stops at its next report.
+
 Not built yet from slice 2:
 
 - **A spool.** The server keeps only the latest state, so a failed report is
@@ -115,7 +156,6 @@ Not built yet from slice 2:
   metric history (slice 5), when old readings have somewhere to go.
 - **`umbra-hub`.** Server logic lives in `apps/server-rs/src/umbra` with its
   own database thread; it moves to its own crate if a relay ever needs it.
-- **Service units** (systemd, launchd).
 
 The module (titled Umbra; code in `apps/web/src/modules/devices`) opens on
 a map: the Penumbra server at the centre, every host on one plane around it,
@@ -136,7 +176,7 @@ Links, Events and Clients stay as tabs.
 
 The module polls `/umbra/fleet` every 15 s and parses it with the
 shared schema. A server without Umbra answers 404, so the module draws its
-labelled sample fleet; a live fleet with no hosts says how to enroll one. When
+labelled sample fleet; a live fleet with no hosts points to + Add machine. When
 a poll gets no answer at all, the badge reads "unreachable" and the map keeps
 the last fleet it got, saying how old it is; each machine then ages to late
 and offline from its last report time. A refused token reads "no access". On

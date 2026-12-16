@@ -23,8 +23,8 @@ export interface FleetFeed {
   reachedAt: number | null;
 }
 
-/** Fetched again each time `now` moves, which the module ticks. */
-export function useFleet(now: number): FleetFeed {
+/** Fetched again each time `now` or `poll` moves. */
+export function useFleet(now: number, poll = 0): FleetFeed {
   const [feed, setFeed] = useState<FleetFeed>({
     source: "sample",
     live: null,
@@ -33,7 +33,7 @@ export function useFleet(now: number): FleetFeed {
     reachedAt: null,
   });
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `now` is the poll tick.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `now` and `poll` are the poll ticks.
   useEffect(() => {
     let current = true;
     api<unknown>("/umbra/fleet")
@@ -88,7 +88,7 @@ export function useFleet(now: number): FleetFeed {
     return () => {
       current = false;
     };
-  }, [now]);
+  }, [now, poll]);
 
   return feed;
 }

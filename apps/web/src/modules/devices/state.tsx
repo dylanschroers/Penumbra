@@ -35,6 +35,8 @@ interface DevicesState {
   reach: FleetReach;
   /** When the server last answered with a fleet. */
   reachedAt: number | null;
+  /** Polls the fleet now instead of at the next tick. */
+  refreshFleet: () => void;
   clients: ClientAssignment;
   selected: string | null;
   select: (hostId: string | null) => void;
@@ -58,7 +60,8 @@ export function DevicesProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(id);
   }, []);
 
-  const feed = useFleet(now);
+  const [poll, setPoll] = useState(0);
+  const feed = useFleet(now, poll);
   const fleet = useMemo(() => {
     const base = feed.live ?? sampleFleet(now);
     const events = base.events.map((e) =>
@@ -85,6 +88,7 @@ export function DevicesProvider({ children }: { children: ReactNode }) {
     fleetError: feed.error,
     reach: feed.reach,
     reachedAt: feed.reachedAt,
+    refreshFleet: () => setPoll((n) => n + 1),
     clients,
     selected,
     select,

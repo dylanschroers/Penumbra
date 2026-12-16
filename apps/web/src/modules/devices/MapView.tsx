@@ -15,8 +15,10 @@ import {
 } from "react";
 import { getServerUrl } from "../../api";
 import { ago, client } from "./describe";
+import { AddMachinePanel, RevokeAgent } from "./Enrol";
 import { KindIcon } from "./icons";
 import { HostCard } from "./OverviewView";
+import { Panel } from "./panel";
 import { SAMPLE_HUB_ID } from "./sample";
 import { useDevicesState } from "./state";
 import {
@@ -308,7 +310,9 @@ export function MapView() {
     fleetError,
     reach,
     reachedAt,
+    refreshFleet,
   } = useDevicesState();
+  const [adding, setAdding] = useState(false);
   const svgRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ w: 900, h: 560 });
   const [view, setView] = useState<View>(FIT);
@@ -356,7 +360,8 @@ export function MapView() {
 
   const selectedNode = topo.nodes.find((n) => n.id === selected) ?? null;
   const selectedEdge = topo.edges.find((e) => e.id === edgeId) ?? null;
-  const inspecting = selectedNode !== null || selectedEdge !== null;
+  const inspecting = selectedNode !== null || selectedEdge !== null || adding;
+  const manageable = source === "live" && reach === "ok";
   const panelShift =
     inspecting && size.w > 640 ? -Math.min(180, size.w * 0.2) : 0;
   const base = Math.min(1.4, size.w / box.w, (size.h - 90) / (box.h + 40)) || 1;
@@ -496,12 +501,20 @@ export function MapView() {
 
   const pickNode = (id: string | null) => {
     setEdgeId(null);
+    if (id !== null) setAdding(false);
     select(id);
   };
 
   const pickEdge = (id: string | null) => {
     select(null);
+    if (id !== null) setAdding(false);
     setEdgeId(id);
+  };
+
+  const openAdding = () => {
+    select(null);
+    setEdgeId(null);
+    setAdding(true);
   };
 
   const down = (e: ReactPointerEvent, target: Target) => {
@@ -718,6 +731,11 @@ export function MapView() {
             <b>{counts.unmonitored}</b> no agent
           </span>
         )}
+        {manageable && (
+          <button type="button" className="um__add" onClick={openAdding}>
+            + Add machine
+          </button>
+        )}
       </div>
 
       <div className="um__notices">
@@ -740,8 +758,7 @@ export function MapView() {
         )}
         {source === "live" && reach === "ok" && !reporting && (
           <p className="um__notice">
-            No machine reports yet. Make a code with POST /umbra/codes, then run
-            umbra enroll &lt;server&gt; &lt;code&gt; on the machine.
+            No machine reports yet. Use + Add machine to install Umbra on one.
           </p>
         )}
       </div>
@@ -789,8 +806,17 @@ export function MapView() {
           now={now}
           onEdge={pickEdge}
           onClose={() => pickNode(null)}
+          onRevoked={
+            manageable
+              ? () => {
+                  pickNode(null);
+                  refreshFleet();
+                }
+              : null
+          }
         />
       )}
+      {adding && <AddMachinePanel now={now} onClose={() => setAdding(false)} />}
       {selectedEdge && (
         <EdgeInspector
           edge={selectedEdge}
@@ -805,30 +831,6 @@ export function MapView() {
   );
 }
 
-function Panel({
-  kicker,
-  label,
-  onClose,
-  children,
-}: {
-  kicker: string;
-  label: string;
-  onClose: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <aside className="um__inspector" aria-label={label}>
-      <header className="um__inspector-head">
-        <span className="um__inspector-kicker">{kicker}</span>
-        <button type="button" aria-label="Close details" onClick={onClose}>
-          ×
-        </button>
-      </header>
-      {children}
-    </aside>
-  );
-}
-
 function NodeInspector({
   node,
   edges,
@@ -836,6 +838,7 @@ function NodeInspector({
   now,
   onEdge,
   onClose,
+  onRevoked,
 }: {
   node: MapNode;
   edges: MapEdge[];
@@ -843,6 +846,8 @@ function NodeInspector({
   now: number;
   onEdge: (id: string) => void;
   onClose: () => void;
+  /** Null when this app can't manage the fleet (sample or unreachable). */
+  onRevoked: (() => void) | null;
 }) {
   const host: Host | null = node.host;
   return (
@@ -896,6 +901,9 @@ function NodeInspector({
             );
           })}
         </ul>
+      )}
+      {host?.monitored && onRevoked && (
+        <RevokeAgent hostId={host.id} name={node.name} onRevoked={onRevoked} />
       )}
     </Panel>
   );

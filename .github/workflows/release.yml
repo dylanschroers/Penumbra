@@ -4,7 +4,9 @@
 #
 # Publishes the server image to GHCR, which serverbox's watcher deploys
 # (deploy/updater), and the desktop builds plus latest.json to a GitHub
-# Release, which installed apps update from. The tag sets the version.
+# Release, which installed apps update from. The tag sets the version. The
+# Umbra agent's binaries, umbra-install.sh and umbra-SHA256SUMS go on the same
+# release, for the install command the Umbra module shows.
 #
 # Needs the TAURI_SIGNING_PRIVATE_KEY secret: the updater key whose public half
 # is in tauri.conf.json. Apps refuse an update not signed with it.
@@ -146,3 +148,68 @@ jobs:
           releaseBody: Desktop builds and the server image for this tag.
           releaseDraft: false
           includeUpdaterJson: true
+
+  umbra:
+    needs: check
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            asset: umbra-linux-x86_64
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+            asset: umbra-linux-aarch64
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            asset: umbra-macos-aarch64
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            asset: umbra-macos-x86_64
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: apps/umbra
+    steps:
+      - uses: actions/checkout@v4
+
+      # Static musl binaries run on any Linux distribution.
+      - name: Install musl
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+
+      # Matches apps/umbra/rust-toolchain.toml.
+      - uses: dtolnay/rust-toolchain@1.96.0
+        with:
+          targets: ${{ matrix.target }}
+      - run: rustup target add ${{ matrix.target }}
+
+      - run: cargo build --locked --release --target ${{ matrix.target }}
+      - run: cp target/${{ matrix.target }}/release/umbra ${{ matrix.asset }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: apps/umbra/${{ matrix.asset }}
+          if-no-files-found: error
+
+  # After desktop, which creates the release.
+  umbra-publish:
+    needs: [check, desktop, umbra]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: umbra-*
+          merge-multiple: true
+      - name: Checksums and install script
+        working-directory: dist
+        run: |
+          cp ../apps/umbra/install.sh umbra-install.sh
+          sha256sum umbra-linux-* umbra-macos-* umbra-install.sh > umbra-SHA256SUMS
+          cat umbra-SHA256SUMS
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ github.ref_name }}" dist/* --clobber

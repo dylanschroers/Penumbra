@@ -144,7 +144,10 @@ fn run(once: bool) -> ExitCode {
         |state| umbra::state::save(&dir, state),
         std::thread::sleep,
     );
-    fail(&format!("the server refused this agent: {reason}"))
+    // Exit 0 so systemd and launchd, which restart only on failure, leave a
+    // revoked agent stopped.
+    eprintln!("umbra: the server refused this agent: {reason}. Stopping; enroll again to resume.");
+    ExitCode::SUCCESS
 }
 
 fn print_snapshot(pretty: bool) -> ExitCode {
