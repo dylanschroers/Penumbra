@@ -45,14 +45,34 @@ pub const DEFAULT_BOOKMAKERS: &[&str] = &[
 
 pub const MARKETS: &[&str] = &["h2h", "spreads", "totals"];
 
-/// Taker fee per contract is `coefficient × price × (1 − price)`, price in
-/// dollars of a $1 contract. Kalshi's is published; the others are assumed
-/// the same until checked, so they err toward hiding a thin arb.
-pub const DEFAULT_FEES: &[(&str, f64)] = &[
-    ("kalshi", 0.07),
-    ("novig", 0.07),
-    ("prophetx", 0.07),
-    ("polymarket_us", 0.07),
+/// What a venue charges to take a price.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Fee {
+    /// Per contract, `rate × price × (1 − price)`, price in dollars of a $1
+    /// contract (Kalshi; Polymarket US is close to it).
+    Contract(f64),
+    /// A share of net winnings, charged only when the bet wins (`prophetx`).
+    Winnings(f64),
+}
+
+impl Fee {
+    /// Decimal odds after the fee: what a dollar returns once it is paid.
+    #[must_use]
+    pub fn apply(self, price: f64) -> f64 {
+        match self {
+            Self::Contract(rate) => after_fee(price, rate),
+            Self::Winnings(rate) => 1.0 + (price - 1.0) * (1.0 - rate),
+        }
+    }
+}
+
+/// Novig charges nothing on pregame straight trades, and only pregame prices
+/// are used, so it has no entry. From review sites, 2026-12; not the venues'
+/// own schedules.
+pub const DEFAULT_FEES: &[(&str, Fee)] = &[
+    ("kalshi", Fee::Contract(0.07)),
+    ("polymarket_us", Fee::Contract(0.07)),
+    ("prophetx", Fee::Winnings(0.02)),
 ];
 
 #[derive(Clone, Debug, PartialEq)]
@@ -60,8 +80,8 @@ pub struct OddsSettings {
     pub sports: Vec<String>,
     pub bookmakers: Vec<String>,
     pub markets: Vec<String>,
-    /// Fee coefficient per book; a book not listed charges none.
-    pub fees: BTreeMap<String, f64>,
+    /// What each book charges; a book not listed charges none.
+    pub fees: BTreeMap<String, Fee>,
 }
 
 impl Default for OddsSettings {
@@ -86,21 +106,32 @@ impl OddsSettings {
     }
 }
 
-/// `book:coefficient` pairs, or `None` when one is malformed or out of 0 to 1.
+/// `book:rate` (per contract) or `book:winnings:rate` pairs, or `None` when
+/// one is malformed or its rate is outside 0 to 1.
 #[must_use]
-pub fn parse_fees(raw: &str) -> Option<BTreeMap<String, f64>> {
+pub fn parse_fees(raw: &str) -> Option<BTreeMap<String, Fee>> {
     let mut fees = BTreeMap::new();
     for pair in raw
         .split(',')
         .map(str::trim)
         .filter(|pair| !pair.is_empty())
     {
-        let (book, fee) = pair.split_once(':')?;
+        let parts: Vec<&str> = pair.split(':').map(str::trim).collect();
+        let (book, kind, rate) = match parts.as_slice() {
+            [book, rate] => (*book, "contract", *rate),
+            [book, kind, rate] => (*book, *kind, *rate),
+            _ => return None,
+        };
         let book = parse_keys(book)?.pop()?;
-        let fee: f64 = fee.trim().parse().ok()?;
-        if !(0.0..=1.0).contains(&fee) {
+        let rate: f64 = rate.parse().ok()?;
+        if !(0.0..=1.0).contains(&rate) {
             return None;
         }
+        let fee = match kind {
+            "contract" => Fee::Contract(rate),
+            "winnings" => Fee::Winnings(rate),
+            _ => return None,
+        };
         fees.insert(book, fee);
     }
     Some(fees)
@@ -237,6 +268,39 @@ pub struct Arb {
     pub legs: Vec<Leg>,
 }
 
+/// One book's price for an outcome.
+#[derive(Serialize, Debug, Clone, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct BookPrice {
+    pub book: String,
+    pub book_title: String,
+    pub price: f64,
+    pub effective: f64,
+    pub updated: Option<String>,
+}
+
+#[derive(Serialize, Debug, Clone, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct LineOutcome {
+    pub name: String,
+    pub point: Option<f64>,
+    /// Best after fees first.
+    pub prices: Vec<BookPrice>,
+}
+
+/// Every outcome of one market and line for a game, with each book's price.
+#[derive(Serialize, Debug, Clone, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Line {
+    pub id: String,
+    pub event_id: String,
+    pub sport: String,
+    pub event: String,
+    pub commence: String,
+    pub market: String,
+    pub outcomes: Vec<LineOutcome>,
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Quota {
@@ -256,6 +320,7 @@ struct Snapshot<'a> {
     /// Sports the feed failed on, with why; the rest still count.
     skipped: Vec<Skipped>,
     arbs: Vec<Arb>,
+    lines: Vec<Line>,
 }
 
 #[derive(Serialize)]
@@ -358,6 +423,7 @@ impl OddsFeed {
             return Err(OddsError::Shape("every sport".into()));
         }
         let now = jiff::Timestamp::now();
+        let lines = lines(&events, &self.settings.fees, now);
         let snapshot = Snapshot {
             as_of: now.to_string(),
             sports: &self.settings.sports,
@@ -366,7 +432,8 @@ impl OddsFeed {
             events: events.len(),
             quota,
             skipped,
-            arbs: find_arbs(&events, &self.settings.fees, now),
+            arbs: find_arbs(&lines),
+            lines,
         };
         serde_json::to_string(&snapshot).map_err(|_| OddsError::Shape("the snapshot".into()))
     }
@@ -427,13 +494,6 @@ impl OddsFeed {
     }
 }
 
-struct Price<'a> {
-    book: &'a Book,
-    outcome: &'a Outcome,
-    effective: f64,
-    updated: Option<&'a str>,
-}
-
 fn sport_label(event: &Event) -> String {
     match event.sport_key.as_str() {
         "americanfootball_nfl" => "NFL".to_owned(),
@@ -471,13 +531,14 @@ fn is_fresh(updated: Option<&str>, now: jiff::Timestamp) -> bool {
         .is_none_or(|at| now.duration_since(at) <= STALE_AFTER)
 }
 
-/// Every outcome set where the best price for each outcome, across books,
-/// pays back more than the total staked. Started events are skipped: their
-/// prices move faster than the feed.
+/// Every price for a game that has not started, grouped by market and line
+/// (a spread seen from the home side, a total's points). Only lines with a
+/// price for every outcome the market lists are kept, so a moneyline with a
+/// draw needs the draw. Started games are skipped: their prices move faster
+/// than the feed. Prices the feed has not seen for 20 minutes are left out.
 #[must_use]
-#[allow(clippy::cast_precision_loss)]
-fn find_arbs(events: &[Event], fees: &BTreeMap<String, f64>, now: jiff::Timestamp) -> Vec<Arb> {
-    let mut arbs = Vec::new();
+fn lines(events: &[Event], fees: &BTreeMap<String, Fee>, now: jiff::Timestamp) -> Vec<Line> {
+    let mut out = Vec::new();
     for event in events {
         let started = event
             .commence_time
@@ -486,7 +547,8 @@ fn find_arbs(events: &[Event], fees: &BTreeMap<String, f64>, now: jiff::Timestam
         if started {
             continue;
         }
-        let mut lines: BTreeMap<(String, String), BTreeMap<String, Price>> = BTreeMap::new();
+        let mut grouped: BTreeMap<(String, String), BTreeMap<String, LineOutcome>> =
+            BTreeMap::new();
         let mut names: BTreeMap<String, std::collections::BTreeSet<String>> = BTreeMap::new();
         for book in &event.bookmakers {
             for market in &book.markets {
@@ -506,70 +568,104 @@ fn find_arbs(events: &[Event], fees: &BTreeMap<String, f64>, now: jiff::Timestam
                     let Some(line) = line_of(&market.key, event, outcome) else {
                         continue;
                     };
-                    let effective =
-                        after_fee(outcome.price, fees.get(&book.key).copied().unwrap_or(0.0));
-                    let price = Price {
-                        book,
-                        outcome,
-                        effective,
-                        updated,
-                    };
-                    let slot = lines
+                    grouped
                         .entry((market.key.clone(), line))
                         .or_default()
-                        .entry(outcome.name.clone());
-                    match slot {
-                        std::collections::btree_map::Entry::Vacant(empty) => {
-                            empty.insert(price);
-                        }
-                        std::collections::btree_map::Entry::Occupied(mut best) => {
-                            if effective > best.get().effective {
-                                best.insert(price);
-                            }
-                        }
-                    }
+                        .entry(outcome.name.clone())
+                        .or_insert_with(|| LineOutcome {
+                            name: outcome.name.clone(),
+                            point: outcome.point,
+                            prices: Vec::new(),
+                        })
+                        .prices
+                        .push(BookPrice {
+                            book: book.key.clone(),
+                            book_title: book.title.clone(),
+                            price: outcome.price,
+                            effective: fees
+                                .get(&book.key)
+                                .map_or(outcome.price, |fee| fee.apply(outcome.price)),
+                            updated: updated.map(str::to_owned),
+                        });
                 }
             }
         }
-        for ((market, line), best) in &lines {
-            let needed = names.get(market).map_or(0, std::collections::BTreeSet::len);
-            let covered = if market == "h2h" { needed } else { 2 };
-            if best.len() < 2 || best.len() != covered {
+        for ((market, line), outcomes) in grouped {
+            let needed = if market == "h2h" {
+                names
+                    .get(&market)
+                    .map_or(0, std::collections::BTreeSet::len)
+            } else {
+                2
+            };
+            if outcomes.len() < 2 || outcomes.len() != needed {
                 continue;
             }
-            let books: std::collections::BTreeSet<&str> =
-                best.values().map(|p| p.book.key.as_str()).collect();
-            if books.len() < 2 {
-                continue;
+            let mut outcomes: Vec<LineOutcome> = outcomes.into_values().collect();
+            for outcome in &mut outcomes {
+                outcome
+                    .prices
+                    .sort_by(|a, b| b.effective.total_cmp(&a.effective));
             }
-            let total: f64 = best.values().map(|p| 1.0 / p.effective).sum();
-            if total >= 1.0 {
-                continue;
-            }
-            let legs = best
-                .values()
-                .map(|p| Leg {
-                    book: p.book.key.clone(),
-                    book_title: p.book.title.clone(),
-                    outcome: p.outcome.name.clone(),
-                    point: p.outcome.point,
-                    price: p.outcome.price,
-                    effective: p.effective,
-                    weight: (1.0 / p.effective) / total,
-                    updated: p.updated.map(str::to_owned),
-                })
-                .collect();
-            arbs.push(Arb {
+            out.push(Line {
                 id: format!("{}:{market}:{line}", event.id),
                 event_id: event.id.clone(),
                 sport: sport_label(event),
                 event: format!("{} at {}", event.away_team, event.home_team),
                 commence: event.commence_time.clone(),
-                market: market.clone(),
-                margin: 1.0 / total - 1.0,
-                legs,
+                market,
+                outcomes,
             });
         }
+    }
+    out
+}
+
+/// Every line where the best price for each outcome, across books, pays back
+/// more than the total staked, after fees, with at least two books in it.
+#[must_use]
+fn find_arbs(lines: &[Line]) -> Vec<Arb> {
+    let mut arbs = Vec::new();
+    for line in lines {
+        let best: Vec<(&LineOutcome, &BookPrice)> = line
+            .outcomes
+            .iter()
+            .filter_map(|outcome| outcome.prices.first().map(|price| (outcome, price)))
+            .collect();
+        if best.len() != line.outcomes.len() {
+            continue;
+        }
+        let books: std::collections::BTreeSet<&str> =
+            best.iter().map(|(_, price)| price.book.as_str()).collect();
+        if books.len() < 2 {
+            continue;
+        }
+        let total: f64 = best.iter().map(|(_, price)| 1.0 / price.effective).sum();
+        if total >= 1.0 {
+            continue;
+        }
+        arbs.push(Arb {
+            id: line.id.clone(),
+            event_id: line.event_id.clone(),
+            sport: line.sport.clone(),
+            event: line.event.clone(),
+            commence: line.commence.clone(),
+            market: line.market.clone(),
+            margin: 1.0 / total - 1.0,
+            legs: best
+                .iter()
+                .map(|(outcome, price)| Leg {
+                    book: price.book.clone(),
+                    book_title: price.book_title.clone(),
+                    outcome: outcome.name.clone(),
+                    point: outcome.point,
+                    price: price.price,
+                    effective: price.effective,
+                    weight: (1.0 / price.effective) / total,
+                    updated: price.updated.clone(),
+                })
+                .collect(),
+        });
     }
     arbs.sort_by(|a, b| b.margin.total_cmp(&a.margin));
     arbs
@@ -619,7 +715,7 @@ mod tests {
                 ),
             ]
         )]));
-        let arbs = find_arbs(&list, &BTreeMap::new(), now());
+        let arbs = find_arbs(&lines(&list, &BTreeMap::new(), now()));
         assert_eq!(arbs.len(), 1);
         let arb = &arbs[0];
         assert_eq!(arb.sport, "NBA");
@@ -646,7 +742,7 @@ mod tests {
             "2026-12-16T20:00:00Z",
             &[book("a", "h2h", &two), book("b", "h2h", &three)]
         )]));
-        let arbs = find_arbs(&list, &BTreeMap::new(), now());
+        let arbs = find_arbs(&lines(&list, &BTreeMap::new(), now()));
         assert_eq!(arbs.len(), 1, "1/3 + 1/3 + 1/3.4 < 1 once the draw counts");
         assert_eq!(arbs[0].legs.len(), 3);
 
@@ -657,7 +753,7 @@ mod tests {
                 book("b", "h2h", &json!([{ "name": "Draw", "price": 1.2 }]))
             ]
         )]));
-        assert!(find_arbs(&list, &BTreeMap::new(), now()).is_empty());
+        assert!(find_arbs(&lines(&list, &BTreeMap::new(), now())).is_empty());
     }
 
     #[test]
@@ -680,7 +776,7 @@ mod tests {
             ]
         )]));
         assert!(
-            find_arbs(&list, &BTreeMap::new(), now()).is_empty(),
+            find_arbs(&lines(&list, &BTreeMap::new(), now())).is_empty(),
             "Knicks -3.5 and Celtics +4.5 are not one market"
         );
 
@@ -701,7 +797,7 @@ mod tests {
                 ),
             ]
         )]));
-        let arbs = find_arbs(&list, &BTreeMap::new(), now());
+        let arbs = find_arbs(&lines(&list, &BTreeMap::new(), now()));
         assert_eq!(arbs.len(), 1);
         assert_eq!(arbs[0].market, "totals");
         assert_eq!(arbs[0].legs[0].point, Some(221.5));
@@ -715,14 +811,14 @@ mod tests {
             "2026-12-16T11:00:00Z",
             &[book("a", "h2h", &knicks)]
         )]));
-        assert!(find_arbs(&started, &BTreeMap::new(), now()).is_empty());
+        assert!(find_arbs(&lines(&started, &BTreeMap::new(), now())).is_empty());
 
         let one_book = events(&json!([event(
             "2026-12-16T20:00:00Z",
             &[book("a", "h2h", &knicks)]
         )]));
         assert!(
-            find_arbs(&one_book, &BTreeMap::new(), now()).is_empty(),
+            find_arbs(&lines(&one_book, &BTreeMap::new(), now())).is_empty(),
             "a single book's mistake is not an arb anyone can take"
         );
 
@@ -738,7 +834,41 @@ mod tests {
             &json!([{ "name": "Knicks", "price": 2.2 }, { "name": "Celtics", "price": 1.6 }]),
         );
         let list = events(&json!([event("2026-12-16T20:00:00Z", &[fresh, stale])]));
-        assert!(find_arbs(&list, &BTreeMap::new(), now()).is_empty());
+        assert!(find_arbs(&lines(&list, &BTreeMap::new(), now())).is_empty());
+    }
+
+    #[test]
+    fn lists_every_book_on_a_line_best_after_fees_first() {
+        let list = events(&json!([event(
+            "2026-12-16T20:00:00Z",
+            &[
+                book(
+                    "kalshi",
+                    "h2h",
+                    &json!([{ "name": "Knicks", "price": 2.5 }, { "name": "Celtics", "price": 1.6 }])
+                ),
+                book(
+                    "novig",
+                    "h2h",
+                    &json!([{ "name": "Knicks", "price": 2.45 }, { "name": "Celtics", "price": 1.62 }])
+                ),
+            ]
+        )]));
+        let fees = BTreeMap::from([("kalshi".to_owned(), Fee::Contract(0.07))]);
+        let found = lines(&list, &fees, now());
+        assert_eq!(found.len(), 1);
+        let knicks = found[0]
+            .outcomes
+            .iter()
+            .find(|o| o.name == "Knicks")
+            .unwrap();
+        let order: Vec<&str> = knicks.prices.iter().map(|p| p.book.as_str()).collect();
+        assert_eq!(
+            order,
+            ["novig", "kalshi"],
+            "2.45 beats 2.5 once Kalshi's fee is paid"
+        );
+        assert_eq!(knicks.prices[1].price, 2.5);
     }
 
     #[test]
@@ -758,13 +888,13 @@ mod tests {
                 ),
             ]
         )]));
-        let raw = find_arbs(&list, &BTreeMap::new(), now());
+        let raw = find_arbs(&lines(&list, &BTreeMap::new(), now()));
         assert_eq!(raw.len(), 1, "1/2.5 + 1/1.68 < 1 before fees");
-        let fees = BTreeMap::from([("kalshi".to_owned(), 0.07)]);
-        assert!(find_arbs(&list, &fees, now()).is_empty());
+        let fees = BTreeMap::from([("kalshi".to_owned(), Fee::Contract(0.07))]);
+        assert!(find_arbs(&lines(&list, &fees, now())).is_empty());
 
-        let leg_fees = BTreeMap::from([("kalshi".to_owned(), 0.01)]);
-        let arbs = find_arbs(&list, &leg_fees, now());
+        let leg_fees = BTreeMap::from([("kalshi".to_owned(), Fee::Contract(0.01))]);
+        let arbs = find_arbs(&lines(&list, &leg_fees, now()));
         let kalshi = arbs[0].legs.iter().find(|l| l.book == "kalshi").unwrap();
         assert_eq!(kalshi.price, 2.5);
         assert!((kalshi.effective - after_fee(2.5, 0.01)).abs() < 1e-12);
@@ -780,13 +910,17 @@ mod tests {
     fn prices_a_fee_on_the_contract() {
         assert!((after_fee(2.0, 0.07) - 1.0 / (0.5 + 0.07 * 0.25)).abs() < 1e-12);
         assert_eq!(after_fee(2.0, 0.0), 2.0);
+        assert_eq!(Fee::Winnings(0.02).apply(3.0), 1.0 + 2.0 * 0.98);
+        assert_eq!(Fee::Contract(0.07).apply(2.0), after_fee(2.0, 0.07));
         assert_eq!(
-            parse_fees("kalshi:0.07, novig:0"),
+            parse_fees("kalshi:0.07, novig:0, prophetx:winnings:0.02"),
             Some(BTreeMap::from([
-                ("kalshi".to_owned(), 0.07),
-                ("novig".to_owned(), 0.0)
+                ("kalshi".to_owned(), Fee::Contract(0.07)),
+                ("novig".to_owned(), Fee::Contract(0.0)),
+                ("prophetx".to_owned(), Fee::Winnings(0.02)),
             ]))
         );
+        assert_eq!(parse_fees("prophetx:per_bet:0.02"), None);
         assert_eq!(parse_fees("kalshi"), None);
         assert_eq!(parse_fees("kalshi:2"), None);
         assert_eq!(parse_fees("Kalshi:0.07"), None);

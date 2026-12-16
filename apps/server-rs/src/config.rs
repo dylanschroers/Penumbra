@@ -30,7 +30,9 @@ pub enum ConfigError {
     LlamaPort(String),
     #[error("PENUMBRA_TLS_PORT should be an integer from 0 to 65535, got {0:?}")]
     TlsPort(String),
-    #[error("{0} should be a comma list of lowercase feed keys (fees as book:0.07), got {1:?}")]
+    #[error(
+        "{0} should be a comma list of lowercase feed keys (fees as book:0.07 or book:winnings:0.02), got {1:?}"
+    )]
     OddsList(&'static str, String),
 }
 
@@ -305,7 +307,10 @@ mod tests {
                 .unwrap()
                 .odds
                 .fees,
-            std::collections::BTreeMap::from([("kalshi".to_owned(), 0.05)])
+            std::collections::BTreeMap::from([(
+                "kalshi".to_owned(),
+                crate::finances::odds::Fee::Contract(0.05)
+            )])
         );
         assert!(config(&[("PENUMBRA_ODDS_FEES", "kalshi")]).is_err());
         assert!(config(&[("PENUMBRA_ODDS_MARKETS", "h2h,props")]).is_err());
