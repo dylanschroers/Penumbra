@@ -21,6 +21,7 @@ import {
 } from "./coinbase";
 import type { Trade } from "./holdings";
 import { monthOf, type Transaction } from "./model";
+import type { Promo } from "./promos";
 
 // Transactions, trades, prices and bets live in the local database and sync
 // (docs/FINANCES.md). Coinbase is read live and cached, never synced.
@@ -224,6 +225,52 @@ function useChecks() {
   return { marks, mark };
 }
 
+/** Each book's promo by book key, synced. */
+function usePromos() {
+  const [rows, setRows] = useState<Record<string, Promo>>({});
+  const refresh = useCallback(async () => {
+    try {
+      const list = await getDb().listPromos();
+      setRows(
+        Object.fromEntries(
+          list.map((r) => [
+            r.id,
+            {
+              book: r.id,
+              offer: r.offer,
+              offerKind: r.offerKind,
+              stage: r.stage,
+              depositedCents: r.depositedCents,
+              withdrawnCents: r.withdrawnCents,
+              bonusCount: r.bonusCount,
+              bonusCents: r.bonusCents,
+              nextExpiry: r.nextExpiry,
+              notes: r.notes,
+            },
+          ]),
+        ),
+      );
+    } catch (err) {
+      console.warn("[finances] promos", err);
+    }
+  }, []);
+  useSyncRefresh(refresh);
+  const save = useCallback(
+    async (promo: Promo) => {
+      setRows((prev) => ({ ...prev, [promo.book]: promo }));
+      try {
+        await getDb().savePromo(promo);
+      } catch (err) {
+        console.warn("[finances] save promo", err);
+      }
+      await refresh();
+      requestSync();
+    },
+    [refresh],
+  );
+  return { rows, save };
+}
+
 function useCoinbase() {
   const [snapshot, setSnapshot] = useState<CoinbaseSnapshot | null>(readCache);
   const [status, setStatus] = useState<CoinbaseStatus>({ kind: "loading" });
@@ -261,6 +308,7 @@ function useFinances() {
   const bets = useSyncedList(betStore);
   const { prices, setPrice } = usePrices();
   const checks = useChecks();
+  const promos = usePromos();
   const [month, setMonth] = useState(() => monthOf(today()));
   const coinbase = useCoinbase();
 
@@ -290,6 +338,7 @@ function useFinances() {
     prices,
     setPrice,
     checks,
+    promos,
   };
 }
 

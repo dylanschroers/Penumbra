@@ -366,6 +366,117 @@ describe("Finances module", () => {
     );
   });
 
+  it("walks a promo from deposit through a hedged qualifying bet", async () => {
+    const at = (
+      book: string,
+      bookTitle: string,
+      price: number,
+      limit: number | null = null,
+    ) => ({ book, bookTitle, price, effective: price, updated: null, limit });
+    const snapshot = {
+      asOf: new Date().toISOString(),
+      sports: ["basketball_nba"],
+      books: ["draftkings", "novig"],
+      markets: ["h2h"],
+      events: 1,
+      quota: { remaining: 480, used: 20 },
+      skipped: [],
+      arbs: [],
+      lines: [
+        {
+          id: "e1:h2h:",
+          eventId: "e1",
+          sport: "NBA",
+          event: "Kings at Thunder",
+          commence: new Date(Date.now() + 5 * 3_600_000).toISOString(),
+          market: "h2h",
+          outcomes: [
+            {
+              name: "Kings",
+              point: null,
+              prices: [at("draftkings", "DraftKings", 2.1)],
+            },
+            {
+              name: "Thunder",
+              point: null,
+              prices: [at("novig", "Novig", 1.9, 3_000)],
+            },
+          ],
+        },
+      ],
+    };
+    vi.mocked(fetch).mockImplementation(async (input) =>
+      String(input).includes("/finances/odds")
+        ? new Response(JSON.stringify(snapshot), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          })
+        : new Response("{}", { status: 404 }),
+    );
+    const inCard = async (book: string, name: string) => {
+      const card = container.querySelector(`li[aria-label="${book}"]`);
+      const found = [...(card?.querySelectorAll("button") ?? [])].find(
+        (b) => b.textContent?.trim() === name,
+      );
+      if (!found) throw new Error(`no ${name} on ${book}`);
+      await act(async () => found.click());
+      await settle();
+    };
+
+    await click("Bets");
+    await click("Promos");
+    await inCard("DraftKings", "Record deposit");
+    await fill("Deposited at DraftKings", "25");
+    await click("Save");
+    expect((await api.listPromos())[0]).toMatchObject({
+      id: "draftkings",
+      stage: "qualify",
+      depositedCents: 2_500,
+    });
+
+    await inCard("DraftKings", "Start");
+    expect(container.textContent).toContain("Kings at Thunder");
+    await click("Use this");
+    expect(container.textContent).toContain("Bet ON Kings to win");
+    await click("Placed at DraftKings");
+    await click("Cancel");
+    expect(container.textContent).toContain("Unhedged:");
+
+    await click("Hedge now");
+    expect(container.textContent).toContain("Bet ON Thunder to win");
+    await act(async () => {
+      container.querySelector<HTMLInputElement>(".fin__check input")?.click();
+    });
+    await click("Hedged");
+    expect(container.textContent).toContain("Both bets are logged");
+
+    const logged = await api.listBets();
+    expect(logged).toHaveLength(2);
+    const [a, b] = logged;
+    expect(a?.pair).toBeTruthy();
+    expect(a?.pair).toBe(b?.pair);
+    expect(logged).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          book: "DraftKings",
+          pick: "Kings",
+          odds: 110,
+          stakeCents: 500,
+          kind: "cash",
+        }),
+        expect.objectContaining({
+          book: "Novig",
+          pick: "Thunder",
+          odds: -111,
+          stakeCents: 552,
+        }),
+      ]),
+    );
+    expect((await api.listPromos())[0]?.stage).toBe("bonus");
+    await click("Close");
+    expect(container.textContent).not.toContain("Unhedged:");
+  });
+
   it("says when the server has no odds feed", async () => {
     await click("Bets");
     await click("Arbs");
