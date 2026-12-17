@@ -35,14 +35,19 @@ Also owned, synced data, each table at `/sync/<table>`, its rules once in
   pricing the same symbol write the same row and last write wins. Entered by
   hand from an open position.
 - **`bets`**: `date`, `sport`, `event`, `pick`, `market`, `book`, American
-  `odds` (at least 100 either way), `stake_cents` and `status`
-  (pending, won, lost, push, void). Profit, record, ROI, win rate and open
-  stake are derived (`bets.ts`).
+  `odds` (at least 100 either way), `stake_cents`, `status`
+  (pending, won, lost, push, void) and `kind`: `cash`, or `bonus` for a bet
+  staked with a book's bonus. A lost bonus bet costs $0, a won one pays only
+  its winnings, and its stake counts in neither staked nor open; what bonus
+  bets paid shows apart as **From bonus bets**. `kind` is optional on the
+  wire and defaults to `cash`, so older clients still sync. Profit, record,
+  ROI, win rate and open stake are derived (`bets.ts`).
 
 ## Arbitrage
 
-The Bets tab has two views: **Log**, the bets table above, and **Arbs**,
-prices across books where backing every outcome pays more than it costs.
+The Bets tab has three views: **Log**, the bets table above, **Arbs**,
+prices across books where backing every outcome pays more than it costs, and
+**Convert** (below), hedges that turn a book's promo into cash.
 Plane B: the odds feed holds the truth, so nothing about it syncs; only bets
 you log go into `bets`.
 
@@ -59,20 +64,24 @@ you log go into `bets`.
   ProphetX and Polymarket US) and `PENUMBRA_ODDS_MARKETS` (`h2h`, `spreads`,
   `totals`; default `h2h`). bet365 and Borgata are not on the feed. Caesars
   and Fanatics come only with a paid plan.
-- **Fees.** `PENUMBRA_ODDS_FEES` (`book:coefficient` pairs) prices each
-  exchange's taker fee per contract as `coefficient × p × (1 − p)`, `p` the
-  contract's price in dollars, and every arb is worked out on odds after the
-  fee. The default is Kalshi's published 0.07, and the same for Novig,
-  ProphetX and Polymarket US until their schedules are checked. Kalshi rounds
-  each order's fee up to the cent, which this leaves out.
+- **Fees.** `PENUMBRA_ODDS_FEES` prices each venue's fee, and every price is
+  used after it. `book:rate` is a fee per contract, `rate × p × (1 − p)`, `p`
+  the contract's price in dollars: 0.07 for Kalshi (published) and Polymarket
+  US (close to it). `book:winnings:rate` takes a share of net winnings, only
+  when the bet wins: ProphetX, 0.02. Novig charges nothing on pregame trades,
+  so it has no entry. The Novig, ProphetX and Polymarket figures come from
+  review sites (2026-12), not the venues' own schedules. Kalshi rounds each
+  order's fee up to the cent, which this leaves out.
 - **Credits.** One refresh costs, per sport, one credit per market for every
   ten books: the defaults cost 10. The free plan has 500 a month. The server
   logs the cost of a refresh at startup, caches a snapshot for ten minutes,
   and answers a refresh within a minute of the last one from the cache. The
   view shows the credits left.
 - **Route.** `GET /finances/odds` (gated) returns `{ asOf, sports, books,
-  markets, events, quota: { remaining, used }, skipped, arbs }`, best margin
-  first. A sport the feed fails on is skipped and named in `skipped`; 502
+  markets, events, quota: { remaining, used }, skipped, arbs, lines }`, arbs
+  best margin first. `lines` is every game, market and line with a price for
+  each outcome, and each outcome's prices from every book, best after fees
+  first; arbs and conversions are both worked out from it. A sport the feed fails on is skipped and named in `skipped`; 502
   with the feed's reason when every sport fails or it refuses the key, 404
   `not_configured` without a key.
 - **What counts as an arb.** For each game that has not started, each market
@@ -95,6 +104,57 @@ you log go into `bets`.
 - **First live run** (2026-12-16, defaults, 160 games): 39 arbs before fees,
   6 after, from 0.01% to 0.5%. Most paired a heavy favourite at a book with a
   long shot on an exchange.
+
+## Promo conversion
+
+**Convert** finds the hedge that turns a book's promo into the most money,
+from the same snapshot (no extra credits). Plan 1 in
+[BETS_PLAN.md](BETS_PLAN.md).
+
+- **Promos.** A **bonus bet** stakes the book's money and pays only the
+  winnings: back side A at the book for `B` at decimal `b`, back side B
+  elsewhere at `h` (after fees) with `H = B(b − 1) / h`, and either way you
+  keep about `B(b − 1)(1 − 1/h)`. A **qualifying bet** is your own cash
+  placed to unlock a promo: `H = S·b / h`, and the result is the smallest
+  loss. Only two-way lines; the hedge is the best other book on the opposite
+  side.
+- **Ranked after tax.** Each conversion shows what it locks in before tax and
+  its expected profit after a tax estimate, and the list is ranked by the
+  latter. Federal and state rates default to 22% and New Jersey's 5.525%. The
+  estimate taxes each side's winnings, subtracts 90% of losses federally only
+  if **I itemize** is on, and nets losses for the state. The chance of each
+  side comes from the best prices on both.
+- **Log both** adds the promo bet (`kind` bonus for a bonus bet) and the
+  hedge as pending bets.
+- **Not in the numbers.** Hedge depth on the exchange, a book's limits, a
+  promo's own minimum odds (use **Min odds**), and prices moving before both
+  are placed. Nothing places a bet.
+- **First live run** (2026-12-16, 160 games, DraftKings, $100 bonus bet):
+  best hedges on Novig lock in $70 to $76 before tax, about $40 after at 22%
+  federal without itemizing.
+
+### Tax
+
+Checked 2026-12-16 before building this; an estimate, not advice.
+
+- **Federal.** Every winning bet's winnings are income. From 2026
+  (IRC 165(d) as amended by the One Big Beautiful Bill Act) losses offset
+  winnings only up to 90%, and only if you itemize; on the standard deduction
+  ($16,100 single in 2026) they offset nothing. A fix to the 90% cap had not
+  passed by December 2026.
+- **New Jersey.** Gambling winnings are one category, netted against the same
+  year's losses but never below zero (TB-20(R)), whether or not you itemize
+  federally.
+- **Exchange contracts.** Whether Kalshi, Novig, ProphetX or Polymarket US
+  contracts are gambling, capital assets or Section 1256 contracts is
+  unsettled; if their losses count as capital losses, the hedge leg's loss
+  becomes usable and more of the value survives. Novig reportedly issues a
+  1099-MISC past $2,000 of net winnings.
+- **What it means.** In the worst case (standard deduction, everything treated
+  as gambling, 22% bracket) a bonus bet converted at 75% keeps about 50% after
+  tax; itemizing keeps about 60%. Still worth doing, but every promo should be
+  ranked after tax, every leg logged, and a tax professional consulted before
+  volume gets large.
 
 ## Planned
 

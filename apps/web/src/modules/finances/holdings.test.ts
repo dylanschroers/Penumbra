@@ -16,6 +16,7 @@ import {
   summarize,
   type Trade,
 } from "./holdings";
+import { today } from "./state";
 
 const trade = (
   date: string,
@@ -174,6 +175,11 @@ describe("bets", () => {
     });
     expect(summarizeBets([bonus("pending")]).pendingStakeCents).toBe(0);
     expect(summarizeBets([bonus("lost")]).roi).toBeNull();
+  });
+
+  it("dates by the local day, not UTC", () => {
+    expect(today(new Date(2026, 11, 16, 23, 30))).toBe("2026-12-16");
+    expect(today(new Date(2026, 0, 5, 0, 5))).toBe("2026-01-05");
   });
 
   it("parses odds", () => {

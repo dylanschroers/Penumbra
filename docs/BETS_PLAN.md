@@ -89,6 +89,8 @@ fee (`after_fee` in odds.rs).
    change: `packages/shared` validation, the server's `SyncBet`, a client
    migration, conformance. Done when a logged bonus bet that loses shows $0
    lost and the Bets stats split cash, promo and total.
+   *Built on `feat/bets-convert` as `cash` and `bonus`: a second-chance
+   refund arrives as a bonus bet, so `refund` was not needed.*
 6. **Slice P1b: Convert view.** Next to Log and Arbs. Pick a book, an offer
    type (bonus bet, qualifying bet, second chance, profit boost) and an
    amount; it scans the current snapshot for every game at that book against
@@ -97,6 +99,10 @@ fee (`after_fee` in odds.rs).
    with its kind and the hedge leg. Uses the snapshot already cached, so no
    extra credits. Done when, against live odds, a $100 bonus bet at a chosen
    book shows the best few conversions above 70% and logging adds both legs.
+   *Built on `feat/bets-convert` for bonus and qualifying bets, ranked after a
+   tax estimate; live, a $100 DraftKings bonus bet converts at 70 to 76% on
+   Novig. Second chance and profit boost are still to do: a boost applies to
+   one game the book picks, so it needs the game chosen, not a scan.*
 7. **Slice P1c: offer tracker** (optional, after P1b). A small synced table:
    book, offer, amount, kind, expiry, status (todo, qualifying, converting,
    done), cash locked. The tab shows what is left and what expires soon.

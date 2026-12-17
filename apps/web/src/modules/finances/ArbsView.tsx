@@ -1,10 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import {
   type Arb,
-  fetchOdds,
   legBets,
   marketLabel,
-  type OddsFetched,
   pickLabel,
   SUSPECT_MARGIN,
   splitStake,
@@ -12,6 +10,7 @@ import {
 import { formatOdds, toAmerican } from "./bets";
 import { asOfLabel } from "./coinbase";
 import { centsToInput, formatCents, parseCents } from "./model";
+import { OddsNotes, OddsStatus, useOdds } from "./odds-feed";
 import { today, useFinancesState } from "./state";
 import { Field, formatPct } from "./ui";
 
@@ -108,23 +107,10 @@ function ArbCard({
 
 export function ArbsView() {
   const { bets } = useFinancesState();
-  const [state, setState] = useState<OddsFetched | { kind: "loading" }>({
-    kind: "loading",
-  });
-  const [busy, setBusy] = useState(false);
+  const odds = useOdds();
   const [total, setTotal] = useState(centsToInput(10_000));
   const [roundCents, setRoundCents] = useState(100);
   const [logged, setLogged] = useState<Set<string>>(new Set());
-
-  const load = useCallback(async (refresh: boolean) => {
-    setBusy(true);
-    setState(await fetchOdds(refresh));
-    setBusy(false);
-  }, []);
-
-  useEffect(() => {
-    void load(false);
-  }, [load]);
 
   const totalCents = parseCents(total);
 
@@ -139,7 +125,7 @@ export function ArbsView() {
     setLogged((prev) => new Set(prev).add(arb.id));
   }
 
-  const snapshot = state.kind === "ready" ? state.snapshot : null;
+  const { snapshot } = odds;
   return (
     <section className="fin__list" aria-label="Arbs">
       <div className="fin__form fin__form--fields fin__arb-controls">
@@ -162,48 +148,10 @@ export function ArbsView() {
             ))}
           </select>
         </Field>
-        <p className="fin__sub fin__form-note">
-          {snapshot
-            ? [
-                `As of ${asOfLabel(snapshot.asOf)}`,
-                `${snapshot.events} games across ${snapshot.books.length} books`,
-                snapshot.quota.remaining === null
-                  ? null
-                  : `${snapshot.quota.remaining} feed credits left`,
-              ]
-                .filter(Boolean)
-                .join(" · ")
-            : " "}
-          <button
-            type="button"
-            className="fin__link fin__arb-refresh"
-            disabled={busy}
-            onClick={() => void load(true)}
-          >
-            {busy ? "Checking…" : "Refresh"}
-          </button>
-        </p>
+        <OddsStatus odds={odds} />
       </div>
 
-      {state.kind === "loading" && <p className="fin__empty">Checking odds…</p>}
-      {state.kind === "off" && (
-        <p className="fin__empty">
-          No odds feed on this server. Save a key from The Odds API in a file
-          only the server can read (chmod 600) and set PENUMBRA_ODDS_KEY_FILE to
-          its path.
-        </p>
-      )}
-      {state.kind === "error" && (
-        <p className="fin__empty" role="alert">
-          Couldn't get odds: {state.message}
-        </p>
-      )}
-      {snapshot && snapshot.skipped.length > 0 && (
-        <p className="fin__sub" role="note">
-          Skipped {snapshot.skipped.map((s) => s.sport).join(", ")}:{" "}
-          {snapshot.skipped[0]?.reason}
-        </p>
-      )}
+      <OddsNotes odds={odds} />
       {snapshot && totalCents === null && (
         <p className="fin__empty" role="alert">
           Enter a total stake.
