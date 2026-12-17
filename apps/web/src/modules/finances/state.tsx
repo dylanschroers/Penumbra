@@ -151,6 +151,8 @@ const betStore: SyncedStore<Bet> = {
         stakeCents: row.stakeCents,
         status: row.status,
         kind: row.kind,
+        pair: row.pair,
+        startsAt: row.startsAt,
         notes: row.notes,
       }),
     ),

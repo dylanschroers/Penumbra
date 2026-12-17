@@ -1,4 +1,10 @@
-import { syncBet, syncCheck, syncPrice, syncTrade } from "@penumbra/shared";
+import {
+  syncBet,
+  syncCheck,
+  syncPrice,
+  syncPromo,
+  syncTrade,
+} from "@penumbra/shared";
 import { beforeAll, describe, expect, it } from "vitest";
 import { startServer, type TestServer } from "./harness";
 
@@ -102,12 +108,19 @@ const tables: Table[] = [
       odds: -110,
       stakeCents: 2_200,
       status: "pending",
+      pair: null,
+      startsAt: null,
     }),
     accepts: [
       ["plus odds", { odds: 150 }],
       ["a settled bet", { status: "won" }],
       ["a bonus bet", { kind: "bonus" }],
       ["no kind, from an older client", { kind: undefined }],
+      [
+        "a promo bet in a pair, with its start",
+        { pair: "p1", startsAt: "2026-12-20T18:00:00.000Z" },
+      ],
+      ["no pair or start", { pair: null, startsAt: null }],
       [
         "no labels",
         {
@@ -125,6 +138,9 @@ const tables: Table[] = [
       ["a zero stake", { stakeCents: 0 }],
       ["an unknown status", { status: "cashed" }],
       ["an unknown kind", { kind: "freeplay" }],
+      ["an empty pair", { pair: "" }],
+      ["a pair over 64", { pair: "p".repeat(65) }],
+      ["a start that isn't a datetime", { startsAt: "tonight" }],
       ["an empty pick", { pick: "" }],
     ],
     required: ["date", "pick", "odds", "stakeCents", "status"],
@@ -148,6 +164,55 @@ const tables: Table[] = [
       ["a key starting with a dash", { id: "-step" }],
     ],
     required: ["id", "status"],
+  },
+  {
+    name: "promos",
+    schema: syncPromo,
+    row: () => ({
+      ...owned(),
+      id: `book${nextId}`,
+      offer: "Bet $5, get $150",
+      offerKind: "bet_and_get",
+      stage: "fund",
+      depositedCents: 0,
+      withdrawnCents: 0,
+      bonusCount: 0,
+      bonusCents: 0,
+      nextExpiry: null,
+    }),
+    accepts: [
+      ["a second-chance offer", { offerKind: "second_chance" }],
+      [
+        "bonuses with an expiry",
+        {
+          stage: "bonus",
+          bonusCount: 3,
+          bonusCents: 15_000,
+          nextExpiry: "2026-12-24T05:00:00.000Z",
+        },
+      ],
+      [
+        "only the required fields",
+        {
+          offer: undefined,
+          offerKind: undefined,
+          depositedCents: undefined,
+          withdrawnCents: undefined,
+          bonusCount: undefined,
+          bonusCents: undefined,
+          nextExpiry: undefined,
+        },
+      ],
+    ],
+    rejects: [
+      ["an unknown stage", { stage: "pending" }],
+      ["an unknown offer kind", { offerKind: "boost" }],
+      ["a negative deposit", { depositedCents: -1 }],
+      ["a fractional withdrawal", { withdrawnCents: 1.5 }],
+      ["an expiry that isn't a datetime", { nextExpiry: "friday" }],
+      ["an uppercase book", { id: "FanDuel" }],
+    ],
+    required: ["id", "stage"],
   },
 ];
 

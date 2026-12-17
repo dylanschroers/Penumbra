@@ -16,6 +16,7 @@ use crate::{
         bets::SyncBet,
         checklist::SyncCheck,
         holdings::{SyncPrice, SyncTrade},
+        promos::SyncPromo,
         transactions::SyncTransaction,
     },
     http::{body, cors},
@@ -52,6 +53,10 @@ pub fn router(state: AppState) -> Router {
         .route(
             "/sync/checks",
             get(sync::pull::<SyncCheck>).post(sync::push::<SyncCheck>),
+        )
+        .route(
+            "/sync/promos",
+            get(sync::pull::<SyncPromo>).post(sync::push::<SyncPromo>),
         )
         .route("/auth/context", get(devices::context))
         .route("/auth/devices", get(devices::list).post(devices::issue))
@@ -117,6 +122,7 @@ pub fn is_known(method: &Method, path: &str) -> bool {
                     | "/sync/prices"
                     | "/sync/bets"
                     | "/sync/checks"
+                    | "/sync/promos"
                     | "/auth/devices"
                     | "/agent/chat"
                     | "/agent/tool-result"

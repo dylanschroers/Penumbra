@@ -48,6 +48,8 @@ export const betInput = z.object({
   stakeCents: z.number().int().min(1).max(AMOUNT_CENTS_MAX),
   status: z.enum(["pending", "won", "lost", "push", "void"]),
   kind: z.enum(["cash", "bonus"]).default("cash"),
+  pair: z.string().min(1).max(64).nullish(),
+  startsAt: z.string().datetime().nullish(),
   notes: z.string().max(10_000).nullish(),
 });
 
@@ -68,6 +70,30 @@ export const checkInput = z.object({
   status: z.enum(["done", "skipped"]),
 });
 
+export const promoStages = [
+  "fund",
+  "qualify",
+  "bonus",
+  "withdraw",
+  "done",
+  "skipped",
+] as const;
+
+const cents = z.number().int().min(0).max(AMOUNT_CENTS_MAX).default(0);
+
+export const promoInput = z.object({
+  book: stepKey,
+  offer: label(200),
+  offerKind: z.enum(["bet_and_get", "second_chance"]).default("bet_and_get"),
+  stage: z.enum(promoStages),
+  depositedCents: cents,
+  withdrawnCents: cents,
+  bonusCount: z.number().int().min(0).max(1_000).default(0),
+  bonusCents: cents,
+  nextExpiry: z.string().datetime().nullish(),
+  notes: z.string().max(10_000).nullish(),
+});
+
 export const syncTrade = tradeInput.extend(owned);
 export const syncBet = betInput.extend(owned);
 /** `id` is the symbol. */
@@ -76,6 +102,11 @@ export const syncPrice = z.object({
   id: tickerSymbol,
   priceCents: priceInput.shape.priceCents,
 });
+
+/** `id` is the book's feed key. */
+export const syncPromo = promoInput
+  .omit({ book: true })
+  .extend({ ...owned, id: stepKey });
 
 /** `id` is the step's key. */
 export const syncCheck = z.object({
@@ -86,6 +117,8 @@ export const syncCheck = z.object({
 
 export type TradeInput = z.input<typeof tradeInput>;
 export type CheckInput = z.input<typeof checkInput>;
+export type PromoInput = z.input<typeof promoInput>;
+export type SyncPromo = z.infer<typeof syncPromo>;
 export type SyncCheck = z.infer<typeof syncCheck>;
 export type PriceInput = z.input<typeof priceInput>;
 export type BetInput = z.input<typeof betInput>;

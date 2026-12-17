@@ -2,6 +2,7 @@ import {
   bets,
   checks,
   prices,
+  promos,
   type SyncRowOf,
   type SyncTableName,
   syncTableNames,
@@ -20,6 +21,7 @@ const localTables = {
   prices,
   bets,
   checks,
+  promos,
 } as const satisfies Record<SyncTableName, SQLiteTable>;
 
 export interface SyncedTable {

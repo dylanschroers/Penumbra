@@ -20,6 +20,10 @@ export const bets = sqliteTable("bets", {
   kind: text("kind", { enum: ["cash", "bonus"] })
     .notNull()
     .default("cash"),
+  /** Shared by a promo bet and its hedge; a pending promo bet alone in its pair is unhedged. */
+  pair: text("pair"),
+  /** When the game starts, for the unhedged countdown. */
+  startsAt: text("starts_at"),
   notes: text("notes"),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),

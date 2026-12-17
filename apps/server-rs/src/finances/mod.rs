@@ -4,6 +4,7 @@ pub mod coinbase;
 pub mod fields;
 pub mod holdings;
 pub mod odds;
+pub mod promos;
 pub mod transactions;
 
 use std::path::Path;

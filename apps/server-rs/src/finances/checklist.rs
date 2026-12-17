@@ -9,7 +9,7 @@ use crate::sync::model::{Fields, SyncRow, datetime, one_of, string, sync_columns
 const STATUSES: [&str; 2] = ["done", "skipped"];
 
 /// `stepKey`: a lowercase letter or digit, then up to 63 of those or `-`.
-fn step_key(fields: &Fields) -> Result<String, &'static str> {
+pub(super) fn step_key(fields: &Fields) -> Result<String, &'static str> {
     let id = string(fields, "id")?;
     let mut chars = id.chars();
     let valid = id.len() <= 64

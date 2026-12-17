@@ -8,7 +8,11 @@ use super::{
     fields::{date, integer, label, notes, text},
     transactions::AMOUNT_CENTS_MAX,
 };
-use crate::sync::model::{Fields, SyncRow, datetime, one_of, string, sync_columns};
+use crate::{
+    clock::is_zod_datetime,
+    js,
+    sync::model::{Fields, SyncRow, datetime, nullish, one_of, string, sync_columns},
+};
 
 /// `ODDS_MAX` in `packages/shared`.
 const ODDS_MAX: i64 = 1_000_000;
@@ -35,6 +39,8 @@ pub struct SyncBet {
     pub updated_at: String,
     pub deleted_at: Option<String>,
     pub rev: Option<i64>,
+    pub pair: Option<String>,
+    pub starts_at: Option<String>,
 }
 
 impl SyncRow for SyncBet {
@@ -56,6 +62,8 @@ impl SyncRow for SyncBet {
         "created_at",
         "updated_at",
         "deleted_at",
+        "pair",
+        "starts_at",
         "rev",
     ];
 
@@ -89,7 +97,9 @@ impl SyncRow for SyncBet {
             created_at: row.get(13)?,
             updated_at: row.get(14)?,
             deleted_at: row.get(15)?,
-            rev: row.get(16)?,
+            pair: row.get(16)?,
+            starts_at: row.get(17)?,
+            rev: row.get(18)?,
         })
     }
 
@@ -111,6 +121,8 @@ impl SyncRow for SyncBet {
             self.created_at.into(),
             self.updated_at.into(),
             self.deleted_at.into(),
+            self.pair.into(),
+            self.starts_at.into(),
             rev.into(),
         ]
     }
@@ -133,6 +145,17 @@ impl SyncRow for SyncBet {
         } else {
             "cash".to_owned()
         };
+        let pair = nullish(fields, "pair")?;
+        if pair
+            .as_deref()
+            .is_some_and(|p| p.is_empty() || js::utf16_len(p) > 64)
+        {
+            return Err("Invalid pair");
+        }
+        let starts_at = nullish(fields, "startsAt")?;
+        if starts_at.as_deref().is_some_and(|s| !is_zod_datetime(s)) {
+            return Err("Invalid startsAt");
+        }
         let notes = notes(fields)?;
         let deleted_at = sync_columns(fields)?;
         Ok(Self {
@@ -153,6 +176,8 @@ impl SyncRow for SyncBet {
             updated_at: datetime(fields, "updatedAt")?,
             deleted_at,
             rev: None,
+            pair,
+            starts_at,
         })
     }
 }

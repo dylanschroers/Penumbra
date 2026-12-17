@@ -116,6 +116,8 @@ function BetForm({
           stakeCents,
           status,
           kind,
+          pair: initial?.pair ?? null,
+          startsAt: initial?.startsAt ?? null,
           notes: initial?.notes ?? null,
         };
   const valid = draft !== null && betInput.safeParse(draft).success;
