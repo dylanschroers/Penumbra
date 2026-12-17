@@ -70,6 +70,7 @@ async fn odds(State(fake): State<Fake>, Path(sport): Path<String>, request: Requ
     assert_eq!(param("bookmakers"), Some("fanduel,kalshi"));
     assert_eq!(param("markets"), Some("h2h"));
     assert_eq!(param("oddsFormat"), Some("decimal"));
+    assert_eq!(param("includeBetLimits"), Some("true"));
     let body = if sport == "basketball_nba" {
         json!([{ "id": "e1", "sport_key": "basketball_nba", "commence_time": commence(),
             "home_team": "Knicks", "away_team": "Celtics", "bookmakers": [

@@ -280,7 +280,7 @@ describe("Finances module", () => {
           eventId: "e1",
           sport: "NBA",
           event: "Celtics at Knicks",
-          commence: new Date(Date.now() + 3_600_000).toISOString(),
+          commence: new Date(Date.now() + 3 * 3_600_000).toISOString(),
           market: "h2h",
           outcomes: [
             {

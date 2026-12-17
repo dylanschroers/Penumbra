@@ -9,9 +9,19 @@ import { type Bet, formatOdds, toAmerican } from "./bets";
 
 /**
  * A bonus bet stakes the book's money and returns only the winnings. A
- * qualifying bet is your own cash, placed to unlock a promo.
+ * qualifying bet is your own cash, placed to unlock a promo. A second-chance
+ * bet is your own cash refunded as bonus bets if it loses.
  */
-export type PromoKind = "bonus" | "qualifying";
+export type PromoKind = "bonus" | "qualifying" | "second_chance";
+
+/** What a refunded bonus bet is worth once converted, as a share of its face. */
+export const REFUND_RATE = 0.7;
+
+/** Games starting sooner than this are left out: too little time to hedge. */
+export const MIN_LEAD_MS = 2 * 3_600_000;
+
+/** Venues that report depth, where hedges go. */
+export const EXCHANGES = ["novig", "prophetx", "kalshi", "polymarket_us"];
 
 export interface Promo {
   kind: PromoKind;
@@ -20,6 +30,10 @@ export interface Promo {
   amountCents: number;
   /** Decimal; lines priced below it at the promo book are left out. */
   minPrice: number | null;
+  /** Second chance only; defaults to REFUND_RATE. */
+  refundRate?: number;
+  /** Where hedges may go; any other book when absent. */
+  hedgeBooks?: string[];
 }
 
 /** Rates as fractions. */
@@ -61,6 +75,15 @@ export interface Conversion {
   lockedCents: number;
   /** Expected profit after the tax estimate. */
   afterTaxCents: number;
+  /** The promo book isn't on the feed: its price is the best other book's. */
+  estimated: boolean;
+  /** Dollars the hedge venue will take at its price, when it says. */
+  hedgeLimit: number | null;
+}
+
+export interface ScanOptions {
+  /** Epoch ms; games starting within MIN_LEAD_MS of it are left out. */
+  now?: number;
 }
 
 const taxOn = (o: Outcome, tax: TaxSettings) => {
@@ -78,8 +101,14 @@ export function convert(
   hedge: number,
 ): { hedgeStakeCents: number; ifPromoWins: number; ifHedgeWins: number } {
   const s = promo.amountCents;
+  const refund =
+    promo.kind === "second_chance" ? (promo.refundRate ?? REFUND_RATE) : 0;
   const returned =
-    promo.kind === "bonus" ? s * (promoPrice - 1) : s * promoPrice;
+    promo.kind === "bonus"
+      ? s * (promoPrice - 1)
+      : promo.kind === "qualifying"
+        ? s * promoPrice
+        : s * (promoPrice - refund);
   const hedgeStakeCents = Math.round(returned / hedge);
   const promoWinnings = Math.floor(s * (promoPrice - 1));
   const hedgeWinnings = Math.floor(hedgeStakeCents * (hedge - 1));
@@ -87,35 +116,51 @@ export function convert(
   return {
     hedgeStakeCents,
     ifPromoWins: promoWinnings - hedgeStakeCents,
-    ifHedgeWins: hedgeWinnings - promoCost,
+    ifHedgeWins: hedgeWinnings - promoCost + Math.round(s * refund),
   };
 }
 
 /**
- * Every two-way line where the promo book prices a side, hedged at the best
- * other book on the opposite side, best expected after-tax profit first.
+ * Every moneyline with two outcomes (no draws) at least two hours away where
+ * the promo book prices a side, hedged at the best allowed venue on the other
+ * side with the depth to take it, best expected after-tax profit first. A
+ * book not on the feed is priced at the best other sportsbook, flagged.
  */
 export function conversions(
   lines: Line[],
   promo: Promo,
   tax: TaxSettings,
+  { now = Date.now() }: ScanOptions = {},
 ): Conversion[] {
+  const onFeed = lines.some((l) =>
+    l.outcomes.some((o) => o.prices.some((p) => p.book === promo.book)),
+  );
+  const hedgeAllowed = (p: BookPrice) =>
+    p.book !== promo.book &&
+    (!promo.hedgeBooks || promo.hedgeBooks.includes(p.book));
   const out: Conversion[] = [];
   for (const line of lines) {
-    if (line.outcomes.length !== 2) continue;
+    if (line.market !== "h2h" || line.outcomes.length !== 2) continue;
+    if (Date.parse(line.commence) - now < MIN_LEAD_MS) continue;
     for (const [i, promoOutcome] of line.outcomes.entries()) {
       const hedgeOutcome = line.outcomes[1 - i];
-      const promoPrice = promoOutcome.prices.find((p) => p.book === promo.book);
-      const hedgePrice = hedgeOutcome?.prices.find(
-        (p) => p.book !== promo.book,
-      );
+      if (!hedgeOutcome) continue;
+      const promoPrice = onFeed
+        ? promoOutcome.prices.find((p) => p.book === promo.book)
+        : promoOutcome.prices.find((p) => !EXCHANGES.includes(p.book));
       const bestPromo = promoOutcome.prices[0];
-      const bestHedge = hedgeOutcome?.prices[0];
-      if (!hedgeOutcome || !promoPrice || !hedgePrice) continue;
-      if (!bestPromo || !bestHedge) continue;
+      const bestHedge = hedgeOutcome.prices[0];
+      if (!promoPrice || !bestPromo || !bestHedge) continue;
       if (promo.minPrice !== null && promoPrice.price < promo.minPrice)
         continue;
       const b = promoPrice.price;
+      const hedgePrice = hedgeOutcome.prices.find(
+        (p) =>
+          hedgeAllowed(p) &&
+          (p.limit == null ||
+            p.limit * 100 >= convert(promo, b, p.effective).hedgeStakeCents),
+      );
+      if (!hedgePrice) continue;
       const h = hedgePrice.effective;
       const result = convert(promo, b, h);
       const promoChance =
@@ -148,18 +193,28 @@ export function conversions(
         id: `${line.id}:${promoOutcome.name}`,
         line,
         promoOutcome,
-        promoPrice,
+        promoPrice: onFeed
+          ? promoPrice
+          : { ...promoPrice, book: promo.book, bookTitle: promo.book },
         hedgeOutcome,
         hedgePrice,
         promoStakeCents: promo.amountCents,
         hedgeStakeCents: result.hedgeStakeCents,
         lockedCents: Math.min(result.ifPromoWins, result.ifHedgeWins),
         afterTaxCents: Math.round(afterTax),
+        estimated: !onFeed,
+        hedgeLimit: hedgePrice.limit ?? null,
       });
     }
   }
   return out.sort((a, b) => b.afterTaxCents - a.afterTaxCents);
 }
+
+export const PROMO_LABEL: Record<PromoKind, string> = {
+  bonus: "Bonus bet",
+  qualifying: "Qualifying bet",
+  second_chance: "Second-chance bet",
+};
 
 /** The promo bet and its hedge, as placed. */
 export function conversionBets(
@@ -167,7 +222,7 @@ export function conversionBets(
   promo: Promo,
   date: string,
 ): Omit<Bet, "id">[] {
-  const what = promo.kind === "bonus" ? "Bonus bet" : "Qualifying bet";
+  const what = PROMO_LABEL[promo.kind];
   const shared = {
     date,
     sport: c.line.sport,
