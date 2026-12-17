@@ -13,6 +13,7 @@ import {
   summarizeBets,
   winProfitCents,
 } from "./bets";
+import { ChecklistView } from "./ChecklistView";
 import { ConvertView } from "./ConvertView";
 import { centsToInput, formatCents, parseCents } from "./model";
 import { distinct, type ListOf, today, useFinancesState } from "./state";
@@ -241,11 +242,18 @@ function BetForm({
   );
 }
 
-const VIEW_LABEL = { log: "Log", arbs: "Arbs", convert: "Convert" };
+const VIEW_LABEL = {
+  log: "Log",
+  checklist: "Checklist",
+  convert: "Convert",
+  arbs: "Arbs",
+};
 
 export function BetsView() {
   const { bets } = useFinancesState();
-  const [view, setView] = useState<"log" | "arbs" | "convert">("log");
+  const [view, setView] = useState<"log" | "arbs" | "convert" | "checklist">(
+    "log",
+  );
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const s = summarizeBets(bets.items);
@@ -336,7 +344,7 @@ export function BetsView() {
       <header className="fin__head">
         <h3 className="fin__month-name">Bets</h3>
         <span className="fin__toggle fin__view-toggle">
-          {(["log", "arbs", "convert"] as const).map((v) => (
+          {(["log", "checklist", "convert", "arbs"] as const).map((v) => (
             <button
               key={v}
               type="button"
@@ -365,6 +373,8 @@ export function BetsView() {
         <ArbsView />
       ) : view === "convert" ? (
         <ConvertView />
+      ) : view === "checklist" ? (
+        <ChecklistView />
       ) : (
         <>
           <Stats

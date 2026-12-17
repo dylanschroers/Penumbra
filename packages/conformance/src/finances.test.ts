@@ -1,4 +1,4 @@
-import { syncBet, syncPrice, syncTrade } from "@penumbra/shared";
+import { syncBet, syncCheck, syncPrice, syncTrade } from "@penumbra/shared";
 import { beforeAll, describe, expect, it } from "vitest";
 import { startServer, type TestServer } from "./harness";
 
@@ -128,6 +128,26 @@ const tables: Table[] = [
       ["an empty pick", { pick: "" }],
     ],
     required: ["date", "pick", "odds", "stakeCents", "status"],
+  },
+  {
+    name: "checks",
+    schema: syncCheck,
+    row: () => {
+      const { notes: _notes, ...rest } = owned();
+      return { ...rest, id: `step-${nextId}`, status: "done" };
+    },
+    accepts: [
+      ["a skipped step", { status: "skipped" }],
+      ["a digit first", { id: `1-step-${nextId}` }],
+    ],
+    rejects: [
+      ["an unknown status", { status: "started" }],
+      ["an uppercase key", { id: "Step" }],
+      ["a key with a space", { id: "two words" }],
+      ["a key over 64", { id: "a".repeat(65) }],
+      ["a key starting with a dash", { id: "-step" }],
+    ],
+    required: ["id", "status"],
   },
 ];
 

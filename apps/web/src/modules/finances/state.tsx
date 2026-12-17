@@ -11,6 +11,7 @@ import {
 import { getDb } from "../../db/client";
 import { requestSync, SYNC_EVENT } from "../../sync/SyncClient";
 import type { Bet } from "./bets";
+import type { StepStatus } from "./checklist";
 import {
   type CoinbaseSnapshot,
   type CoinbaseStatus,
@@ -186,6 +187,41 @@ function usePrices() {
   return { prices, setPrice };
 }
 
+/** Checklist progress by step key, synced. */
+function useChecks() {
+  const [marks, setMarks] = useState<Record<string, StepStatus>>({});
+  const refresh = useCallback(async () => {
+    try {
+      const rows = await getDb().listChecks();
+      setMarks(Object.fromEntries(rows.map((r) => [r.id, r.status])));
+    } catch (err) {
+      console.warn("[finances] checks", err);
+    }
+  }, []);
+  useSyncRefresh(refresh);
+  const mark = useCallback(
+    async (steps: string[], status: StepStatus | null) => {
+      setMarks((prev) => {
+        const next = { ...prev };
+        for (const step of steps) {
+          if (status) next[step] = status;
+          else delete next[step];
+        }
+        return next;
+      });
+      try {
+        for (const step of steps) await getDb().setCheck(step, status);
+      } catch (err) {
+        console.warn("[finances] set check", err);
+      }
+      await refresh();
+      requestSync();
+    },
+    [refresh],
+  );
+  return { marks, mark };
+}
+
 function useCoinbase() {
   const [snapshot, setSnapshot] = useState<CoinbaseSnapshot | null>(readCache);
   const [status, setStatus] = useState<CoinbaseStatus>({ kind: "loading" });
@@ -222,6 +258,7 @@ function useFinances() {
   const trades = useSyncedList(tradeStore);
   const bets = useSyncedList(betStore);
   const { prices, setPrice } = usePrices();
+  const checks = useChecks();
   const [month, setMonth] = useState(() => monthOf(today()));
   const coinbase = useCoinbase();
 
@@ -250,6 +287,7 @@ function useFinances() {
     bets,
     prices,
     setPrice,
+    checks,
   };
 }
 

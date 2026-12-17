@@ -42,12 +42,18 @@ Also owned, synced data, each table at `/sync/<table>`, its rules once in
   bets paid shows apart as **From bonus bets**. `kind` is optional on the
   wire and defaults to `cash`, so older clients still sync. Profit, record,
   ROI, win rate and open stake are derived (`bets.ts`).
+- **`checks`**: progress through the Bets checklist, one row per step that is
+  `done` or `skipped`, its `id` the step's key (lowercase letters, digits and
+  `-`, up to 64). Clearing a step is a tombstone. The steps themselves live in
+  code (`checklist.ts`), so their wording can change without a migration but
+  a shipped key never does.
 
 ## Arbitrage
 
-The Bets tab has three views: **Log**, the bets table above, **Arbs**,
-prices across books where backing every outcome pays more than it costs, and
-**Convert** (below), hedges that turn a book's promo into cash.
+The Bets tab has four views: **Log**, the bets table above, **Checklist**,
+Plan 1 as ordered steps, **Convert** (below), hedges that turn a book's promo
+into cash, and **Arbs**, prices across books where backing every outcome pays
+more than it costs.
 Plane B: the odds feed holds the truth, so nothing about it syncs; only bets
 you log go into `bets`.
 
@@ -104,6 +110,16 @@ you log go into `bets`.
 - **First live run** (2026-12-16, defaults, 160 games): 39 arbs before fees,
   6 after, from 0.01% to 0.5%. Most paired a heavy favourite at a book with a
   long shot on an exchange.
+
+## Checklist
+
+Plan 1 from [BETS_PLAN.md](BETS_PLAN.md) as steps in order: get ready (taxes,
+books already joined, funding Novig), then each book's sign-up offer (join,
+qualify and hedge, convert the bonus), second-chance offers, smaller books,
+and finishing up. Each of your steps has a checkbox and **Skip**; a book's
+offer has **Skip book**. **Next** marks your first open step. Claude's steps
+(features the plan needs) are ticked by the release that ships them, set in
+`checklist.ts`, and never block yours. Ticks sync through `checks`.
 
 ## Promo conversion
 

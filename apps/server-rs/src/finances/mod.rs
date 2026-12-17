@@ -1,4 +1,5 @@
 pub mod bets;
+pub mod checklist;
 pub mod coinbase;
 pub mod fields;
 pub mod holdings;

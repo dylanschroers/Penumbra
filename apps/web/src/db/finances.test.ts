@@ -123,6 +123,23 @@ describe("bets", () => {
     }
   });
 
+  it("marks, changes and clears checklist steps, syncing each change", async () => {
+    const { api } = createTestDb();
+    await api.setCheck("novig", "done");
+    await api.setCheck("fanduel-join", "skipped");
+    await api.setCheck("fanduel-join", "done");
+    expect(
+      Object.fromEntries((await api.listChecks()).map((r) => [r.id, r.status])),
+    ).toEqual({ novig: "done", "fanduel-join": "done" });
+    await api.setCheck("novig", null);
+    expect((await api.listChecks()).map((r) => r.id)).toEqual(["fanduel-join"]);
+    await api.setCheck("novig", "skipped");
+    expect(await api.listChecks()).toHaveLength(2);
+    const { rows } = await api.collectOutbox("checks");
+    expect(rows).toHaveLength(2);
+    await expect(api.setCheck("Bad Key", "done")).rejects.toThrow();
+  });
+
   it("re-offers every finance table to a new server", async () => {
     const { api } = createTestDb();
     await api.createBet(bet);

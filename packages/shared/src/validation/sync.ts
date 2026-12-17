@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { syncBet, syncPrice, syncTrade } from "./finances";
+import { syncBet, syncCheck, syncPrice, syncTrade } from "./finances";
 import { task } from "./task";
 import { transaction } from "./transaction";
 
@@ -46,6 +46,7 @@ export const syncTables = {
   trades: syncTrade,
   prices: syncPrice,
   bets: syncBet,
+  checks: syncCheck,
 } as const;
 
 export type SyncTableName = keyof typeof syncTables;

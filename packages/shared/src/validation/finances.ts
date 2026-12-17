@@ -60,6 +60,14 @@ const owned = {
   rev: z.number().int().nullable(),
 };
 
+/** A checklist step's key. */
+export const stepKey = z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/);
+
+export const checkInput = z.object({
+  step: stepKey,
+  status: z.enum(["done", "skipped"]),
+});
+
 export const syncTrade = tradeInput.extend(owned);
 export const syncBet = betInput.extend(owned);
 /** `id` is the symbol. */
@@ -69,7 +77,16 @@ export const syncPrice = z.object({
   priceCents: priceInput.shape.priceCents,
 });
 
+/** `id` is the step's key. */
+export const syncCheck = z.object({
+  ...owned,
+  id: stepKey,
+  status: checkInput.shape.status,
+});
+
 export type TradeInput = z.input<typeof tradeInput>;
+export type CheckInput = z.input<typeof checkInput>;
+export type SyncCheck = z.infer<typeof syncCheck>;
 export type PriceInput = z.input<typeof priceInput>;
 export type BetInput = z.input<typeof betInput>;
 export type SyncTrade = z.infer<typeof syncTrade>;
