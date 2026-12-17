@@ -85,7 +85,9 @@ CREATE TABLE IF NOT EXISTS bets (
   updated_at text NOT NULL,
   deleted_at text,
   rev integer,
-  kind text DEFAULT 'cash' NOT NULL
+  kind text DEFAULT 'cash' NOT NULL,
+  pair text,
+  starts_at text
 );
 CREATE INDEX IF NOT EXISTS bets_rev_idx ON bets (rev);
 CREATE TABLE IF NOT EXISTS checks (
@@ -98,6 +100,24 @@ CREATE TABLE IF NOT EXISTS checks (
   rev integer
 );
 CREATE INDEX IF NOT EXISTS checks_rev_idx ON checks (rev);
+CREATE TABLE IF NOT EXISTS promos (
+  id text PRIMARY KEY NOT NULL,
+  user_id text NOT NULL,
+  offer text DEFAULT '' NOT NULL,
+  offer_kind text DEFAULT 'bet_and_get' NOT NULL,
+  stage text NOT NULL,
+  deposited_cents integer DEFAULT 0 NOT NULL,
+  withdrawn_cents integer DEFAULT 0 NOT NULL,
+  bonus_count integer DEFAULT 0 NOT NULL,
+  bonus_cents integer DEFAULT 0 NOT NULL,
+  next_expiry text,
+  notes text,
+  created_at text NOT NULL,
+  updated_at text NOT NULL,
+  deleted_at text,
+  rev integer
+);
+CREATE INDEX IF NOT EXISTS promos_rev_idx ON promos (rev);
 CREATE TABLE IF NOT EXISTS meta (
   key text PRIMARY KEY NOT NULL,
   value text NOT NULL
@@ -205,16 +225,23 @@ fn add_device_details(connection: &Connection) -> rusqlite::Result<()> {
     Ok(())
 }
 
-/// `bets.kind`, added after the table shipped.
+/// Columns added to `bets` after the table shipped.
 fn add_bet_kind(connection: &Connection) -> rusqlite::Result<()> {
-    let present: bool = connection.query_row(
-        "SELECT count(*) FROM pragma_table_info('bets') WHERE name = 'kind'",
-        [],
-        |row| row.get::<_, i64>(0).map(|count| count > 0),
-    )?;
-    if !present {
-        connection
-            .execute_batch("ALTER TABLE bets ADD COLUMN kind text DEFAULT 'cash' NOT NULL")?;
+    for (column, definition) in [
+        ("kind", "text DEFAULT 'cash' NOT NULL"),
+        ("pair", "text"),
+        ("starts_at", "text"),
+    ] {
+        let present: bool = connection.query_row(
+            "SELECT count(*) FROM pragma_table_info('bets') WHERE name = ?1",
+            [column],
+            |row| row.get::<_, i64>(0).map(|count| count > 0),
+        )?;
+        if !present {
+            connection.execute_batch(&format!(
+                "ALTER TABLE bets ADD COLUMN {column} {definition}"
+            ))?;
+        }
     }
     Ok(())
 }
@@ -298,6 +325,15 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(kind, "cash");
+        let pair: Option<String> = db
+            .call(|connection| {
+                connection.query_row("SELECT pair FROM bets WHERE id = 'b1'", [], |row| {
+                    row.get(0)
+                })
+            })
+            .await
+            .unwrap();
+        assert_eq!(pair, None);
         drop(db);
         thread.join();
         let (db, thread) = Db::open(&path).unwrap();

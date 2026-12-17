@@ -29,12 +29,12 @@ const TERMS =
 
 const qualify = (book: string, stake = "", minOdds = "") => ({
   title: `Place the ${stake ? `${stake} ` : ""}qualifying bet and hedge it`,
-  detail: `Convert → Qualifying bet, ${book}${stake ? `, ${stake}` : ""}${minOdds ? `, Min odds ${minOdds}` : ""}. Take a row near even odds: place the ${book} bet, then the Novig hedge, check both went through, then Log both.`,
+  detail: `Promos → ${book} → Start${stake ? ` with ${stake}` : ""}${minOdds ? ` (odds of ${minOdds} or longer)` : ""}. It picks the game, tells you which team to back at ${book}, then sizes the Novig hedge from the odds you got.`,
 });
 
 const convertBonus = (book: string, what: string) => ({
   title: `Convert ${what}`,
-  detail: `Convert → Bonus bet, ${book}, the bonus amount. Take the top row whose price you can still see at ${book}: place the ${book} side first, then the Novig hedge, then Log both. Never leave a bonus bet unhedged.`,
+  detail: `Promos → ${book} → Convert, once you've recorded the bonus bets. Back the team it names at ${book} first, then the Novig hedge it sizes, and tick Matched in full. Never leave a bonus bet unhedged.`,
 });
 
 export const CHECKLIST: Section[] = [
@@ -90,7 +90,7 @@ export const CHECKLIST: Section[] = [
         who: "you",
         ...convertBonus("FanDuel", "each day's $20 bonus bet, ten in all"),
         detail:
-          "Each one expires 24 hours after it lands, so this is about two minutes a day for ten days. Convert → Bonus bet, FanDuel, $20; place the FanDuel side, then the Novig hedge, then Log both.",
+          "Each one expires 24 hours after it lands, so this is about two minutes a day for ten days. Promos → FanDuel → Record bonus bets, then Convert.",
       },
     ],
   },
@@ -165,13 +165,15 @@ export const CHECKLIST: Section[] = [
         who: "claude",
         title: "Let Convert take a price you type in",
         detail:
-          "bet365 and Borgata aren't on the odds feed, so Convert can't see their prices yet.",
+          "bet365 and Borgata aren't on the odds feed: Promos picks the game from the best other book's price, and you type what bet365 shows.",
+        shipped: "v0.2.10",
       },
       {
         key: "bet365-join",
         who: "you",
         title: "Join bet365 and deposit at least $10",
-        detail: `Bet $10, get $200 to $365 in bonus bets. ${TERMS}`,
+        detail:
+          "Bet $10, get $200 in bonus bets and 50 spins. Claim by Dec 30, 6:30 PM (seen in My Promos, Dec 16). Check the minimum odds for the bonus bets in its terms.",
       },
       { key: "bet365-qualify", who: "you", ...qualify("bet365", "$10") },
       {
@@ -191,6 +193,7 @@ export const CHECKLIST: Section[] = [
         title: "Add second-chance offers to Convert",
         detail:
           "A first bet refunded as bonus bets if it loses is hedged differently: H = S(b − c) / h, with c about 0.7 for what the refund converts to.",
+        shipped: "v0.2.10",
       },
     ],
   },
@@ -210,7 +213,7 @@ export const CHECKLIST: Section[] = [
         who: "you",
         title: "Place the first bet at long odds and hedge it",
         detail:
-          "Convert → Second chance, BetMGM. Book side first, then the Novig hedge, then Log both.",
+          "Promos → BetMGM → Start. Book side first, then the Novig hedge it sizes.",
       },
       {
         key: "betmgm-convert",
@@ -234,7 +237,7 @@ export const CHECKLIST: Section[] = [
         key: "hardrock-bet",
         who: "you",
         title: "Place each no-sweat bet at long odds and hedge it",
-        detail: "Convert → Second chance, Hard Rock.",
+        detail: "Promos → Hard Rock → Start, once per no-sweat bet.",
       },
       {
         key: "hardrock-convert",
@@ -258,7 +261,7 @@ export const CHECKLIST: Section[] = [
         key: "betrivers-bet",
         who: "you",
         title: "Place the first bet at long odds and hedge it",
-        detail: "Convert → Second chance, BetRivers.",
+        detail: "Promos → BetRivers → Start.",
       },
       {
         key: "betrivers-convert",
@@ -276,7 +279,7 @@ export const CHECKLIST: Section[] = [
           key: book.toLowerCase().replace(/[^a-z]/g, ""),
           who: "you",
           title: `Join ${book} and work its offer through Convert`,
-          detail: `Worth about $50 to $150. ${book === "Borgata" ? "Not on the odds feed: needs Convert to take a typed price. " : ""}${TERMS}`,
+          detail: `Worth about $50 to $150. Work it from Promos → ${book}. ${TERMS}`,
         }),
       ),
     ],
@@ -290,7 +293,7 @@ export const CHECKLIST: Section[] = [
         who: "you",
         title: "Withdraw from each book once its offers are done",
         detail:
-          "Leave nothing sitting at books, which limit accounts that only take promos.",
+          "Leave nothing sitting at books, which limit accounts that only take promos. Record each withdrawal on the book's card in Promos.",
       },
       {
         key: "reconcile",
@@ -304,7 +307,7 @@ export const CHECKLIST: Section[] = [
         who: "you",
         title: "Check each book's promotions once a week",
         detail:
-          "Bonus bets, second chances and profit boosts all go through Convert.",
+          "Bonus bets and second chances go through Promos; profit boosts through Convert.",
       },
     ],
   },

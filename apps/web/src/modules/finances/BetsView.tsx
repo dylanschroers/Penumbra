@@ -16,6 +16,7 @@ import {
 import { ChecklistView } from "./ChecklistView";
 import { ConvertView } from "./ConvertView";
 import { centsToInput, formatCents, parseCents } from "./model";
+import { PromosView } from "./PromosView";
 import { distinct, type ListOf, today, useFinancesState } from "./state";
 import {
   Datalist,
@@ -116,6 +117,8 @@ function BetForm({
           stakeCents,
           status,
           kind,
+          pair: initial?.pair ?? null,
+          startsAt: initial?.startsAt ?? null,
           notes: initial?.notes ?? null,
         };
   const valid = draft !== null && betInput.safeParse(draft).success;
@@ -244,6 +247,7 @@ function BetForm({
 
 const VIEW_LABEL = {
   log: "Log",
+  promos: "Promos",
   checklist: "Checklist",
   convert: "Convert",
   arbs: "Arbs",
@@ -251,9 +255,7 @@ const VIEW_LABEL = {
 
 export function BetsView() {
   const { bets } = useFinancesState();
-  const [view, setView] = useState<"log" | "arbs" | "convert" | "checklist">(
-    "log",
-  );
+  const [view, setView] = useState<keyof typeof VIEW_LABEL>("log");
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const s = summarizeBets(bets.items);
@@ -344,7 +346,7 @@ export function BetsView() {
       <header className="fin__head">
         <h3 className="fin__month-name">Bets</h3>
         <span className="fin__toggle fin__view-toggle">
-          {(["log", "checklist", "convert", "arbs"] as const).map((v) => (
+          {(Object.keys(VIEW_LABEL) as (keyof typeof VIEW_LABEL)[]).map((v) => (
             <button
               key={v}
               type="button"
@@ -375,6 +377,8 @@ export function BetsView() {
         <ConvertView />
       ) : view === "checklist" ? (
         <ChecklistView />
+      ) : view === "promos" ? (
+        <PromosView />
       ) : (
         <>
           <Stats

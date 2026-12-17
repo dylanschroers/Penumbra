@@ -236,6 +236,9 @@ struct Outcome {
     price: f64,
     #[serde(default)]
     point: Option<f64>,
+    /// Dollars the venue will take at this price, where it says.
+    #[serde(default)]
+    bet_limit: Option<f64>,
 }
 
 #[derive(Serialize, Debug, Clone, PartialEq)]
@@ -277,6 +280,8 @@ pub struct BookPrice {
     pub price: f64,
     pub effective: f64,
     pub updated: Option<String>,
+    /// Dollars the venue will take at this price; exchanges report it.
+    pub limit: Option<f64>,
 }
 
 #[derive(Serialize, Debug, Clone, PartialEq)]
@@ -454,6 +459,7 @@ impl OddsFeed {
                         .append_pair("markets", &self.settings.markets.join(","))
                         .append_pair("oddsFormat", "decimal")
                         .append_pair("dateFormat", "iso")
+                        .append_pair("includeBetLimits", "true")
                         .finish()
                 )
                 .as_str()
@@ -586,6 +592,7 @@ fn lines(events: &[Event], fees: &BTreeMap<String, Fee>, now: jiff::Timestamp) -
                                 .get(&book.key)
                                 .map_or(outcome.price, |fee| fee.apply(outcome.price)),
                             updated: updated.map(str::to_owned),
+                            limit: outcome.bet_limit.filter(|l| l.is_finite() && *l >= 0.0),
                         });
                 }
             }
@@ -850,7 +857,7 @@ mod tests {
                 book(
                     "novig",
                     "h2h",
-                    &json!([{ "name": "Knicks", "price": 2.45 }, { "name": "Celtics", "price": 1.62 }])
+                    &json!([{ "name": "Knicks", "price": 2.45, "bet_limit": 120.5 }, { "name": "Celtics", "price": 1.62 }])
                 ),
             ]
         )]));
@@ -869,6 +876,8 @@ mod tests {
             "2.45 beats 2.5 once Kalshi's fee is paid"
         );
         assert_eq!(knicks.prices[1].price, 2.5);
+        assert_eq!(knicks.prices[0].limit, Some(120.5));
+        assert_eq!(knicks.prices[1].limit, None);
     }
 
     #[test]

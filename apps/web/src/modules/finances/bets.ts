@@ -25,6 +25,10 @@ export interface Bet {
   stakeCents: number;
   status: BetStatus;
   kind: BetKind;
+  /** Shared by a promo bet and its hedge. */
+  pair?: string | null;
+  /** When the game starts. */
+  startsAt?: string | null;
   notes: string | null;
 }
 

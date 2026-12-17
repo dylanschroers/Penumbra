@@ -17,8 +17,12 @@ import {
   nextUpdatedAt,
   type PriceInput,
   type PriceRow,
+  type PromoInput,
+  type PromoRow,
   priceInput,
   prices,
+  promoInput,
+  promos,
   type SyncRowOf,
   type SyncTableName,
   syncTableNames,
@@ -373,6 +377,30 @@ export function createDbApi(exec: RawExec) {
       else await insertOwned("checks", { status: data.status }, data.step);
     },
 
+    /** Each book's sign-up offer that has been started. */
+    async listPromos(): Promise<PromoRow[]> {
+      const db = await ready;
+      return db.select().from(promos).where(isNull(promos.deletedAt));
+    },
+
+    /** One row per book: creates it, or replaces it. */
+    async savePromo(input: PromoInput): Promise<PromoRow> {
+      const { book, ...data } = promoInput.parse(input);
+      const values = {
+        ...data,
+        nextExpiry: data.nextExpiry ?? null,
+        notes: data.notes ?? null,
+      };
+      const db = await ready;
+      const [existing] = await db
+        .select({ id: promos.id })
+        .from(promos)
+        .where(eq(promos.id, book));
+      return existing
+        ? updateOwned("promos", book, values)
+        : insertOwned("promos", values, book);
+    },
+
     /** Live bets, oldest first. */
     async listBets(): Promise<BetRow[]> {
       const db = await ready;
@@ -385,12 +413,22 @@ export function createDbApi(exec: RawExec) {
 
     async createBet(input: BetInput): Promise<BetRow> {
       const data = betInput.parse(input);
-      return insertOwned("bets", { ...data, notes: data.notes ?? null });
+      return insertOwned("bets", {
+        ...data,
+        pair: data.pair ?? null,
+        startsAt: data.startsAt ?? null,
+        notes: data.notes ?? null,
+      });
     },
 
     async updateBet(id: string, input: BetInput): Promise<BetRow> {
       const data = betInput.parse(input);
-      return updateOwned("bets", id, { ...data, notes: data.notes ?? null });
+      return updateOwned("bets", id, {
+        ...data,
+        pair: data.pair ?? null,
+        startsAt: data.startsAt ?? null,
+        notes: data.notes ?? null,
+      });
     },
 
     async deleteBet(id: string): Promise<void> {

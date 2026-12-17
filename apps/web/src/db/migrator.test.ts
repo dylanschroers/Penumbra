@@ -31,6 +31,7 @@ describe("runMigrations", () => {
       "0006_finances.sql",
       "0007_bet_kind.sql",
       "0008_checks.sql",
+      "0009_promos.sql",
     ]);
     const tables = tableNames(db);
     expect(tables).toEqual(
@@ -76,6 +77,7 @@ describe("runMigrations", () => {
       "0006_finances.sql",
       "0007_bet_kind.sql",
       "0008_checks.sql",
+      "0009_promos.sql",
     ]);
     expect(tableNames(db)).toContain("_sync_meta");
   });

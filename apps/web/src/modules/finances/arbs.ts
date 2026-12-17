@@ -48,6 +48,8 @@ export interface BookPrice {
   /** Decimal odds after the book's fee. */
   effective: number;
   updated: string | null;
+  /** Dollars the venue will take at this price; exchanges report it. */
+  limit: number | null;
 }
 
 /** Every book's price for one outcome, best after fees first. */

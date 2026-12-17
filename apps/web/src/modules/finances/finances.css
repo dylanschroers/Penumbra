@@ -711,3 +711,135 @@
   overflow: visible;
   text-overflow: clip;
 }
+
+.fin__banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.6rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+
+.fin__banner--danger {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
+}
+
+.fin__banner--warn {
+  border-color: var(--prio-medium);
+  background: color-mix(in srgb, var(--prio-medium) 12%, transparent);
+}
+
+.fin__promo--closed {
+  opacity: 0.6;
+}
+
+.fin__stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+  font-size: 0.75rem;
+}
+
+.fin__stages li {
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+}
+
+.fin__stages .fin__stage--past {
+  color: var(--text);
+}
+
+.fin__stages .fin__stage--now {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fff;
+}
+
+.fin__promo-next {
+  margin: 0.3rem 0;
+}
+
+.fin__promo-actions,
+.fin__promo-form,
+.fin__promo-novig {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.6rem;
+  margin: 0.4rem 0;
+}
+
+.fin__promo-novig {
+  align-items: baseline;
+  margin-bottom: 0.75rem;
+}
+
+.fin__promo-ledger {
+  margin: 0.4rem 0 0;
+}
+
+.fin__guide {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem;
+}
+
+.fin__guide-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.fin__guide-title {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+}
+
+.fin__guide-do {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.fin__guide-picks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.fin__guide-pick {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.fin__guide-pick .fin__row-main {
+  flex: 1;
+  white-space: normal;
+}
+
+.fin__promo .fin__arb-head .fin__row-main {
+  flex: 1;
+}
+
+.fin__guide-step .fin__check {
+  align-self: flex-start;
+  padding-bottom: 0;
+}
