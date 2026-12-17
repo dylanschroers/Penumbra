@@ -84,7 +84,8 @@ CREATE TABLE IF NOT EXISTS bets (
   created_at text NOT NULL,
   updated_at text NOT NULL,
   deleted_at text,
-  rev integer
+  rev integer,
+  kind text DEFAULT 'cash' NOT NULL
 );
 CREATE INDEX IF NOT EXISTS bets_rev_idx ON bets (rev);
 CREATE TABLE IF NOT EXISTS meta (
@@ -140,7 +141,8 @@ impl Db {
     pub fn open(path: &Path) -> Result<(Self, DbThread), DbError> {
         Self::open_with(path, |connection| {
             connection.execute_batch(SCHEMA)?;
-            add_device_details(connection)
+            add_device_details(connection)?;
+            add_bet_kind(connection)
         })
     }
 
@@ -193,6 +195,20 @@ fn add_device_details(connection: &Connection) -> rusqlite::Result<()> {
     Ok(())
 }
 
+/// `bets.kind`, added after the table shipped.
+fn add_bet_kind(connection: &Connection) -> rusqlite::Result<()> {
+    let present: bool = connection.query_row(
+        "SELECT count(*) FROM pragma_table_info('bets') WHERE name = 'kind'",
+        [],
+        |row| row.get::<_, i64>(0).map(|count| count > 0),
+    )?;
+    if !present {
+        connection
+            .execute_batch("ALTER TABLE bets ADD COLUMN kind text DEFAULT 'cash' NOT NULL")?;
+    }
+    Ok(())
+}
+
 /// Matches better-sqlite3's effective settings on the Node server.
 fn configure(connection: &Connection) -> rusqlite::Result<()> {
     connection.query_row("PRAGMA journal_mode = WAL", [], |_| Ok(()))?;
@@ -238,6 +254,43 @@ mod tests {
                 "Integer(-16000)",
             ]
         );
+        drop(db);
+        thread.join();
+    }
+
+    #[tokio::test]
+    async fn adds_kind_to_bets_in_an_older_database() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("server.db");
+        {
+            let old = Connection::open(&path).unwrap();
+            old.execute_batch(
+                "CREATE TABLE bets (id text PRIMARY KEY NOT NULL, user_id text NOT NULL,
+                  date text NOT NULL, sport text DEFAULT '' NOT NULL,
+                  event text DEFAULT '' NOT NULL, pick text NOT NULL,
+                  market text DEFAULT '' NOT NULL, book text DEFAULT '' NOT NULL,
+                  odds integer NOT NULL, stake_cents integer NOT NULL, status text NOT NULL,
+                  notes text, created_at text NOT NULL, updated_at text NOT NULL,
+                  deleted_at text, rev integer);
+                 INSERT INTO bets VALUES ('b1', 'local', '2026-12-01', '', '', 'Pick', '', '',
+                  -110, 2200, 'won', NULL, '2026-12-01T00:00:00.000Z',
+                  '2026-12-01T00:00:00.000Z', NULL, 1);",
+            )
+            .unwrap();
+        }
+        let (db, thread) = Db::open(&path).unwrap();
+        let kind: String = db
+            .call(|connection| {
+                connection.query_row("SELECT kind FROM bets WHERE id = 'b1'", [], |row| {
+                    row.get(0)
+                })
+            })
+            .await
+            .unwrap();
+        assert_eq!(kind, "cash");
+        drop(db);
+        thread.join();
+        let (db, thread) = Db::open(&path).unwrap();
         drop(db);
         thread.join();
     }

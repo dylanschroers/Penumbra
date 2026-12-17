@@ -4,6 +4,7 @@ import { ArbsView } from "./ArbsView";
 import {
   BET_STATUSES,
   type Bet,
+  type BetKind,
   type BetStatus,
   betProfitCents,
   formatOdds,
@@ -12,6 +13,7 @@ import {
   summarizeBets,
   winProfitCents,
 } from "./bets";
+import { ConvertView } from "./ConvertView";
 import { centsToInput, formatCents, parseCents } from "./model";
 import { distinct, type ListOf, today, useFinancesState } from "./state";
 import {
@@ -20,6 +22,7 @@ import {
   FormActions,
   formatPct,
   Gain,
+  type Stat,
   Stats,
   shortDate,
   toneOf,
@@ -95,6 +98,7 @@ function BetForm({
     initial ? centsToInput(initial.stakeCents) : "",
   );
   const [status, setStatus] = useState<BetStatus>(initial?.status ?? "pending");
+  const [kind, setKind] = useState<BetKind>(initial?.kind ?? "cash");
   const oddsValue = parseOdds(odds);
   const stakeCents = parseCents(stake);
   const draft: Draft | null =
@@ -110,6 +114,7 @@ function BetForm({
           odds: oddsValue,
           stakeCents,
           status,
+          kind,
           notes: initial?.notes ?? null,
         };
   const valid = draft !== null && betInput.safeParse(draft).success;
@@ -195,6 +200,20 @@ function BetForm({
           onChange={(e) => setStake(e.target.value)}
         />
       </Field>
+      <Field label="Stake from">
+        <span className="fin__toggle">
+          {(["cash", "bonus"] as const).map((k) => (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={kind === k}
+              onClick={() => setKind(k)}
+            >
+              {k === "cash" ? "Cash" : "Bonus bet"}
+            </button>
+          ))}
+        </span>
+      </Field>
       <Field label="Result">
         <select
           value={status}
@@ -222,12 +241,24 @@ function BetForm({
   );
 }
 
+const VIEW_LABEL = { log: "Log", arbs: "Arbs", convert: "Convert" };
+
 export function BetsView() {
   const { bets } = useFinancesState();
-  const [view, setView] = useState<"log" | "arbs">("log");
+  const [view, setView] = useState<"log" | "arbs" | "convert">("log");
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const s = summarizeBets(bets.items);
+  const promo: Stat[] =
+    s.bonusProfitCents === 0
+      ? []
+      : [
+          {
+            label: "From bonus bets",
+            value: formatCents(s.bonusProfitCents, true),
+            tone: toneOf(s.bonusProfitCents),
+          },
+        ];
   const newest = [...bets.items].sort((a, b) =>
     a.date < b.date ? 1 : a.date > b.date ? -1 : 0,
   );
@@ -254,7 +285,13 @@ export function BetsView() {
           />
         </li>
       );
-    const meta = [shortDate(b.date), b.sport, b.market, b.book]
+    const meta = [
+      shortDate(b.date),
+      b.sport,
+      b.market,
+      b.book,
+      b.kind === "bonus" ? "bonus bet" : "",
+    ]
       .filter(Boolean)
       .join(" · ");
     return (
@@ -299,14 +336,14 @@ export function BetsView() {
       <header className="fin__head">
         <h3 className="fin__month-name">Bets</h3>
         <span className="fin__toggle fin__view-toggle">
-          {(["log", "arbs"] as const).map((v) => (
+          {(["log", "arbs", "convert"] as const).map((v) => (
             <button
               key={v}
               type="button"
               aria-pressed={view === v}
               onClick={() => setView(v)}
             >
-              {v === "log" ? "Log" : "Arbs"}
+              {VIEW_LABEL[v]}
             </button>
           ))}
         </span>
@@ -326,6 +363,8 @@ export function BetsView() {
 
       {view === "arbs" ? (
         <ArbsView />
+      ) : view === "convert" ? (
+        <ConvertView />
       ) : (
         <>
           <Stats
@@ -349,6 +388,7 @@ export function BetsView() {
                 ),
               },
               { label: "Staked", value: formatCents(s.settledStakeCents) },
+              ...promo,
               {
                 label: "Avg odds",
                 value: s.avgOdds === null ? "–" : formatOdds(s.avgOdds),

@@ -29,6 +29,7 @@ describe("runMigrations", () => {
       "0004_outbox_table.sql",
       "0005_transactions.sql",
       "0006_finances.sql",
+      "0007_bet_kind.sql",
     ]);
     const tables = tableNames(db);
     expect(tables).toEqual(
@@ -72,6 +73,7 @@ describe("runMigrations", () => {
       "0004_outbox_table.sql",
       "0005_transactions.sql",
       "0006_finances.sql",
+      "0007_bet_kind.sql",
     ]);
     expect(tableNames(db)).toContain("_sync_meta");
   });

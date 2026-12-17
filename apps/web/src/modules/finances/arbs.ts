@@ -37,6 +37,35 @@ export interface OddsSnapshot {
   quota: { remaining: number | null; used: number | null };
   skipped: { sport: string; reason: string }[];
   arbs: Arb[];
+  lines: Line[];
+}
+
+export interface BookPrice {
+  book: string;
+  bookTitle: string;
+  /** Decimal odds, as the book shows them. */
+  price: number;
+  /** Decimal odds after the book's fee. */
+  effective: number;
+  updated: string | null;
+}
+
+/** Every book's price for one outcome, best after fees first. */
+export interface LineOutcome {
+  name: string;
+  point: number | null;
+  prices: BookPrice[];
+}
+
+/** One market and line of a game that has not started. */
+export interface Line {
+  id: string;
+  eventId: string;
+  sport: string;
+  event: string;
+  commence: string;
+  market: Arb["market"];
+  outcomes: LineOutcome[];
 }
 
 export type OddsFetched =
@@ -110,12 +139,18 @@ const MARKET_LABEL: Record<Arb["market"], string> = {
 export const marketLabel = (market: Arb["market"]) =>
   MARKET_LABEL[market] ?? market;
 
-export function pickLabel(arb: Arb, leg: ArbLeg): string {
-  if (leg.point === null) return leg.outcome;
-  if (arb.market === "spreads")
-    return `${leg.outcome} ${leg.point > 0 ? "+" : ""}${leg.point}`;
-  return `${leg.outcome} ${leg.point}`;
+export function outcomeLabel(
+  market: Arb["market"],
+  name: string,
+  point: number | null,
+): string {
+  if (point === null) return name;
+  if (market === "spreads") return `${name} ${point > 0 ? "+" : ""}${point}`;
+  return `${name} ${point}`;
 }
+
+export const pickLabel = (arb: Arb, leg: ArbLeg) =>
+  outcomeLabel(arb.market, leg.outcome, leg.point);
 
 /** One pending bet per leg, as placed. */
 export function legBets(
@@ -133,6 +168,7 @@ export function legBets(
     odds: toAmerican(leg.effective),
     stakeCents,
     status: "pending",
+    kind: "cash",
     notes:
       leg.effective === leg.price
         ? `Arb ${(arb.margin * 100).toFixed(2)}%`

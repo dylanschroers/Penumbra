@@ -13,6 +13,7 @@ use crate::sync::model::{Fields, SyncRow, datetime, one_of, string, sync_columns
 /// `ODDS_MAX` in `packages/shared`.
 const ODDS_MAX: i64 = 1_000_000;
 const STATUSES: [&str; 5] = ["pending", "won", "lost", "push", "void"];
+const KINDS: [&str; 2] = ["cash", "bonus"];
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -28,6 +29,7 @@ pub struct SyncBet {
     pub odds: i64,
     pub stake_cents: i64,
     pub status: String,
+    pub kind: String,
     pub notes: Option<String>,
     pub created_at: String,
     pub updated_at: String,
@@ -49,6 +51,7 @@ impl SyncRow for SyncBet {
         "odds",
         "stake_cents",
         "status",
+        "kind",
         "notes",
         "created_at",
         "updated_at",
@@ -81,11 +84,12 @@ impl SyncRow for SyncBet {
             odds: row.get(8)?,
             stake_cents: row.get(9)?,
             status: row.get(10)?,
-            notes: row.get(11)?,
-            created_at: row.get(12)?,
-            updated_at: row.get(13)?,
-            deleted_at: row.get(14)?,
-            rev: row.get(15)?,
+            kind: row.get(11)?,
+            notes: row.get(12)?,
+            created_at: row.get(13)?,
+            updated_at: row.get(14)?,
+            deleted_at: row.get(15)?,
+            rev: row.get(16)?,
         })
     }
 
@@ -102,6 +106,7 @@ impl SyncRow for SyncBet {
             self.odds.into(),
             self.stake_cents.into(),
             self.status.into(),
+            self.kind.into(),
             self.notes.into(),
             self.created_at.into(),
             self.updated_at.into(),
@@ -123,6 +128,11 @@ impl SyncRow for SyncBet {
         }
         let stake_cents = integer(fields, "stakeCents", 1, AMOUNT_CENTS_MAX)?;
         let status = one_of(fields, "status", &STATUSES)?;
+        let kind = if fields.contains_key("kind") {
+            one_of(fields, "kind", &KINDS)?
+        } else {
+            "cash".to_owned()
+        };
         let notes = notes(fields)?;
         let deleted_at = sync_columns(fields)?;
         Ok(Self {
@@ -137,6 +147,7 @@ impl SyncRow for SyncBet {
             odds,
             stake_cents,
             status,
+            kind,
             notes,
             created_at: datetime(fields, "createdAt")?,
             updated_at: datetime(fields, "updatedAt")?,

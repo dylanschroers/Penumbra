@@ -184,6 +184,7 @@ describe("Finances module", () => {
       events: 1,
       quota: { remaining: 480, used: 20 },
       skipped: [],
+      lines: [],
       arbs: [
         {
           id: "e1:h2h:",
@@ -254,6 +255,81 @@ describe("Finances module", () => {
       ]),
     );
     expect(container.textContent).toContain("Logged");
+  });
+
+  it("ranks bonus bet hedges and logs the bonus bet with its hedge", async () => {
+    const at = (book: string, bookTitle: string, price: number) => ({
+      book,
+      bookTitle,
+      price,
+      effective: price,
+      updated: null,
+    });
+    const snapshot = {
+      asOf: new Date().toISOString(),
+      sports: ["basketball_nba"],
+      books: ["draftkings", "novig"],
+      markets: ["h2h"],
+      events: 1,
+      quota: { remaining: 480, used: 20 },
+      skipped: [],
+      arbs: [],
+      lines: [
+        {
+          id: "e1:h2h:",
+          eventId: "e1",
+          sport: "NBA",
+          event: "Celtics at Knicks",
+          commence: new Date(Date.now() + 3_600_000).toISOString(),
+          market: "h2h",
+          outcomes: [
+            {
+              name: "Celtics",
+              point: null,
+              prices: [at("draftkings", "DraftKings", 5)],
+            },
+            {
+              name: "Knicks",
+              point: null,
+              prices: [at("novig", "Novig", 1.25)],
+            },
+          ],
+        },
+      ],
+    };
+    vi.mocked(fetch).mockImplementation(async (input) =>
+      String(input).includes("/finances/odds")
+        ? new Response(JSON.stringify(snapshot), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          })
+        : new Response("{}", { status: 404 }),
+    );
+    await click("Bets");
+    await click("Convert");
+    expect(container.textContent).toContain("Celtics at Knicks");
+    expect(container.textContent).toContain("Locks in +$80.00 before tax");
+
+    await click("Log both");
+    const logged = await api.listBets();
+    expect(logged).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          book: "DraftKings",
+          pick: "Celtics",
+          odds: 400,
+          stakeCents: 10_000,
+          kind: "bonus",
+        }),
+        expect.objectContaining({
+          book: "Novig",
+          pick: "Knicks",
+          odds: -400,
+          stakeCents: 32_000,
+          kind: "cash",
+        }),
+      ]),
+    );
   });
 
   it("says when the server has no odds feed", async () => {

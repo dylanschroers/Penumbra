@@ -24,7 +24,11 @@ import { monthOf, type Transaction } from "./model";
 // Transactions, trades, prices and bets live in the local database and sync
 // (docs/FINANCES.md). Coinbase is read live and cached, never synced.
 
-export const today = () => new Date().toISOString().slice(0, 10);
+/** The local calendar day, YYYY-MM-DD. */
+export function today(now = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
 
 export type Tab = "spending" | "stock" | "crypto" | "bets";
 
@@ -145,6 +149,7 @@ const betStore: SyncedStore<Bet> = {
         odds: row.odds,
         stakeCents: row.stakeCents,
         status: row.status,
+        kind: row.kind,
         notes: row.notes,
       }),
     ),

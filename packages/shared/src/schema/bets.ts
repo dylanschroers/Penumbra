@@ -16,6 +16,10 @@ export const bets = sqliteTable("bets", {
   status: text("status", {
     enum: ["pending", "won", "lost", "push", "void"],
   }).notNull(),
+  /** A bonus bet's stake is the book's, not yours: it costs nothing if it loses. */
+  kind: text("kind", { enum: ["cash", "bonus"] })
+    .notNull()
+    .default("cash"),
   notes: text("notes"),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
