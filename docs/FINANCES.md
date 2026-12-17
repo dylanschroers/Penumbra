@@ -40,8 +40,17 @@ Also owned, synced data, each table at `/sync/<table>`, its rules once in
   staked with a book's bonus. A lost bonus bet costs $0, a won one pays only
   its winnings, and its stake counts in neither staked nor open; what bonus
   bets paid shows apart as **From bonus bets**. `kind` is optional on the
-  wire and defaults to `cash`, so older clients still sync. Profit, record,
-  ROI, win rate and open stake are derived (`bets.ts`).
+  wire and defaults to `cash`, so older clients still sync. `pair` (up to 64)
+  is shared by a promo bet and its hedge, and `startsAt` is the game's start;
+  both are optional and null on ordinary bets. Profit, record, ROI, win rate
+  and open stake are derived (`bets.ts`).
+- **`promos`**: one row per sportsbook offer, its `id` the book's key
+  (`promos.ts` lists them): `offer`, `offer_kind` (`bet_and_get` or
+  `second_chance`), `stage` (fund, qualify, bonus, withdraw, done, skipped),
+  `deposited_cents`, `withdrawn_cents`, `bonus_count` and `bonus_cents`
+  received, and `next_expiry`. A row `novig` holds only the hedge account's
+  deposits and withdrawals. Conversions and promo profit come from the paired
+  bets, never stored.
 - **`checks`**: progress through the Bets checklist, one row per step that is
   `done` or `skipped`, its `id` the step's key (lowercase letters, digits and
   `-`, up to 64). Clearing a step is a tombstone. The steps themselves live in
@@ -50,10 +59,10 @@ Also owned, synced data, each table at `/sync/<table>`, its rules once in
 
 ## Arbitrage
 
-The Bets tab has four views: **Log**, the bets table above, **Checklist**,
-Plan 1 as ordered steps, **Convert** (below), hedges that turn a book's promo
-into cash, and **Arbs**, prices across books where backing every outcome pays
-more than it costs.
+The Bets tab has five views: **Log**, the bets table above, **Promos**
+(below), each book's offer walked to cash, **Checklist**, Plan 1 as ordered
+steps, **Convert**, a scanner of hedges for any promo, and **Arbs**, prices
+across books where backing every outcome pays more than it costs.
 Plane B: the odds feed holds the truth, so nothing about it syncs; only bets
 you log go into `bets`.
 
@@ -110,6 +119,40 @@ you log go into `bets`.
 - **First live run** (2026-12-16, defaults, 160 games): 39 arbs before fees,
   6 after, from 0.01% to 0.5%. Most paired a heavy favourite at a book with a
   long shot on an exchange.
+
+## Promos
+
+One card per New Jersey book, worked in stages: **Fund** (record the
+deposit), **Qualify** (the bet that unlocks the offer, hedged), **Bonus**
+(record the bonus bets as they land, then convert each), **Withdraw**, and
+**Done**. Each card shows its next action, the stages with `Convert n/N`,
+deposits, withdrawals, promo profit from its paired bets, and half of that
+to set aside for tax. Novig's deposits and withdrawals sit above the cards.
+
+- **Guided convert**, from **Start** or **Convert** on a card:
+  1. *Check*: the best five games for the promo, moneylines only, two
+     outcomes (no draws), starting at least two hours out, hedged on Novig
+     at its posted price with the depth to take the whole hedge. A qualifying
+     or second-chance bet needs odds of −500 or longer unless the book's own
+     minimum is known. A book not on the feed (bet365, Borgata) is priced at
+     the best other sportsbook, marked as an estimate.
+  2. *Book*: which team to back at the book, the stake, and the odds to look
+     for. You type the odds you got; **Placed** logs the promo bet with a new
+     `pair` and the game's start.
+  3. *Hedge*: which team to back on Novig and the stake, recomputed from the
+     odds you got and the Novig price you type. **Hedged** needs **Matched in
+     full** ticked, and logs the hedge in the same pair. A qualifying or
+     first second-chance bet moves the card to Bonus.
+  4. *Done*: what the pair locks in, before tax.
+- **Second chance.** A cash first bet refunded as bonus bets if it loses is
+  hedged with `H = S(b − c) / h`, `c` the refund's value once converted
+  (0.7).
+- **Banners.** A pending promo bet alone in its pair shows in red at the top,
+  with the time to kickoff and **Hedge now**, which reopens step 3. A book
+  whose next bonus bet expires within a day shows in amber.
+- **Depth.** The snapshot asks the feed for `includeBetLimits`, at no extra
+  credits, and each price carries `limit`, the dollars the venue will take;
+  the exchanges report it.
 
 ## Checklist
 

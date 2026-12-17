@@ -18,6 +18,8 @@ import { today, useFinancesState } from "./state";
 import { Field } from "./ui";
 
 const NOVIG = "novig";
+/** Most offers refuse a qualifying bet shorter than this; a book's own minimum wins. */
+const QUALIFY_MIN_ODDS = -500;
 
 /** Where the hedge goes: the promo bet is placed, its hedge is not yet. */
 interface HedgeTarget {
@@ -182,7 +184,7 @@ export function GuidedConvert({
       book: book.feedKey ?? book.key,
       amountCents,
       minPrice:
-        book.minOdds && kind !== "bonus" ? toDecimal(book.minOdds) : null,
+        kind === "bonus" ? null : toDecimal(book.minOdds ?? QUALIFY_MIN_ODDS),
       hedgeBooks: [NOVIG],
     }),
     [kind, book, amountCents],
@@ -214,11 +216,8 @@ export function GuidedConvert({
     const b = got === null ? null : toDecimal(got);
     const preview =
       b === null ? null : convert(scan, b, c.hedgePrice.effective);
-    const belowMin =
-      got !== null &&
-      book.minOdds !== undefined &&
-      kind !== "bonus" &&
-      got < book.minOdds;
+    const minOdds = book.minOdds ?? QUALIFY_MIN_ODDS;
+    const belowMin = got !== null && kind !== "bonus" && got < minOdds;
     function placed() {
       if (got === null || b === null) return;
       const pair = crypto.randomUUID();
@@ -274,8 +273,7 @@ export function GuidedConvert({
           </Field>
           {belowMin && (
             <p className="fin__out" role="alert">
-              Under the offer's minimum odds ({formatOdds(book.minOdds ?? 0)}):
-              it won't qualify.
+              Shorter than {formatOdds(minOdds)}: the offer may not count it.
             </p>
           )}
           {preview && (

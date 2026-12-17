@@ -834,3 +834,12 @@
   flex: 1;
   white-space: normal;
 }
+
+.fin__promo .fin__arb-head .fin__row-main {
+  flex: 1;
+}
+
+.fin__guide-step .fin__check {
+  align-self: flex-start;
+  padding-bottom: 0;
+}
