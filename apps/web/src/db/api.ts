@@ -7,6 +7,10 @@ import {
   type BetRow,
   betInput,
   bets,
+  type CheckInput,
+  type CheckRow,
+  checkInput,
+  checks,
   createTaskInput,
   LOCAL_USER_ID,
   type NewTaskRow,
@@ -341,6 +345,32 @@ export function createDbApi(exec: RawExec) {
       return existing
         ? updateOwned("prices", symbol, { priceCents })
         : insertOwned("prices", { priceCents }, symbol);
+    },
+
+    /** Checklist steps marked done or skipped. */
+    async listChecks(): Promise<CheckRow[]> {
+      const db = await ready;
+      return db.select().from(checks).where(isNull(checks.deletedAt));
+    },
+
+    /** Marks a step, or with `null` clears it (a tombstone, so it syncs). */
+    async setCheck(
+      step: string,
+      status: CheckInput["status"] | null,
+    ): Promise<void> {
+      if (status === null) {
+        await deleteOwned("checks", checkInput.shape.step.parse(step));
+        return;
+      }
+      const data = checkInput.parse({ step, status });
+      const db = await ready;
+      const [existing] = await db
+        .select({ id: checks.id })
+        .from(checks)
+        .where(eq(checks.id, data.step));
+      if (existing)
+        await updateOwned("checks", data.step, { status: data.status });
+      else await insertOwned("checks", { status: data.status }, data.step);
     },
 
     /** Live bets, oldest first. */

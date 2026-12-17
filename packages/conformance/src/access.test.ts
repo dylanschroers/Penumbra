@@ -47,6 +47,7 @@ describe("access: every route but /health", () => {
       ["GET", "/sync/trades?since=0"],
       ["GET", "/sync/prices?since=0"],
       ["GET", "/sync/bets?since=0"],
+      ["GET", "/sync/checks?since=0"],
       ["GET", "/auth/context"],
       ["GET", "/auth/devices"],
       ["GET", "/agent/status"],

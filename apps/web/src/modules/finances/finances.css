@@ -635,3 +635,79 @@
   margin: 0;
   width: auto;
 }
+
+.fin__steps-section {
+  margin-top: 1rem;
+}
+
+.fin__steps-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.fin__steps-title {
+  font-size: 0.8rem;
+}
+
+.fin__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.fin__step {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.fin__step input {
+  width: auto;
+  margin: 0;
+  flex: none;
+}
+
+.fin__step .fin__row-main {
+  flex: 1;
+}
+
+.fin__step--closed .fin__payee {
+  color: var(--muted);
+}
+
+.fin__step--closed .fin__sub {
+  display: none;
+}
+
+.fin__step--next {
+  border-color: var(--primary);
+}
+
+.fin__step-tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  margin-right: 0.4rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: 0.25rem;
+  background: var(--primary);
+  color: #fff;
+}
+
+.fin__step-tag--claude {
+  background: var(--border);
+  color: inherit;
+}
+
+.fin__step .fin__sub,
+.fin__step .fin__payee {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}

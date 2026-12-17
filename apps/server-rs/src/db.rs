@@ -88,6 +88,16 @@ CREATE TABLE IF NOT EXISTS bets (
   kind text DEFAULT 'cash' NOT NULL
 );
 CREATE INDEX IF NOT EXISTS bets_rev_idx ON bets (rev);
+CREATE TABLE IF NOT EXISTS checks (
+  id text PRIMARY KEY NOT NULL,
+  user_id text NOT NULL,
+  status text NOT NULL,
+  created_at text NOT NULL,
+  updated_at text NOT NULL,
+  deleted_at text,
+  rev integer
+);
+CREATE INDEX IF NOT EXISTS checks_rev_idx ON checks (rev);
 CREATE TABLE IF NOT EXISTS meta (
   key text PRIMARY KEY NOT NULL,
   value text NOT NULL

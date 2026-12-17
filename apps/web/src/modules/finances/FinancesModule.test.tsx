@@ -332,6 +332,40 @@ describe("Finances module", () => {
     );
   });
 
+  it("ticks and skips checklist steps and moves the next marker", async () => {
+    await click("Bets");
+    await click("Checklist");
+    expect(container.textContent).toContain(
+      "Next: Decide how you'll handle taxes.",
+    );
+    const box = container.querySelector<HTMLInputElement>(
+      'input[aria-label="Decide how you\'ll handle taxes"]',
+    );
+    if (!box) throw new Error("no checkbox");
+    await act(async () => {
+      box.click();
+    });
+    await vi.waitFor(async () =>
+      expect((await api.listChecks()).map((r) => r.id)).toEqual(["taxes"]),
+    );
+    expect(container.textContent).toContain(
+      "Next: Skip the books you've already joined.",
+    );
+    const fanduel = container.querySelector('section[aria-label="FanDuel"]');
+    const skip = [...(fanduel?.querySelectorAll("button") ?? [])].find(
+      (b) => b.textContent === "Skip book",
+    );
+    if (!skip) throw new Error("no skip book");
+    await act(async () => {
+      skip.click();
+    });
+    await vi.waitFor(async () =>
+      expect(
+        (await api.listChecks()).filter((r) => r.status === "skipped"),
+      ).toHaveLength(3),
+    );
+  });
+
   it("says when the server has no odds feed", async () => {
     await click("Bets");
     await click("Arbs");

@@ -14,6 +14,7 @@ use crate::{
     finances::{
         self,
         bets::SyncBet,
+        checklist::SyncCheck,
         holdings::{SyncPrice, SyncTrade},
         transactions::SyncTransaction,
     },
@@ -47,6 +48,10 @@ pub fn router(state: AppState) -> Router {
         .route(
             "/sync/bets",
             get(sync::pull::<SyncBet>).post(sync::push::<SyncBet>),
+        )
+        .route(
+            "/sync/checks",
+            get(sync::pull::<SyncCheck>).post(sync::push::<SyncCheck>),
         )
         .route("/auth/context", get(devices::context))
         .route("/auth/devices", get(devices::list).post(devices::issue))
@@ -111,6 +116,7 @@ pub fn is_known(method: &Method, path: &str) -> bool {
                     | "/sync/trades"
                     | "/sync/prices"
                     | "/sync/bets"
+                    | "/sync/checks"
                     | "/auth/devices"
                     | "/agent/chat"
                     | "/agent/tool-result"
